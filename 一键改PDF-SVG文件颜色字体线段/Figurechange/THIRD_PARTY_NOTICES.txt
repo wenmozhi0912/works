@@ -1,0 +1,26 @@
+Figurechange 2.9.0 third-party notices
+
+PyMuPDF 1.24.11 and 1.27.2.3
+Copyright Artifex Software, Inc.
+Project: https://pymupdf.readthedocs.io/
+Sources:
+- https://github.com/pymupdf/PyMuPDF/tree/1.24.11
+- https://github.com/pymupdf/PyMuPDF/tree/1.27.2.3
+Packages:
+- https://pypi.org/project/PyMuPDF/1.24.11/
+- https://pypi.org/project/PyMuPDF/1.27.2.3/
+
+PyMuPDF and MuPDF are dual licensed under GNU Affero General Public
+License version 3 (AGPL-3.0) or an Artifex commercial license. The
+offline wheels in this release are the official PyPI artifacts and are
+not modified by Figurechange.
+
+The wheels' COPYING notices are included at:
+  licenses/PyMuPDF-1.24.11-COPYING.txt
+  licenses/PyMuPDF-1.27.2.3-COPYING.txt
+
+The full AGPL-3.0 text is included at:
+  licenses/AGPL-3.0.txt
+
+Distributors are responsible for satisfying the applicable license
+terms or obtaining an appropriate commercial license from Artifex.

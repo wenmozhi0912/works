@@ -1,0 +1,9 @@
+Figurechange 2.8.9
+
+- 非阻塞 HTTP 访问日志：通过。
+- stderr 阻塞 5 秒时 /api/health 一秒内返回 200：通过。
+- 实际健康端点与编辑器页面：HTTP 200。
+- token 访问日志脱敏：通过。
+- 坏代理下单实例复用：通过。
+- 完整编辑器、PDF、渐变、文字和拼图回归：通过。
+- Python 3.8-3.14、Windows x64、macOS Apple Silicon 兼容检查：通过。

@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>拼豆工坊</title>
+    <style id="theme-vars">
+/* ============================================================
+   Perler Bead Workshop - Brand Design Tokens
+   Style: Clean Modern (Indigo primary, white surfaces)
+   ============================================================ */
+
+/* ---------- Light Mode ---------- */
+:root,
+html.light {
+  /* Primary scale (Indigo) */
+  --pdw-primary-50: #eef2ff;
+  --pdw-primary-100: #e0e7ff;
+  --pdw-primary-200: #c7d2fe;
+  --pdw-primary-300: #a5b4fc;
+  --pdw-primary-400: #818cf8;
+  --pdw-primary-500: #6366f1;
+  --pdw-primary-600: #4f46e5;
+  --pdw-primary-700: #4338ca;
+  --pdw-primary-800: #3730a3;
+  --pdw-primary-900: #312e81;
+  --pdw-primary-950: #1e1b4b;
+
+  /* Neutral scale (Slate) */
+  --pdw-neutral-0: #ffffff;
+  --pdw-neutral-50: #f8fafc;
+  --pdw-neutral-100: #f1f5f9;
+  --pdw-neutral-200: #e2e8f0;
+  --pdw-neutral-300: #cbd5e1;
+  --pdw-neutral-400: #94a3b8;
+  --pdw-neutral-500: #64748b;
+  --pdw-neutral-600: #475569;
+  --pdw-neutral-700: #334155;
+  --pdw-neutral-800: #1e293b;
+  --pdw-neutral-900: #0f172a;
+  --pdw-neutral-950: #020617;
+
+  /* State colors */
+  --state-success: #22c55e;
+  --state-success-foreground: #ffffff;
+  --state-warning: #f59e0b;
+  --state-warning-foreground: #ffffff;
+  --state-error: #ef4444;
+  --state-error-foreground: #ffffff;
+  --state-info: #3b82f6;
+  --state-info-foreground: #ffffff;
+
+  /* Semantic aliases */
+  --pdw-background: #ffffff;
+  --pdw-foreground: #0f172a;
+  --pdw-card: #ffffff;
+  --pdw-card-foreground: #0f172a;
+  --pdw-popover: #ffffff;
+  --pdw-popover-foreground: #0f172a;
+  --pdw-primary: #6366f1;
+  --pdw-primary-foreground: #ffffff;
+  --pdw-muted: #f1f5f9;
+  --pdw-muted-foreground: #64748b;
+  --pdw-border: #e2e8f0;
+  --pdw-input: #e2e8f0;
+  --pdw-ring: #6366f1;
+
+  /* Radius */
+  --pdw-radius-small: 4px;
+  --pdw-radius-medium: 8px;
+  --pdw-radius-large: 12px;
+  --pdw-radius-full: 9999px;
+
+  /* Typography */
+  --pdw-font-sans: "Noto Sans SC", "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --pdw-font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Consolas, "Liberation Mono", Menlo, monospace;
+}
+
+/* ---------- Dark Mode ---------- */
+html.dark {
+  --pdw-background: #0f172a;
+  --pdw-foreground: #f8fafc;
+  --pdw-card: #1e293b;
+  --pdw-card-foreground: #f8fafc;
+  --pdw-popover: #1e293b;
+  --pdw-popover-foreground: #f8fafc;
+  --pdw-primary: #818cf8;
+  --pdw-primary-foreground: #1e1b4b;
+  --pdw-muted: #334155;
+  --pdw-muted-foreground: #94a3b8;
+  --pdw-border: #334155;
+  --pdw-input: #334155;
+  --pdw-ring: #818cf8;
+  --state-success: #4ade80;
+  --state-warning: #fbbf24;
+  --state-error: #f87171;
+  --state-info: #60a5fa;
+}
+
+/* ---------- Typography Classes ---------- */
+.pdw-text-display {
+  font-family: var(--pdw-font-sans);
+  font-size: 2.25rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.pdw-text-heading {
+  font-family: var(--pdw-font-sans);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+.pdw-text-title {
+  font-family: var(--pdw-font-sans);
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pdw-text-body {
+  font-family: var(--pdw-font-sans);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.pdw-text-small {
+  font-family: var(--pdw-font-sans);
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.pdw-text-mono {
+  font-family: var(--pdw-font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--pdw-background);
+    --color-foreground: var(--pdw-foreground);
+    --color-card: var(--pdw-card);
+    --color-card-foreground: var(--pdw-card-foreground);
+    --color-popover: var(--pdw-popover);
+    --color-popover-foreground: var(--pdw-popover-foreground);
+    --color-primary: var(--pdw-primary);
+    --color-primary-foreground: var(--pdw-primary-foreground);
+    --color-muted: var(--pdw-muted);
+    --color-muted-foreground: var(--pdw-muted-foreground);
+    --color-border: var(--pdw-border);
+    --color-input: var(--pdw-input);
+    --color-ring: var(--pdw-ring);
+    --radius-sm: var(--pdw-radius-small);
+    --radius-md: var(--pdw-radius-medium);
+    --radius-lg: var(--pdw-radius-large);
+  }
+  @layer base {
+    body { background: var(--pdw-background); color: var(--pdw-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--pdw-background); }
+      .text-background { color: var(--pdw-background); }
+      .border-background { border-color: var(--pdw-background); }
+      .ring-background { --tw-ring-color: var(--pdw-background); }
+      .bg-foreground { background-color: var(--pdw-foreground); }
+      .text-foreground { color: var(--pdw-foreground); }
+      .border-foreground { border-color: var(--pdw-foreground); }
+      .ring-foreground { --tw-ring-color: var(--pdw-foreground); }
+      .bg-card { background-color: var(--pdw-card); }
+      .text-card { color: var(--pdw-card); }
+      .border-card { border-color: var(--pdw-card); }
+      .ring-card { --tw-ring-color: var(--pdw-card); }
+      .bg-card-foreground { background-color: var(--pdw-card-foreground); }
+      .text-card-foreground { color: var(--pdw-card-foreground); }
+      .border-card-foreground { border-color: var(--pdw-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--pdw-card-foreground); }
+      .bg-popover { background-color: var(--pdw-popover); }
+      .text-popover { color: var(--pdw-popover); }
+      .border-popover { border-color: var(--pdw-popover); }
+      .ring-popover { --tw-ring-color: var(--pdw-popover); }
+      .bg-popover-foreground { background-color: var(--pdw-popover-foreground); }
+      .text-popover-foreground { color: var(--pdw-popover-foreground); }
+      .border-popover-foreground { border-color: var(--pdw-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--pdw-popover-foreground); }
+      .bg-primary { background-color: var(--pdw-primary); }
+      .text-primary { color: var(--pdw-primary); }
+      .border-primary { border-color: var(--pdw-primary); }
+      .ring-primary { --tw-ring-color: var(--pdw-primary); }
+      .bg-primary-foreground { background-color: var(--pdw-primary-foreground); }
+      .text-primary-foreground { color: var(--pdw-primary-foreground); }
+      .border-primary-foreground { border-color: var(--pdw-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--pdw-primary-foreground); }
+      .bg-muted { background-color: var(--pdw-muted); }
+      .text-muted { color: var(--pdw-muted); }
+      .border-muted { border-color: var(--pdw-muted); }
+      .ring-muted { --tw-ring-color: var(--pdw-muted); }
+      .bg-muted-foreground { background-color: var(--pdw-muted-foreground); }
+      .text-muted-foreground { color: var(--pdw-muted-foreground); }
+      .border-muted-foreground { border-color: var(--pdw-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--pdw-muted-foreground); }
+      .bg-border { background-color: var(--pdw-border); }
+      .text-border { color: var(--pdw-border); }
+      .border-border { border-color: var(--pdw-border); }
+      .ring-border { --tw-ring-color: var(--pdw-border); }
+      .bg-input { background-color: var(--pdw-input); }
+      .text-input { color: var(--pdw-input); }
+      .border-input { border-color: var(--pdw-input); }
+      .ring-input { --tw-ring-color: var(--pdw-input); }
+      .bg-ring { background-color: var(--pdw-ring); }
+      .text-ring { color: var(--pdw-ring); }
+      .border-ring { border-color: var(--pdw-ring); }
+      .ring-ring { --tw-ring-color: var(--pdw-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body class="h-screen overflow-hidden font-sans antialiased bg-background text-foreground" data-viewport-mode="app-shell">
+    <style>
+      /* Toggle switch */
+      .pdw-toggle {
+        width: 36px; height: 20px; border-radius: 9999px;
+        background: var(--pdw-border); position: relative;
+        cursor: pointer; transition: background 0.2s;
+        border: none; padding: 0; flex-shrink: 0;
+      }
+      .pdw-toggle.active { background: var(--pdw-primary); }
+      .pdw-toggle::after {
+        content: ''; position: absolute; width: 16px; height: 16px;
+        border-radius: 50%; background: white; top: 2px; left: 2px;
+        transition: transform 0.2s; box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+      }
+      .pdw-toggle.active::after { transform: translateX(16px); }
+
+      /* Grid size button */
+      .grid-size-btn {
+        padding: 6px 8px; border-radius: var(--pdw-radius-small);
+        border: 1px solid var(--pdw-border); background: var(--pdw-card);
+        font-size: 12px; cursor: pointer; transition: all 0.15s; flex: 1;
+        text-align: center;
+      }
+      .grid-size-btn:hover { border-color: var(--pdw-primary); }
+      .grid-size-btn.active {
+        background: var(--pdw-primary); color: var(--pdw-primary-foreground);
+        border-color: var(--pdw-primary);
+      }
+
+      /* Color palette item */
+      .color-item {
+        display: flex; align-items: center; gap: 8px;
+        padding: 6px 8px; border-radius: var(--pdw-radius-small);
+        cursor: pointer; transition: background 0.15s;
+        border: 2px solid transparent;
+      }
+      .color-item:hover { background: var(--pdw-muted); }
+      .color-item.selected {
+        border-color: var(--pdw-primary);
+        background: var(--pdw-primary-50);
+      }
+
+      /* Custom cursor */
+      #custom-cursor {
+        position: fixed; pointer-events: none; z-index: 100;
+        border-radius: 50%; border: 2px solid white;
+        box-shadow: 0 0 0 1px rgba(0,0,0,0.4), 0 2px 4px rgba(0,0,0,0.2);
+        transform: translate(-50%, -50%);
+      }
+      #pattern-canvas.editing { cursor: none; }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar { width: 6px; height: 6px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: var(--pdw-border); border-radius: 3px; }
+      ::-webkit-scrollbar-thumb:hover { background: var(--pdw-muted-foreground); }
+
+      /* Toast animation */
+      @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .pdw-toast { animation: fadeInUp 0.3s ease-out; }
+
+      /* Sidebar collapsed */
+      #sidebar.collapsed { width: 56px !important; }
+      #sidebar.collapsed .sidebar-content { display: none !important; }
+      #sidebar.collapsed .sidebar-expand-btn { display: flex !important; }
+      .sidebar-expand-btn { display: none !important; }
+
+      /* Percentage bar */
+      .pct-bar { height: 4px; border-radius: 2px; background: var(--pdw-muted); overflow: hidden; }
+      .pct-bar-fill { height: 100%; border-radius: 2px; transition: width 0.3s; }
+
+      /* Project card */
+      .project-card {
+        border: 1px solid var(--pdw-border); border-radius: var(--pdw-radius-medium);
+        overflow: hidden; background: var(--pdw-card); transition: box-shadow 0.15s;
+      }
+      .project-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+
+      /* Drop zone */
+      #drop-zone.drag-over {
+        border-color: var(--pdw-primary);
+        background: var(--pdw-primary-50);
+      }
+
+      /* Sidebar transition */
+      #sidebar { transition: width 0.3s ease; }
+    </style>
+
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 h-14 bg-card border-b border-border z-40 flex items-center justify-between px-4 gap-4">
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+          <i data-lucide="grid-3x3" class="w-5 h-5 text-primary-foreground"></i>
+        </div>
+        <span class="text-lg font-semibold">拼豆工坊</span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-3 text-sm text-muted-foreground flex-1 justify-center">
+        <button id="btn-new" class="flex items-center gap-1 px-3 py-1.5 rounded-md hover:bg-muted transition-colors">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>新建</span>
+        </button>
+        <span id="breadcrumb">上传图片开始创作</span>
+      </div>
+
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button id="btn-projects" class="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors">
+          <i data-lucide="folder" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">项目管理</span>
+        </button>
+        <button id="btn-export-png-header" class="hidden items-center gap-1 px-3 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors" style="display:none;">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">导出PNG</span>
+        </button>
+        <button id="btn-export-excel-header" class="hidden items-center gap-1 px-3 py-1.5 text-sm rounded-md border border-border hover:bg-muted transition-colors" style="display:none;">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">导出Excel</span>
+        </button>
+        <button id="btn-edit" class="hidden items-center gap-1 px-3 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity" style="display:none;">
+          <i data-lucide="pencil" class="w-4 h-4"></i>
+          <span id="btn-edit-text">在线编辑</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <div class="pt-14 h-screen flex overflow-hidden">
+      <!-- Left Sidebar -->
+      <aside id="sidebar" class="w-72 bg-card border-r border-border flex-col transition-all flex-shrink-0" style="display:none;">
+        <!-- Tools Panel -->
+        <div class="p-4 border-b border-border sidebar-content">
+          <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            工具设置
+          </h3>
+          <div class="mb-3">
+            <label class="text-xs text-muted-foreground mb-1.5 block">网格尺寸</label>
+            <div class="flex gap-1">
+              <button class="grid-size-btn" data-grid="29">29×29</button>
+              <button class="grid-size-btn active" data-grid="52">52×52</button>
+              <button class="grid-size-btn" data-grid="104">104×104</button>
+            </div>
+          </div>
+          <div class="mb-3 flex items-center justify-between">
+            <label class="text-sm">去除背景</label>
+            <button id="toggle-removebg" class="pdw-toggle"></button>
+          </div>
+          <div class="mb-3">
+            <label class="text-xs text-muted-foreground mb-1.5 block">色号限制 (0=不限)</label>
+            <input id="color-limit" type="number" min="0" max="80" value="0" class="w-full px-2 py-1.5 text-sm rounded border border-border bg-background focus:outline-none focus:ring-2 focus:ring-primary" />
+          </div>
+          <button id="btn-regenerate" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
+            <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            重新生成
+          </button>
+        </div>
+
+        <!-- Color Palette -->
+        <div class="flex-1 overflow-hidden flex flex-col sidebar-content">
+          <div class="p-3 border-b border-border flex items-center justify-between">
+            <h3 class="text-sm font-semibold flex items-center gap-2">
+              <i data-lucide="palette" class="w-4 h-4"></i>
+              色板
+            </h3>
+            <span id="palette-count" class="text-xs text-muted-foreground">0 色</span>
+          </div>
+          <div id="color-palette" class="flex-1 overflow-y-auto p-2 space-y-1">
+            <p class="text-sm text-muted-foreground text-center py-4">上传图片后显示色板</p>
+          </div>
+        </div>
+
+        <!-- Collapse button -->
+        <button id="btn-collapse-sidebar" class="p-3 border-t border-border flex items-center justify-center hover:bg-muted transition-colors sidebar-content">
+          <i data-lucide="chevrons-left" class="w-4 h-4"></i>
+          <span class="ml-2 text-sm">收起侧栏</span>
+        </button>
+        <button id="btn-expand-sidebar" class="sidebar-expand-btn p-3 flex items-center justify-center hover:bg-muted transition-colors w-full border-t border-border">
+          <i data-lucide="chevrons-right" class="w-4 h-4"></i>
+        </button>
+      </aside>
+
+      <!-- Canvas Area -->
+      <main class="flex-1 relative overflow-hidden bg-muted/30">
+        <!-- Upload state -->
+        <div id="upload-area" class="absolute inset-0 flex items-center justify-center p-8">
+          <div id="drop-zone" class="w-full max-w-md h-80 border-2 border-dashed border-border rounded-lg flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors">
+            <i data-lucide="upload-cloud" class="w-16 h-16 text-muted-foreground mb-4"></i>
+            <p class="text-lg font-medium">点击或拖拽上传图片</p>
+            <p class="text-sm text-muted-foreground mt-2">支持 JPG, PNG, GIF, WebP</p>
+            <input id="file-input" type="file" accept="image/*" class="hidden" />
+          </div>
+        </div>
+
+        <!-- Canvas (workbench state) -->
+        <div id="canvas-container" class="absolute inset-0" style="display:none;">
+          <canvas id="pattern-canvas" class="block"></canvas>
+        </div>
+      </main>
+
+      <!-- Right Panel -->
+      <aside id="right-panel" class="w-72 bg-card border-l border-border flex-col overflow-y-auto flex-shrink-0" style="display:none;" data-scroll-region="primary">
+        <!-- Pattern Info -->
+        <div class="p-4 border-b border-border">
+          <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            图案信息
+          </h3>
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">网格尺寸</span>
+              <span id="info-grid-size" class="font-medium">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">总豆数</span>
+              <span id="info-total-beads" class="font-medium">-</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-muted-foreground">颜色数量</span>
+              <span id="info-color-count" class="font-medium">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Color Statistics -->
+        <div class="p-4 border-b border-border flex-1 overflow-y-auto" style="min-height:200px;">
+          <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            颜色统计
+          </h3>
+          <div id="color-stats" class="space-y-2">
+            <p class="text-sm text-muted-foreground">暂无颜色数据</p>
+          </div>
+        </div>
+
+        <!-- Export Options -->
+        <div class="p-4">
+          <h3 class="text-sm font-semibold mb-3 flex items-center gap-2">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            导出选项
+          </h3>
+          <div class="mb-3">
+            <label class="text-xs text-muted-foreground mb-1.5 block">单元格大小: <span id="cell-size-label">20</span>px</label>
+            <input id="export-cell-size" type="range" min="10" max="30" value="20" class="w-full" />
+          </div>
+          <button id="btn-export-png" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity mb-2">
+            <i data-lucide="image" class="w-4 h-4"></i>
+            导出图案图片
+          </button>
+          <button id="btn-export-excel" class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm rounded-md border border-border hover:bg-muted transition-colors">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            导出色号表
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Project Management Modal -->
+    <div id="project-modal" class="fixed inset-0 bg-black/50 z-50 items-center justify-center p-4" style="display:none;">
+      <div class="bg-card rounded-lg w-full max-w-4xl max-h-[80vh] flex flex-col shadow-xl">
+        <div class="p-4 border-b border-border flex items-center justify-between">
+          <h2 class="text-lg font-semibold">项目管理</h2>
+          <div class="flex gap-2">
+            <button id="btn-save-project" class="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md bg-primary text-primary-foreground hover:opacity-90 transition-opacity">
+              <i data-lucide="save" class="w-4 h-4"></i>
+              保存当前项目
+            </button>
+            <button id="btn-close-modal" class="p-1.5 rounded-md hover:bg-muted transition-colors">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+        <div id="project-list" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div id="custom-cursor" style="display:none;"></div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2"></div>
+
+    <script>
+    /* ============================================================
+       1. MARD Color Library (80 colors)
+       ============================================================ */
+    const MARD_COLORS = [
+      { code:"M01", name:"白色", r:255, g:255, b:255, hex:"#FFFFFF" },
+      { code:"M02", name:"黑色", r:26, g:26, b:26, hex:"#1A1A1A" },
+      { code:"M03", name:"浅灰", r:192, g:192, b:192, hex:"#C0C0C0" },
+      { code:"M04", name:"深灰", r:90, g:90, b:90, hex:"#5A5A5A" },
+      { code:"M05", name:"奶白", r:255, g:248, b:231, hex:"#FFF8E7" },
+      { code:"M06", name:"银灰", r:176, g:176, b:176, hex:"#B0B0B0" },
+      { code:"M07", name:"炭灰", r:54, g:69, b:79, hex:"#36454F" },
+      { code:"M08", name:"浅肤色", r:255, g:224, b:189, hex:"#FFE0BD" },
+      { code:"M09", name:"肤色", r:241, g:194, b:145, hex:"#F1C291" },
+      { code:"M10", name:"深肤色", r:161, g:102, b:94, hex:"#A1665E" },
+      { code:"M11", name:"大红", r:230, g:0, b:18, hex:"#E60012" },
+      { code:"M12", name:"朱红", r:255, g:69, b:0, hex:"#FF4500" },
+      { code:"M13", name:"玫红", r:255, g:20, b:147, hex:"#FF1493" },
+      { code:"M14", name:"深玫红", r:199, g:21, b:133, hex:"#C71585" },
+      { code:"M15", name:"粉红", r:255, g:182, b:193, hex:"#FFB6C1" },
+      { code:"M16", name:"浅粉", r:255, g:228, b:225, hex:"#FFE4E1" },
+      { code:"M17", name:"肉粉", r:255, g:203, b:164, hex:"#FFCBA4" },
+      { code:"M18", name:"深红", r:139, g:0, b:0, hex:"#8B0000" },
+      { code:"M19", name:"酒红", r:114, g:47, b:55, hex:"#722F37" },
+      { code:"M20", name:"暗红", r:178, g:34, b:34, hex:"#B22222" },
+      { code:"M21", name:"橙色", r:255, g:140, b:0, hex:"#FF8C00" },
+      { code:"M22", name:"深橙", r:204, g:102, b:0, hex:"#CC6600" },
+      { code:"M23", name:"浅橙", r:255, g:165, b:0, hex:"#FFA500" },
+      { code:"M24", name:"橘黄", r:255, g:179, b:71, hex:"#FFB347" },
+      { code:"M25", name:"杏色", r:251, g:206, b:177, hex:"#FBCEB1" },
+      { code:"M26", name:"明黄", r:255, g:215, b:0, hex:"#FFD700" },
+      { code:"M27", name:"柠檬黄", r:255, g:244, b:79, hex:"#FFF44F" },
+      { code:"M28", name:"浅黄", r:255, g:255, b:180, hex:"#FFFFB4" },
+      { code:"M29", name:"土黄", r:194, g:178, b:128, hex:"#C2B280" },
+      { code:"M30", name:"金色", r:212, g:175, b:55, hex:"#D4AF37" },
+      { code:"M31", name:"鹅黄", r:255, g:250, b:205, hex:"#FFFACD" },
+      { code:"M32", name:"草绿", r:92, g:179, b:40, hex:"#5CB328" },
+      { code:"M33", name:"翠绿", r:0, g:168, b:107, hex:"#00A86B" },
+      { code:"M34", name:"深绿", r:0, g:100, b:0, hex:"#006400" },
+      { code:"M35", name:"浅绿", r:144, g:238, b:144, hex:"#90EE90" },
+      { code:"M36", name:"墨绿", r:1, g:50, b:32, hex:"#013220" },
+      { code:"M37", name:"橄榄绿", r:128, g:128, b:0, hex:"#808000" },
+      { code:"M38", name:"薄荷绿", r:152, g:255, b:152, hex:"#98FF98" },
+      { code:"M39", name:"祖母绿", r:80, g:200, b:120, hex:"#50C878" },
+      { code:"M40", name:"湖绿", r:127, g:255, b:212, hex:"#7FFFD4" },
+      { code:"M41", name:"青色", r:0, g:181, b:184, hex:"#00B5B8" },
+      { code:"M42", name:"湖蓝", r:37, g:150, b:221, hex:"#2596DD" },
+      { code:"M43", name:"孔雀蓝", r:0, g:139, b:139, hex:"#008B8B" },
+      { code:"M44", name:"天蓝", r:135, g:206, b:235, hex:"#87CEEB" },
+      { code:"M45", name:"深蓝", r:0, g:0, b:139, hex:"#00008B" },
+      { code:"M46", name:"海蓝", r:0, g:119, b:190, hex:"#0077BE" },
+      { code:"M47", name:"宝蓝", r:30, g:64, b:175, hex:"#1E40AF" },
+      { code:"M48", name:"浅蓝", r:173, g:216, b:230, hex:"#ADD8E6" },
+      { code:"M49", name:"藏青", r:0, g:0, b:128, hex:"#000080" },
+      { code:"M50", name:"雾蓝", r:123, g:158, b:168, hex:"#7B9EA8" },
+      { code:"M51", name:"冰蓝", r:165, g:242, b:243, hex:"#A5F2F3" },
+      { code:"M52", name:"紫色", r:128, g:0, b:128, hex:"#800080" },
+      { code:"M53", name:"深紫", r:75, g:0, b:130, hex:"#4B0082" },
+      { code:"M54", name:"浅紫", r:147, g:112, b:219, hex:"#9370DB" },
+      { code:"M55", name:"紫罗兰", r:127, g:0, b:255, hex:"#7F00FF" },
+      { code:"M56", name:"葡萄紫", r:111, g:45, b:168, hex:"#6F2DA8" },
+      { code:"M57", name:"薰衣草", r:230, g:230, b:250, hex:"#E6E6FA" },
+      { code:"M58", name:"棕色", r:150, g:75, b:0, hex:"#964B00" },
+      { code:"M59", name:"浅棕", r:193, g:154, b:107, hex:"#C19A6B" },
+      { code:"M60", name:"深棕", r:92, g:51, b:23, hex:"#5C3317" },
+      { code:"M61", name:"咖啡", r:111, g:78, b:55, hex:"#6F4E37" },
+      { code:"M62", name:"卡其", r:240, g:230, b:140, hex:"#F0E68C" },
+      { code:"M63", name:"焦糖", r:175, g:110, b:77, hex:"#AF6E4D" },
+      { code:"M64", name:"赭石", r:142, g:107, b:71, hex:"#8E6B47" },
+      { code:"M65", name:"桃红", r:255, g:105, b:180, hex:"#FF69B4" },
+      { code:"M66", name:"樱花粉", r:255, g:183, b:197, hex:"#FFB7C5" },
+      { code:"M67", name:"珊瑚粉", r:248, g:131, b:121, hex:"#F88379" },
+      { code:"M68", name:"藕荷", r:216, g:191, b:216, hex:"#D8BFD8" },
+      { code:"M69", name:"荧光绿", r:57, g:255, b:20, hex:"#39FF14" },
+      { code:"M70", name:"荧光黄", r:204, g:255, b:0, hex:"#CCFF00" },
+      { code:"M71", name:"荧光橙", r:255, g:95, b:0, hex:"#FF5F00" },
+      { code:"M72", name:"荧光粉", r:255, g:110, b:199, hex:"#FF6EC7" },
+      { code:"M73", name:"灰白", r:229, g:229, b:229, hex:"#E5E5E5" },
+      { code:"M74", name:"深褐", r:59, g:36, b:23, hex:"#3B2417" },
+      { code:"M75", name:"豆沙绿", r:200, g:213, b:185, hex:"#C8D5B9" },
+      { code:"M76", name:"豆沙红", r:176, g:90, b:74, hex:"#B05A4A" },
+      { code:"M77", name:"烟灰", r:132, g:132, b:130, hex:"#848482" },
+      { code:"M78", name:"紫红", r:150, g:0, b:24, hex:"#960018" },
+      { code:"M79", name:"蓝灰", r:102, g:153, b:204, hex:"#6699CC" },
+      { code:"M80", name:"浅褐", r:210, g:180, b:140, hex:"#D2B48C" }
+    ];
+
+    /* ============================================================
+       2. State Management
+       ============================================================ */
+    let renderState = {
+      grid: null,
+      gridSize: 52,
+      cellSize: 12,
+      offsetX: 0,
+      offsetY: 0,
+      showCodes: false,
+      showGrid: true,
+      isEditing: false,
+      selectedColor: null,
+      tool: 'paint',
+      zoom: 1
+    };
+    let undoStack = [];
+    let redoStack = [];
+    const MAX_UNDO = 50;
+    let originalImage = null;
+    let appState = 'upload';
+    let removeBgEnabled = false;
+    let canvasDisplayWidth = 0;
+    let canvasDisplayHeight = 0;
+    let isPanning = false;
+    let isPainting = false;
+    let currentAction = null;
+    let panStart = { x: 0, y: 0, offsetX: 0, offsetY: 0 };
+    let spacePressed = false;
+    let sidebarManuallyCollapsed = false;
+
+    /* ============================================================
+       3. Image Processing
+       ============================================================ */
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function pixelate(img, gridSize) {
+      const canvas = document.createElement('canvas');
+      canvas.width = gridSize;
+      canvas.height = gridSize;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(img, 0, 0, gridSize, gridSize);
+      const imageData = ctx.getImageData(0, 0, gridSize, gridSize);
+      const grid = [];
+      for (let y = 0; y < gridSize; y++) {
+        const row = [];
+        for (let x = 0; x < gridSize; x++) {
+          const i = (y * gridSize + x) * 4;
+          row.push({
+            r: imageData.data[i],
+            g: imageData.data[i + 1],
+            b: imageData.data[i + 2],
+            a: imageData.data[i + 3]
+          });
+        }
+        grid.push(row);
+      }
+      return grid;
+    }
+
+    function matchColors(grid) {
+      return grid.map(row => row.map(pixel => {
+        if (pixel.a < 128) return null;
+        let bestColor = MARD_COLORS[0];
+        let bestDist = Infinity;
+        for (const color of MARD_COLORS) {
+          const dr = pixel.r - color.r;
+          const dg = pixel.g - color.g;
+          const db = pixel.b - color.b;
+          const dist = dr*dr + dg*dg + db*db;
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestColor = color;
+          }
+        }
+        return bestColor;
+      }));
+    }
+
+    function removeBackground(grid) {
+      const gridSize = grid.length;
+      if (gridSize === 0) return grid;
+      const corners = [
+        grid[0][0],
+        grid[0][gridSize - 1],
+        grid[gridSize - 1][0],
+        grid[gridSize - 1][gridSize - 1]
+      ].filter(c => c !== null);
+      if (corners.length === 0) return grid;
+      const avgR = corners.reduce((s, c) => s + c.r, 0) / corners.length;
+      const avgG = corners.reduce((s, c) => s + c.g, 0) / corners.length;
+      const avgB = corners.reduce((s, c) => s + c.b, 0) / corners.length;
+      const threshold = 60;
+      const visited = Array(gridSize).fill(null).map(() => Array(gridSize).fill(false));
+      const queue = [];
+      for (let i = 0; i < gridSize; i++) {
+        queue.push([0, i], [gridSize - 1, i], [i, 0], [i, gridSize - 1]);
+      }
+      while (queue.length > 0) {
+        const [y, x] = queue.shift();
+        if (y < 0 || y >= gridSize || x < 0 || x >= gridSize) continue;
+        if (visited[y][x]) continue;
+        visited[y][x] = true;
+        const cell = grid[y][x];
+        if (!cell) continue;
+        const dist = Math.sqrt(
+          (cell.r - avgR) ** 2 + (cell.g - avgG) ** 2 + (cell.b - avgB) ** 2
+        );
+        if (dist < threshold) {
+          grid[y][x] = null;
+          queue.push([y-1, x], [y+1, x], [y, x-1], [y, x+1]);
+        }
+      }
+      return grid;
+    }
+
+    function limitColors(grid, maxColors) {
+      if (!maxColors || maxColors <= 0) return grid;
+      const counts = {};
+      for (const row of grid) {
+        for (const cell of row) {
+          if (cell) {
+            counts[cell.code] = (counts[cell.code] || 0) + 1;
+          }
+        }
+      }
+      const sorted = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, maxColors)
+        .map(([code]) => code);
+      const allowedSet = new Set(sorted);
+      const remap = {};
+      for (const color of MARD_COLORS) {
+        if (!allowedSet.has(color.code)) {
+          let bestColor = null;
+          let bestDist = Infinity;
+          for (const allowedCode of sorted) {
+            const allowed = MARD_COLORS.find(c => c.code === allowedCode);
+            if (!allowed) continue;
+            const dist = (color.r - allowed.r)**2 + (color.g - allowed.g)**2 + (color.b - allowed.b)**2;
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestColor = allowed;
+            }
+          }
+          remap[color.code] = bestColor;
+        }
+      }
+      return grid.map(row => row.map(cell => {
+        if (!cell) return null;
+        if (allowedSet.has(cell.code)) return cell;
+        return remap[cell.code] || cell;
+      }));
+    }
+
+    function processImage(img) {
+      const gridSize = renderState.gridSize;
+      let grid = pixelate(img, gridSize);
+      grid = matchColors(grid);
+      if (removeBgEnabled) {
+        grid = removeBackground(grid);
+      }
+      const limit = parseInt(document.getElementById('color-limit').value) || 0;
+      if (limit > 0) {
+        grid = limitColors(grid, limit);
+      }
+      renderState.grid = grid;
+      undoStack = [];
+      redoStack = [];
+      renderColorPalette();
+      updateColorStats();
+      updatePatternInfo();
+    }
+
+    /* ============================================================
+       4. Pattern Renderer
+       ============================================================ */
+    function renderPattern() {
+      const canvas = document.getElementById('pattern-canvas');
+      if (!canvas || !renderState.grid) return;
+      const ctx = canvas.getContext('2d');
+      const { grid, cellSize, offsetX, offsetY, showGrid } = renderState;
+      const gridSize = grid.length;
+
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, canvasDisplayWidth, canvasDisplayHeight);
+
+      // Checker background
+      const checkerSize = cellSize / 2;
+      const startX = Math.floor(offsetX / checkerSize);
+      const startY = Math.floor(offsetY / checkerSize);
+      const endX = Math.ceil((offsetX + gridSize * cellSize) / checkerSize);
+      const endY = Math.ceil((offsetY + gridSize * cellSize) / checkerSize);
+      for (let y = Math.max(0, startY); y < endY; y++) {
+        for (let x = Math.max(0, startX); x < endX; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#f1f5f9' : '#e2e8f0';
+          ctx.fillRect(
+            offsetX + (x - startX) * checkerSize + (startX * checkerSize - Math.floor(offsetX / checkerSize) * checkerSize),
+            offsetY + (y - startY) * checkerSize + (startY * checkerSize - Math.floor(offsetY / checkerSize) * checkerSize),
+            checkerSize, checkerSize
+          );
+        }
+      }
+
+      // Simpler checker: draw only within grid bounds
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, canvasDisplayWidth, canvasDisplayHeight);
+      for (let y = 0; y < gridSize * 2; y++) {
+        for (let x = 0; x < gridSize * 2; x++) {
+          const px = offsetX + x * checkerSize;
+          const py = offsetY + y * checkerSize;
+          if (px + checkerSize < 0 || py + checkerSize < 0 || px > canvasDisplayWidth || py > canvasDisplayHeight) continue;
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#f1f5f9' : '#e2e8f0';
+          ctx.fillRect(px, py, checkerSize, checkerSize);
+        }
+      }
+
+      // Draw cells
+      ctx.font = Math.max(6, cellSize * 0.3) + 'px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const showCodes = cellSize >= 14;
+
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const cell = grid[y][x];
+          const px = offsetX + x * cellSize;
+          const py = offsetY + y * cellSize;
+          if (px + cellSize < 0 || py + cellSize < 0 || px > canvasDisplayWidth || py > canvasDisplayHeight) continue;
+
+          if (cell) {
+            ctx.fillStyle = cell.hex || ('rgb(' + cell.r + ',' + cell.g + ',' + cell.b + ')');
+            ctx.fillRect(px, py, cellSize, cellSize);
+            if (showCodes) {
+              const brightness = (cell.r * 299 + cell.g * 587 + cell.b * 114) / 1000;
+              ctx.fillStyle = brightness > 128 ? '#000000' : '#ffffff';
+              ctx.fillText(cell.code, px + cellSize / 2, py + cellSize / 2);
+            }
+          }
+          if (showGrid && cellSize >= 4) {
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 0.5;
+            ctx.strokeRect(px, py, cellSize, cellSize);
+          }
+        }
+      }
+    }
+
+    function drawCell(x, y) {
+      const canvas = document.getElementById('pattern-canvas');
+      if (!canvas || !renderState.grid) return;
+      const ctx = canvas.getContext('2d');
+      const { cellSize, offsetX, offsetY } = renderState;
+      const cell = renderState.grid[y][x];
+      const px = offsetX + x * cellSize;
+      const py = offsetY + y * cellSize;
+      const checkerSize = cellSize / 2;
+
+      // Draw checker for this cell (transparent areas)
+      for (let dy = 0; dy < 2; dy++) {
+        for (let dx = 0; dx < 2; dx++) {
+          ctx.fillStyle = (dx + dy) % 2 === 0 ? '#f1f5f9' : '#e2e8f0';
+          ctx.fillRect(px + dx * checkerSize, py + dy * checkerSize, checkerSize, checkerSize);
+        }
+      }
+
+      if (cell) {
+        ctx.fillStyle = cell.hex || ('rgb(' + cell.r + ',' + cell.g + ',' + cell.b + ')');
+        ctx.fillRect(px, py, cellSize, cellSize);
+        if (cellSize >= 14) {
+          ctx.font = Math.max(6, cellSize * 0.3) + 'px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const brightness = (cell.r * 299 + cell.g * 587 + cell.b * 114) / 1000;
+          ctx.fillStyle = brightness > 128 ? '#000000' : '#ffffff';
+          ctx.fillText(cell.code, px + cellSize / 2, py + cellSize / 2);
+        }
+      }
+      if (renderState.showGrid && cellSize >= 4) {
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 0.5;
+        ctx.strokeRect(px, py, cellSize, cellSize);
+      }
+    }
+
+    /* ============================================================
+       5. Color Palette & Stats Rendering
+       ============================================================ */
+    function getUsedColors() {
+      if (!renderState.grid) return [];
+      const counts = {};
+      for (const row of renderState.grid) {
+        for (const cell of row) {
+          if (cell) {
+            counts[cell.code] = (counts[cell.code] || 0) + 1;
+          }
+        }
+      }
+      return Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .map(([code, count]) => {
+          const color = MARD_COLORS.find(c => c.code === code);
+          return color ? Object.assign({}, color, { count }) : null;
+        })
+        .filter(c => c !== null);
+    }
+
+    function renderColorPalette() {
+      const container = document.getElementById('color-palette');
+      if (!container) return;
+      const colors = getUsedColors();
+      document.getElementById('palette-count').textContent = colors.length + ' 色';
+      let html = '';
+
+      // Eraser
+      html += '<div class="color-item ' + (renderState.tool === 'erase' ? 'selected' : '') + '" data-action="erase">'
+        + '<div class="w-6 h-6 rounded border border-border flex items-center justify-center bg-white">'
+        + '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-muted-foreground"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>'
+        + '</div>'
+        + '<span class="text-sm">橡皮擦</span>'
+        + '</div>';
+
+      for (const color of colors) {
+        const isSelected = renderState.selectedColor && renderState.selectedColor.code === color.code && renderState.tool === 'paint';
+        html += '<div class="color-item ' + (isSelected ? 'selected' : '') + '" data-code="' + color.code + '">'
+          + '<div class="w-6 h-6 rounded border border-border" style="background-color: ' + color.hex + '"></div>'
+          + '<span class="text-xs font-mono">' + color.code + '</span>'
+          + '<span class="text-sm flex-1 truncate">' + color.name + '</span>'
+          + '<span class="text-xs text-muted-foreground">' + color.count + '</span>'
+          + '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function updateColorStats() {
+      const container = document.getElementById('color-stats');
+      if (!container) return;
+      const colors = getUsedColors();
+      const total = colors.reduce((s, c) => s + c.count, 0);
+      if (colors.length === 0) {
+        container.innerHTML = '<p class="text-sm text-muted-foreground">暂无颜色数据</p>';
+        return;
+      }
+      let html = '';
+      for (const color of colors) {
+        const pct = total > 0 ? (color.count / total * 100).toFixed(1) : 0;
+        html += '<div class="space-y-1">'
+          + '<div class="flex items-center gap-2">'
+          + '<div class="w-4 h-4 rounded border border-border flex-shrink-0" style="background-color: ' + color.hex + '"></div>'
+          + '<span class="text-xs font-mono">' + color.code + '</span>'
+          + '<span class="text-xs flex-1 truncate">' + color.name + '</span>'
+          + '<span class="text-xs text-muted-foreground">' + color.count + ' (' + pct + '%)</span>'
+          + '</div>'
+          + '<div class="pct-bar"><div class="pct-bar-fill" style="width: ' + pct + '%; background-color: ' + color.hex + '"></div></div>'
+          + '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    function updatePatternInfo() {
+      document.getElementById('info-grid-size').textContent = renderState.gridSize + '×' + renderState.gridSize;
+      const colors = getUsedColors();
+      const total = colors.reduce((s, c) => s + c.count, 0);
+      document.getElementById('info-total-beads').textContent = total;
+      document.getElementById('info-color-count').textContent = colors.length;
+      document.getElementById('breadcrumb').textContent = renderState.gridSize + '×' + renderState.gridSize + ' 图案';
+    }
+
+    /* ============================================================
+       6. Canvas Sizing & Centering
+       ============================================================ */
+    function resizeCanvas() {
+      const container = document.getElementById('canvas-container');
+      const canvas = document.getElementById('pattern-canvas');
+      if (!container || !canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      canvasDisplayWidth = container.clientWidth;
+      canvasDisplayHeight = container.clientHeight;
+      canvas.width = canvasDisplayWidth * dpr;
+      canvas.height = canvasDisplayHeight * dpr;
+      canvas.style.width = canvasDisplayWidth + 'px';
+      canvas.style.height = canvasDisplayHeight + 'px';
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (renderState.grid) {
+        renderPattern();
+      }
+    }
+
+    function fitPattern() {
+      const maxSize = Math.min(canvasDisplayWidth, canvasDisplayHeight) * 0.85;
+      renderState.cellSize = Math.floor(maxSize / renderState.gridSize);
+      renderState.cellSize = Math.max(4, Math.min(40, renderState.cellSize));
+      centerPattern();
+    }
+
+    function centerPattern() {
+      const totalSize = renderState.gridSize * renderState.cellSize;
+      renderState.offsetX = Math.floor((canvasDisplayWidth - totalSize) / 2);
+      renderState.offsetY = Math.floor((canvasDisplayHeight - totalSize) / 2);
+    }
+
+    /* ============================================================
+       7. Canvas Interaction
+       ============================================================ */
+    function getCellFromMouse(e) {
+      const canvas = document.getElementById('pattern-canvas');
+      const rect = canvas.getBoundingClientRect();
+      const x = Math.floor((e.clientX - rect.left - renderState.offsetX) / renderState.cellSize);
+      const y = Math.floor((e.clientY - rect.top - renderState.offsetY) / renderState.cellSize);
+      return { x, y };
+    }
+
+    function paintCell(x, y) {
+      if (!renderState.grid || !renderState.selectedColor) return;
+      if (x < 0 || x >= renderState.gridSize || y < 0 || y >= renderState.gridSize) return;
+      const newColor = renderState.selectedColor;
+      const current = renderState.grid[y][x];
+      if (current && current.code === newColor.code) return;
+      renderState.grid[y][x] = Object.assign({}, newColor);
+      drawCell(x, y);
+    }
+
+    function eraseCell(x, y) {
+      if (!renderState.grid) return;
+      if (x < 0 || x >= renderState.gridSize || y < 0 || y >= renderState.gridSize) return;
+      if (renderState.grid[y][x] === null) return;
+      renderState.grid[y][x] = null;
+      drawCell(x, y);
+    }
+
+    function handleCanvasMouseDown(e) {
+      if (!renderState.grid) return;
+      e.preventDefault();
+
+      if (renderState.isEditing && e.button === 2) {
+        isPainting = true;
+        currentAction = 'erase';
+        pushUndoState();
+        const { x, y } = getCellFromMouse(e);
+        eraseCell(x, y);
+        return;
+      }
+
+      if (e.button === 1 || (spacePressed && e.button === 0)) {
+        isPanning = true;
+        const rect = e.target.getBoundingClientRect();
+        panStart = {
+          x: e.clientX, y: e.clientY,
+          offsetX: renderState.offsetX, offsetY: renderState.offsetY
+        };
+        return;
+      }
+
+      if (e.button === 0) {
+        if (renderState.isEditing) {
+          isPainting = true;
+          currentAction = renderState.tool === 'erase' ? 'erase' : 'paint';
+          pushUndoState();
+          const { x, y } = getCellFromMouse(e);
+          if (currentAction === 'erase') {
+            eraseCell(x, y);
+          } else {
+            paintCell(x, y);
+          }
+        } else {
+          isPanning = true;
+          panStart = {
+            x: e.clientX, y: e.clientY,
+            offsetX: renderState.offsetX, offsetY: renderState.offsetY
+          };
+        }
+      }
+    }
+
+    function handleCanvasMouseMove(e) {
+      if (renderState.isEditing) {
+        updateCustomCursor(e);
+      }
+
+      if (isPanning) {
+        renderState.offsetX = panStart.offsetX + (e.clientX - panStart.x);
+        renderState.offsetY = panStart.offsetY + (e.clientY - panStart.y);
+        renderPattern();
+        return;
+      }
+
+      if (isPainting && renderState.isEditing) {
+        const { x, y } = getCellFromMouse(e);
+        if (currentAction === 'erase') {
+          eraseCell(x, y);
+        } else {
+          paintCell(x, y);
+        }
+      }
+    }
+
+    function handleCanvasMouseUp(e) {
+      if (isPainting) {
+        isPainting = false;
+        currentAction = null;
+        renderColorPalette();
+        updateColorStats();
+        updatePatternInfo();
+      }
+      if (isPanning) {
+        isPanning = false;
+      }
+    }
+
+    function handleCanvasWheel(e) {
+      if (!renderState.grid) return;
+      e.preventDefault();
+      const oldCellSize = renderState.cellSize;
+      const delta = e.deltaY > 0 ? -1 : 1;
+      const newCellSize = Math.max(2, Math.min(50, oldCellSize + delta));
+      if (newCellSize === oldCellSize) return;
+
+      const rect = e.target.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+      const mouseGridX = (mouseX - renderState.offsetX) / oldCellSize;
+      const mouseGridY = (mouseY - renderState.offsetY) / oldCellSize;
+      renderState.cellSize = newCellSize;
+      renderState.offsetX = mouseX - mouseGridX * newCellSize;
+      renderState.offsetY = mouseY - mouseGridY * newCellSize;
+      renderPattern();
+      updateCustomCursorSize();
+    }
+
+    function updateCustomCursor(e) {
+      const cursor = document.getElementById('custom-cursor');
+      if (!renderState.isEditing) {
+        cursor.style.display = 'none';
+        return;
+      }
+      cursor.style.display = 'block';
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top = e.clientY + 'px';
+      cursor.style.width = renderState.cellSize + 'px';
+      cursor.style.height = renderState.cellSize + 'px';
+      if (renderState.tool === 'erase') {
+        cursor.style.backgroundColor = 'transparent';
+        cursor.style.borderColor = '#ef4444';
+        cursor.style.borderWidth = '2px';
+      } else if (renderState.selectedColor) {
+        cursor.style.backgroundColor = renderState.selectedColor.hex;
+        cursor.style.borderColor = '#ffffff';
+        cursor.style.borderWidth = '2px';
+      }
+    }
+
+    function updateCustomCursorSize() {
+      const cursor = document.getElementById('custom-cursor');
+      cursor.style.width = renderState.cellSize + 'px';
+      cursor.style.height = renderState.cellSize + 'px';
+    }
+
+    /* ============================================================
+       8. Undo / Redo
+       ============================================================ */
+    function pushUndoState() {
+      if (!renderState.grid) return;
+      const snapshot = renderState.grid.map(row =>
+        row.map(cell => cell ? Object.assign({}, cell) : null)
+      );
+      undoStack.push(snapshot);
+      if (undoStack.length > MAX_UNDO) undoStack.shift();
+      redoStack = [];
+    }
+
+    function undo() {
+      if (undoStack.length === 0) {
+        showToast('没有可撤销的操作', 'warning');
+        return;
+      }
+      const current = renderState.grid.map(row =>
+        row.map(cell => cell ? Object.assign({}, cell) : null)
+      );
+      redoStack.push(current);
+      renderState.grid = undoStack.pop();
+      renderPattern();
+      renderColorPalette();
+      updateColorStats();
+      updatePatternInfo();
+    }
+
+    function redo() {
+      if (redoStack.length === 0) {
+        showToast('没有可重做的操作', 'warning');
+        return;
+      }
+      const current = renderState.grid.map(row =>
+        row.map(cell => cell ? Object.assign({}, cell) : null)
+      );
+      undoStack.push(current);
+      renderState.grid = redoStack.pop();
+      renderPattern();
+      renderColorPalette();
+      updateColorStats();
+      updatePatternInfo();
+    }
+
+    /* ============================================================
+       9. Export
+       ============================================================ */
+    function exportPNG() {
+      if (!renderState.grid) {
+        showToast('请先上传图片', 'warning');
+        return;
+      }
+      const { grid } = renderState;
+      const gridSize = grid.length;
+      const exportCellSize = parseInt(document.getElementById('export-cell-size').value) || 20;
+      const canvas = document.createElement('canvas');
+      canvas.width = gridSize * exportCellSize;
+      canvas.height = gridSize * exportCellSize;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const cell = grid[y][x];
+          if (cell) {
+            ctx.fillStyle = cell.hex || ('rgb(' + cell.r + ',' + cell.g + ',' + cell.b + ')');
+            ctx.fillRect(x * exportCellSize, y * exportCellSize, exportCellSize, exportCellSize);
+          }
+        }
+      }
+
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'perler-pattern-' + Date.now() + '.png';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('PNG 导出成功', 'success');
+      });
+    }
+
+    function exportExcel() {
+      if (!renderState.grid) {
+        showToast('请先上传图片', 'warning');
+        return;
+      }
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel 库未加载', 'error');
+        return;
+      }
+      const { grid } = renderState;
+      const gridSize = grid.length;
+      const wsData = [];
+
+      for (let y = 0; y < gridSize; y++) {
+        const row = [];
+        for (let x = 0; x < gridSize; x++) {
+          const cell = grid[y][x];
+          row.push(cell ? cell.code : '');
+        }
+        wsData.push(row);
+      }
+
+      wsData.push([]);
+      wsData.push(['色号', '颜色名称', '数量', 'RGB']);
+
+      const counts = {};
+      for (const row of grid) {
+        for (const cell of row) {
+          if (cell) {
+            counts[cell.code] = (counts[cell.code] || 0) + 1;
+          }
+        }
+      }
+
+      const sortedColors = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      for (const [code, count] of sortedColors) {
+        const color = MARD_COLORS.find(c => c.code === code);
+        if (color) {
+          wsData.push([code, color.name, count, 'RGB(' + color.r + ',' + color.g + ',' + color.b + ')']);
+        }
+      }
+
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+      // Apply cell colors
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const cellAddr = XLSX.utils.encode_cell({ r: y, c: x });
+          const cell = grid[y][x];
+          if (cell && ws[cellAddr]) {
+            if (!ws[cellAddr].s) ws[cellAddr].s = {};
+            ws[cellAddr].s.fill = {
+              fgColor: { rgb: cell.hex ? cell.hex.replace('#', '').toUpperCase() :
+                cell.r.toString(16).padStart(2,'0') + cell.g.toString(16).padStart(2,'0') + cell.b.toString(16).padStart(2,'0') }
+            };
+          }
+        }
+      }
+
+      ws['!cols'] = Array(gridSize).fill({ wch: 4 });
+
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '拼豆图案');
+      XLSX.writeFile(wb, 'perler-pattern-' + Date.now() + '.xlsx');
+      showToast('Excel 导出成功', 'success');
+    }
+
+    function exportGridToExcel(grid, filename) {
+      if (typeof XLSX === 'undefined') {
+        showToast('Excel 库未加载', 'error');
+        return;
+      }
+      const gridSize = grid.length;
+      const wsData = [];
+      for (let y = 0; y < gridSize; y++) {
+        const row = [];
+        for (let x = 0; x < gridSize; x++) {
+          const cell = grid[y][x];
+          row.push(cell ? cell.code : '');
+        }
+        wsData.push(row);
+      }
+      wsData.push([]);
+      wsData.push(['色号', '颜色名称', '数量', 'RGB']);
+      const counts = {};
+      for (const row of grid) {
+        for (const cell of row) {
+          if (cell) {
+            counts[cell.code] = (counts[cell.code] || 0) + 1;
+          }
+        }
+      }
+      const sortedColors = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      for (const [code, count] of sortedColors) {
+        const color = MARD_COLORS.find(c => c.code === code);
+        if (color) {
+          wsData.push([code, color.name, count, 'RGB(' + color.r + ',' + color.g + ',' + color.b + ')']);
+        }
+      }
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      ws['!cols'] = Array(gridSize).fill({ wch: 4 });
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '拼豆图案');
+      XLSX.writeFile(wb, filename);
+    }
+
+    function exportProjectPNG(id) {
+      const project = listProjects().find(p => p.id === id);
+      if (!project) return;
+      const tempGrid = project.grid;
+      const gridSize = project.gridSize;
+      const exportCellSize = 20;
+      const canvas = document.createElement('canvas');
+      canvas.width = gridSize * exportCellSize;
+      canvas.height = gridSize * exportCellSize;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const cell = tempGrid[y][x];
+          if (cell) {
+            ctx.fillStyle = cell.hex || ('rgb(' + cell.r + ',' + cell.g + ',' + cell.b + ')');
+            ctx.fillRect(x * exportCellSize, y * exportCellSize, exportCellSize, exportCellSize);
+          }
+        }
+      }
+      canvas.toBlob(blob => {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = project.name + '.png';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('PNG 导出成功', 'success');
+      });
+    }
+
+    function exportProjectExcel(id) {
+      const project = listProjects().find(p => p.id === id);
+      if (!project) return;
+      exportGridToExcel(project.grid, project.name + '.xlsx');
+      showToast('Excel 导出成功', 'success');
+    }
+
+    /* ============================================================
+       10. Project Manager (localStorage)
+       ============================================================ */
+    function saveProject(name) {
+      const projects = JSON.parse(localStorage.getItem('pdw_projects') || '[]');
+      const project = {
+        id: Date.now().toString(),
+        name: name || ('项目 ' + (projects.length + 1)),
+        grid: renderState.grid,
+        gridSize: renderState.gridSize,
+        thumbnail: generateThumbnail(),
+        createdAt: new Date().toISOString()
+      };
+      projects.unshift(project);
+      localStorage.setItem('pdw_projects', JSON.stringify(projects));
+      return project;
+    }
+
+    function generateThumbnail() {
+      const canvas = document.createElement('canvas');
+      const size = 100;
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const { grid } = renderState;
+      if (!grid) return '';
+      const gridSize = grid.length;
+      const cellSize = size / gridSize;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      for (let y = 0; y < gridSize; y++) {
+        for (let x = 0; x < gridSize; x++) {
+          const cell = grid[y][x];
+          if (cell) {
+            ctx.fillStyle = cell.hex || ('rgb(' + cell.r + ',' + cell.g + ',' + cell.b + ')');
+            ctx.fillRect(x * cellSize, y * cellSize, cellSize, cellSize);
+          }
+        }
+      }
+      return canvas.toDataURL('image/png');
+    }
+
+    function loadProject(id) {
+      const projects = JSON.parse(localStorage.getItem('pdw_projects') || '[]');
+      const project = projects.find(p => p.id === id);
+      if (project) {
+        renderState.grid = project.grid;
+        renderState.gridSize = project.gridSize;
+        originalImage = null;
+        undoStack = [];
+        redoStack = [];
+        showWorkbench();
+        renderColorPalette();
+        updateColorStats();
+        updatePatternInfo();
+        showToast('项目已加载: ' + project.name, 'success');
+      }
+    }
+
+    function deleteProject(id) {
+      let projects = JSON.parse(localStorage.getItem('pdw_projects') || '[]');
+      projects = projects.filter(p => p.id !== id);
+      localStorage.setItem('pdw_projects', JSON.stringify(projects));
+      renderProjectList();
+    }
+
+    function listProjects() {
+      return JSON.parse(localStorage.getItem('pdw_projects') || '[]');
+    }
+
+    function renderProjectList() {
+      const container = document.getElementById('project-list');
+      const projects = listProjects();
+      if (projects.length === 0) {
+        container.innerHTML = '<div class="col-span-full text-center py-12 text-muted-foreground">暂无保存的项目</div>';
+        return;
+      }
+      let html = '';
+      for (const project of projects) {
+        const date = new Date(project.createdAt).toLocaleString('zh-CN');
+        html += '<div class="project-card">'
+          + '<div class="aspect-square bg-muted">'
+          + (project.thumbnail
+            ? '<img src="' + project.thumbnail + '" class="w-full h-full object-contain" />'
+            : '<div class="w-full h-full flex items-center justify-center text-muted-foreground"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>')
+          + '</div>'
+          + '<div class="p-3">'
+          + '<div class="font-medium text-sm truncate">' + project.name + '</div>'
+          + '<div class="text-xs text-muted-foreground mb-2">' + date + ' · ' + project.gridSize + '×' + project.gridSize + '</div>'
+          + '<div class="flex gap-1">'
+          + '<button class="flex-1 text-xs px-2 py-1 rounded bg-primary text-primary-foreground" data-action="load" data-id="' + project.id + '">加载</button>'
+          + '<button class="flex-1 text-xs px-2 py-1 rounded border border-border" data-action="export-png" data-id="' + project.id + '">PNG</button>'
+          + '<button class="flex-1 text-xs px-2 py-1 rounded border border-border" data-action="export-excel" data-id="' + project.id + '">Excel</button>'
+          + '<button class="text-xs px-2 py-1 rounded border border-border" style="color: var(--state-error)" data-action="delete" data-id="' + project.id + '"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }
+      container.innerHTML = html;
+    }
+
+    /* ============================================================
+       11. UI Controller
+       ============================================================ */
+    function showUploadState() {
+      appState = 'upload';
+      document.getElementById('upload-area').style.display = 'flex';
+      document.getElementById('canvas-container').style.display = 'none';
+      document.getElementById('sidebar').style.display = 'none';
+      document.getElementById('right-panel').style.display = 'none';
+      document.getElementById('btn-export-png-header').style.display = 'none';
+      document.getElementById('btn-export-excel-header').style.display = 'none';
+      document.getElementById('btn-edit').style.display = 'none';
+      document.getElementById('breadcrumb').textContent = '上传图片开始创作';
+      // Reset edit mode
+      if (renderState.isEditing) {
+        toggleEditMode();
+      }
+    }
+
+    function showWorkbench() {
+      appState = 'workbench';
+      document.getElementById('upload-area').style.display = 'none';
+      document.getElementById('canvas-container').style.display = 'block';
+      document.getElementById('sidebar').style.display = 'flex';
+      document.getElementById('right-panel').style.display = 'flex';
+      document.getElementById('btn-export-png-header').style.display = 'flex';
+      document.getElementById('btn-export-excel-header').style.display = 'flex';
+      document.getElementById('btn-edit').style.display = 'flex';
+      document.getElementById('breadcrumb').textContent = renderState.gridSize + '×' + renderState.gridSize + ' 图案';
+      setTimeout(function() {
+        resizeCanvas();
+        fitPattern();
+        renderPattern();
+      }, 50);
+    }
+
+    function toggleEditMode() {
+      renderState.isEditing = !renderState.isEditing;
+      const btn = document.getElementById('btn-edit');
+      const btnText = document.getElementById('btn-edit-text');
+      const canvas = document.getElementById('pattern-canvas');
+      const sidebar = document.getElementById('sidebar');
+      if (renderState.isEditing) {
+        btnText.textContent = '退出编辑';
+        canvas.classList.add('editing');
+        if (!sidebar.classList.contains('collapsed')) {
+          sidebar.classList.add('collapsed');
+        }
+        // Auto-select first color
+        if (!renderState.selectedColor) {
+          const colors = getUsedColors();
+          if (colors.length > 0) {
+            selectColor(colors[0]);
+          }
+        }
+        showToast('已进入编辑模式，左键绘制，右键擦除', 'info');
+      } else {
+        btnText.textContent = '在线编辑';
+        canvas.classList.remove('editing');
+        if (!sidebarManuallyCollapsed) {
+          sidebar.classList.remove('collapsed');
+        }
+        document.getElementById('custom-cursor').style.display = 'none';
+        showToast('已退出编辑模式', 'info');
+      }
+      renderColorPalette();
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('collapsed');
+      sidebarManuallyCollapsed = sidebar.classList.contains('collapsed');
+    }
+
+    function toggleRemoveBg() {
+      removeBgEnabled = !removeBgEnabled;
+      const toggle = document.getElementById('toggle-removebg');
+      toggle.classList.toggle('active', removeBgEnabled);
+    }
+
+    function changeGridSize(size) {
+      renderState.gridSize = size;
+      document.querySelectorAll('.grid-size-btn').forEach(function(btn) {
+        btn.classList.toggle('active', parseInt(btn.dataset.grid) === size);
+      });
+    }
+
+    function regenerate() {
+      if (!originalImage) {
+        showToast('请先上传图片', 'warning');
+        return;
+      }
+      processImage(originalImage);
+      fitPattern();
+      renderPattern();
+      showToast('图案已重新生成', 'success');
+    }
+
+    function newProject() {
+      renderState.grid = null;
+      renderState.gridSize = 52;
+      renderState.cellSize = 12;
+      renderState.selectedColor = null;
+      renderState.tool = 'paint';
+      originalImage = null;
+      undoStack = [];
+      redoStack = [];
+      removeBgEnabled = false;
+      document.getElementById('color-limit').value = 0;
+      document.getElementById('toggle-removebg').classList.remove('active');
+      document.querySelectorAll('.grid-size-btn').forEach(function(btn) {
+        btn.classList.toggle('active', parseInt(btn.dataset.grid) === 52);
+      });
+      showUploadState();
+      renderColorPalette();
+      updateColorStats();
+      updatePatternInfo();
+    }
+
+    function selectColor(color) {
+      renderState.selectedColor = color;
+      renderState.tool = 'paint';
+      renderColorPalette();
+    }
+
+    function selectEraser() {
+      renderState.tool = 'erase';
+      renderColorPalette();
+    }
+
+    function showToast(message, type) {
+      type = type || 'info';
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bgColors = {
+        success: 'background-color: var(--state-success);',
+        error: 'background-color: var(--state-error);',
+        warning: 'background-color: var(--state-warning);',
+        info: 'background-color: var(--state-info);'
+      };
+      toast.className = 'pdw-toast px-4 py-2 rounded-lg text-white shadow-lg text-sm';
+      toast.setAttribute('style', bgColors[type] || bgColors.info);
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(function() {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(function() { toast.remove(); }, 300);
+      }, 3000);
+    }
+
+    async function handleFileUpload(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('请上传图片文件', 'error');
+        return;
+      }
+      showToast('正在处理图片...', 'info');
+      try {
+        const img = await loadImage(file);
+        originalImage = img;
+        processImage(img);
+        showWorkbench();
+        showToast('图片处理完成', 'success');
+      } catch (err) {
+        showToast('图片处理失败: ' + err.message, 'error');
+      }
+    }
+
+    /* ============================================================
+       12. Event Listeners & Init
+       ============================================================ */
+    function setupEventListeners() {
+      // File upload - click
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      dropZone.addEventListener('click', function() { fileInput.click(); });
+      fileInput.addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) handleFileUpload(file);
+        fileInput.value = '';
+      });
+
+      // File upload - drag and drop
+      dropZone.addEventListener('dragover', function(e) {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', function() {
+        dropZone.classList.remove('drag-over');
+      });
+      dropZone.addEventListener('drop', function(e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        const file = e.dataTransfer.files[0];
+        if (file) handleFileUpload(file);
+      });
+
+      // Header buttons
+      document.getElementById('btn-new').addEventListener('click', newProject);
+      document.getElementById('btn-projects').addEventListener('click', function() {
+        renderProjectList();
+        document.getElementById('project-modal').style.display = 'flex';
+      });
+      document.getElementById('btn-export-png-header').addEventListener('click', exportPNG);
+      document.getElementById('btn-export-excel-header').addEventListener('click', exportExcel);
+      document.getElementById('btn-edit').addEventListener('click', toggleEditMode);
+
+      // Right panel export buttons
+      document.getElementById('btn-export-png').addEventListener('click', exportPNG);
+      document.getElementById('btn-export-excel').addEventListener('click', exportExcel);
+
+      // Export cell size slider
+      document.getElementById('export-cell-size').addEventListener('input', function(e) {
+        document.getElementById('cell-size-label').textContent = e.target.value;
+      });
+
+      // Grid size buttons
+      document.querySelectorAll('.grid-size-btn').forEach(function(btn) {
+        btn.addEventListener('click', function() {
+          changeGridSize(parseInt(btn.dataset.grid));
+        });
+      });
+
+      // Remove background toggle
+      document.getElementById('toggle-removebg').addEventListener('click', toggleRemoveBg);
+
+      // Regenerate button
+      document.getElementById('btn-regenerate').addEventListener('click', regenerate);
+
+      // Sidebar collapse/expand
+      document.getElementById('btn-collapse-sidebar').addEventListener('click', toggleSidebar);
+      document.getElementById('btn-expand-sidebar').addEventListener('click', toggleSidebar);
+
+      // Color palette click (event delegation)
+      document.getElementById('color-palette').addEventListener('click', function(e) {
+        const item = e.target.closest('.color-item');
+        if (!item) return;
+        if (item.dataset.action === 'erase') {
+          selectEraser();
+        } else if (item.dataset.code) {
+          const color = MARD_COLORS.find(function(c) { return c.code === item.dataset.code; });
+          if (color) selectColor(color);
+        }
+      });
+
+      // Canvas interaction
+      const canvas = document.getElementById('pattern-canvas');
+      canvas.addEventListener('mousedown', handleCanvasMouseDown);
+      window.addEventListener('mousemove', handleCanvasMouseMove);
+      window.addEventListener('mouseup', handleCanvasMouseUp);
+      canvas.addEventListener('wheel', handleCanvasWheel, { passive: false });
+      canvas.addEventListener('contextmenu', function(e) { e.preventDefault(); });
+      canvas.addEventListener('mouseenter', function() {
+        if (renderState.isEditing) {
+          document.getElementById('custom-cursor').style.display = 'block';
+        }
+      });
+      canvas.addEventListener('mouseleave', function() {
+        document.getElementById('custom-cursor').style.display = 'none';
+      });
+
+      // Project modal
+      document.getElementById('btn-close-modal').addEventListener('click', function() {
+        document.getElementById('project-modal').style.display = 'none';
+      });
+      document.getElementById('btn-save-project').addEventListener('click', function() {
+        if (!renderState.grid) {
+          showToast('没有可保存的图案', 'warning');
+          return;
+        }
+        const name = prompt('请输入项目名称:', '项目 ' + (listProjects().length + 1));
+        if (name === null) return;
+        saveProject(name);
+        renderProjectList();
+        showToast('项目已保存', 'success');
+      });
+      document.getElementById('project-list').addEventListener('click', function(e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const id = btn.dataset.id;
+        switch (action) {
+          case 'load':
+            loadProject(id);
+            document.getElementById('project-modal').style.display = 'none';
+            break;
+          case 'export-png':
+            exportProjectPNG(id);
+            break;
+          case 'export-excel':
+            exportProjectExcel(id);
+            break;
+          case 'delete':
+            if (confirm('确定删除此项目？')) {
+              deleteProject(id);
+              showToast('项目已删除', 'success');
+            }
+            break;
+        }
+      });
+
+      // Modal background click to close
+      document.getElementById('project-modal').addEventListener('click', function(e) {
+        if (e.target === this) {
+          this.style.display = 'none';
+        }
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', function(e) {
+        if (e.target.matches('input, textarea')) return;
+        if (e.ctrlKey || e.metaKey) {
+          if (e.key === 'z' && !e.shiftKey) {
+            e.preventDefault();
+            undo();
+          } else if (e.key === 'y' || (e.key === 'z' && e.shiftKey)) {
+            e.preventDefault();
+            redo();
+          }
+        }
+        if (e.key === ' ' && !e.target.matches('input, textarea, button')) {
+          e.preventDefault();
+          spacePressed = true;
+        }
+        if (e.key === 'Escape') {
+          if (renderState.isEditing) {
+            toggleEditMode();
+          }
+          const modal = document.getElementById('project-modal');
+          if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+          }
+        }
+      });
+      document.addEventListener('keyup', function(e) {
+        if (e.key === ' ') {
+          spacePressed = false;
+        }
+      });
+
+      // Window resize
+      let resizeTimer = null;
+      window.addEventListener('resize', function() {
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          if (appState === 'workbench') {
+            resizeCanvas();
+          }
+        }, 100);
+      });
+
+      // ResizeObserver for canvas container
+      if (typeof ResizeObserver !== 'undefined') {
+        const container = document.getElementById('canvas-container');
+        const ro = new ResizeObserver(function() {
+          if (appState === 'workbench' && canvasDisplayWidth > 0) {
+            resizeCanvas();
+          }
+        });
+        ro.observe(container);
+      }
+    }
+
+    function init() {
+      setupEventListeners();
+      showUploadState();
+      lucide.createIcons();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+    </script>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

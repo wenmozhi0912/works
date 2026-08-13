@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "version": "2.8.7",
+  "staleLivePidRecovered": true,
+  "malformedLockRecovered": true,
+  "simultaneousLaunches": 2,
+  "runningInstancesAfterRace": 1,
+  "duplicateLaunchStatus": 0,
+  "healthPidAndInstanceMatched": true,
+  "tracebacks": 0
+}

@@ -1,0 +1,3718 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>图形同色替换器</title>
+  <style>
+    :root {
+      font-family: Arial, "Microsoft YaHei", sans-serif;
+      color: #202629;
+      background: #e7ebed;
+      letter-spacing: 0;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    button, input, select { font: inherit; letter-spacing: 0; }
+    button { color: inherit; }
+    .app { height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 430px; }
+    .region-a { min-width: 0; min-height: 0; display: grid; grid-template-rows: 58px 42px 46px 42px minmax(0, 1fr); background: #e4e8ea; }
+    .region-b { min-width: 0; min-height: 0; display: grid; grid-template-rows: 58px 286px minmax(0, 1fr); background: #fafbfb; }
+    .region-b .region-head { border-bottom: 0; background: #f1f5f4; }
+    .region-head { display: flex; align-items: center; gap: 9px; padding: 0 14px; background: #fff; border-bottom: 1px solid #cbd2d5; }
+    .region-letter { width: 30px; height: 30px; display: grid; place-items: center; background: #2f8580; color: #fff; font-weight: 700; font-size: 15px; }
+    .region-title { min-width: 0; }
+    .region-a .region-title { max-width: 132px; }
+    .region-title h1, .region-title h2 { margin: 0; font-size: 15px; line-height: 1.2; }
+    .region-title p { margin: 3px 0 0; color: #677176; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pdf-pages { display: inline-flex; align-items: center; gap: 3px; flex: 0 0 auto; }
+    .pdf-pages[hidden] { display: none; }
+    .pdf-page-label { min-width: 43px; text-align: center; color: #5d686d; font-size: 9px; }
+    .pdf-page-btn { width: 26px; min-width: 26px; height: 28px; padding: 0; border: 1px solid #c8d0d3; background: #fff; cursor: pointer; font-size: 14px; }
+    .pdf-page-btn:disabled { color: #afb6b9; cursor: default; }
+    .spacer { flex: 1; }
+    .icon-btn, .command-btn {
+      height: 32px; border: 1px solid #c8d0d3; background: #fff; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; font-size: 11px;
+    }
+    .icon-btn { min-width: 32px; padding: 0 8px; font-size: 16px; }
+    .icon-btn:hover:not(:disabled), .command-btn:hover:not(:disabled) { background: #edf3f2; }
+    .icon-btn:disabled, .command-btn:disabled { color: #aeb5b8; cursor: default; }
+    .primary { background: #2f8580; border-color: #2f8580; color: #fff; font-weight: 700; }
+    .primary:hover:not(:disabled) { background: #286f6b; }
+    .layout-toolbar, .text-toolbar, .stroke-toolbar {
+      min-width: 0; display: flex; align-items: center; gap: 7px; padding: 6px 14px;
+      overflow-x: auto; overflow-y: hidden; white-space: nowrap; background: #f7f9f9; border-bottom: 1px solid #cbd2d5;
+    }
+    .layout-toolbar { height: 42px; padding-top: 5px; padding-bottom: 5px; background: #eef3f2; }
+    .stroke-toolbar { height: 42px; padding-top: 5px; padding-bottom: 5px; background: #f4f7f7; }
+    .layout-toolbar::-webkit-scrollbar, .text-toolbar::-webkit-scrollbar, .stroke-toolbar::-webkit-scrollbar { height: 4px; }
+    .layout-tool-btn {
+      width: 30px; min-width: 30px; height: 28px; padding: 0; border: 1px solid #c2cbce; background: #fff;
+      display: inline-grid; place-items: center; cursor: pointer; font: 600 14px/1 Arial, sans-serif;
+    }
+    .layout-tool-btn.wide { width: auto; min-width: 66px; padding: 0 9px; gap: 5px; display: inline-flex; font-size: 10px; }
+    .layout-tool-btn:hover:not(:disabled) { background: #e2ecea; }
+    .layout-tool-btn[aria-pressed="true"] { background: #2f8580; border-color: #2f8580; color: #fff; }
+    .layout-toolbar :disabled { color: #aeb5b8; cursor: default; }
+    .layout-selection-label { width: 116px; overflow: hidden; color: #536065; font-size: 10px; text-overflow: ellipsis; }
+    .layout-divider { width: 1px; height: 22px; flex: 0 0 1px; background: #c7d0d2; }
+    .layout-align-select { width: 86px; flex: 0 0 86px; }
+    .text-tool-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .text-tool-icon { width: 28px; height: 28px; display: grid; place-items: center; background: #e2ecea; color: #205f5b; font: 700 16px/1 Arial, sans-serif; }
+    .text-selection-label { width: 118px; overflow: hidden; color: #5c676c; font-size: 10px; text-overflow: ellipsis; }
+    .font-family-select { width: 168px; flex: 0 0 168px; }
+    .font-size-input { width: 68px; height: 28px; flex: 0 0 68px; padding: 0 5px; border: 1px solid #c8d0d3; background: #fff; color: #30383c; font-size: 10px; }
+    .text-format-btn { width: 30px; min-width: 30px; height: 28px; padding: 0; border: 1px solid #c8d0d3; background: #fff; cursor: pointer; font: 700 13px/1 Arial, sans-serif; }
+    .text-format-btn.italic { font-style: italic; }
+    .text-format-btn.move { font-size: 16px; font-weight: 400; }
+    .text-format-btn[aria-pressed="true"] { background: #dcefea; border-color: #82aaa6; color: #1f625b; }
+    .text-format-btn:hover:not(:disabled) { background: #edf3f2; }
+    .text-toolbar :disabled { color: #aeb5b8; cursor: default; }
+    .text-scope-select { width: 92px; flex: 0 0 92px; }
+    .stroke-tool-title { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+    .stroke-tool-icon { width: 28px; height: 28px; display: grid; place-items: center; background: #e5ecef; color: #315f75; font: 700 18px/1 Arial, sans-serif; }
+    .stroke-selection-label { width: 118px; overflow: hidden; color: #5c676c; font-size: 10px; text-overflow: ellipsis; }
+    .stroke-mode-btn { width: auto; min-width: 72px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; font-size: 10px; }
+    .stroke-width-input { width: 72px; height: 28px; flex: 0 0 72px; padding: 0 5px; border: 1px solid #c8d0d3; background: #fff; color: #30383c; font-size: 10px; }
+    .stroke-step-btn, .stroke-reset-btn { width: 30px; min-width: 30px; height: 28px; padding: 0; border: 1px solid #c8d0d3; background: #fff; cursor: pointer; font: 600 15px/1 Arial, sans-serif; }
+    .stroke-step-btn:hover:not(:disabled), .stroke-reset-btn:hover:not(:disabled) { background: #edf3f2; }
+    .stroke-mode-btn[aria-pressed="true"] { background: #315f75; border-color: #315f75; color: #fff; }
+    .stroke-toolbar :disabled { color: #aeb5b8; cursor: default; }
+    .stroke-scope-select { width: 102px; flex: 0 0 102px; }
+    .canvas-wrap { min-width: 0; min-height: 0; overflow: auto; padding: 22px; }
+    .canvas { width: max-content; min-width: 100%; min-height: 100%; display: block; }
+    .zoom-stage { position: relative; margin: 0 auto; }
+    .figure-shell { position: absolute; inset: 0 auto auto 0; transform-origin: top left; background: #fff; box-shadow: 0 3px 16px rgba(25,35,40,.16); }
+    .figure-host { display: block; width: 1000px; background: #fff; }
+    .object-overlay { position: absolute; z-index: 3; border: 1.5px solid #2f8580; transform-origin: center; pointer-events: none; }
+    .object-overlay[hidden] { display: none; }
+    .object-overlay.multi { border-style: dashed; }
+    .object-handle { position: absolute; width: 11px; height: 11px; padding: 0; border: 2px solid #2f8580; border-radius: 50%; background: #fff; pointer-events: auto; }
+    .object-handle[data-handle="nw"] { left: 0; top: 0; transform: translate(-50%, -50%); cursor: nwse-resize; }
+    .object-handle[data-handle="n"] { left: 50%; top: 0; transform: translate(-50%, -50%); cursor: ns-resize; }
+    .object-handle[data-handle="ne"] { right: 0; top: 0; transform: translate(50%, -50%); cursor: nesw-resize; }
+    .object-handle[data-handle="e"] { right: 0; top: 50%; transform: translate(50%, -50%); cursor: ew-resize; }
+    .object-handle[data-handle="se"] { right: 0; bottom: 0; transform: translate(50%, 50%); cursor: nwse-resize; }
+    .object-handle[data-handle="s"] { left: 50%; bottom: 0; transform: translate(-50%, 50%); cursor: ns-resize; }
+    .object-handle[data-handle="sw"] { left: 0; bottom: 0; transform: translate(-50%, 50%); cursor: nesw-resize; }
+    .object-handle[data-handle="w"] { left: 0; top: 50%; transform: translate(-50%, -50%); cursor: ew-resize; }
+    .object-rotate { position: absolute; left: 50%; top: -28px; width: 18px; height: 18px; padding: 0; transform: translateX(-50%); border: 1px solid #2f8580; border-radius: 50%; background: #fff; color: #1f625b; pointer-events: auto; cursor: grab; font: 700 12px/16px Arial, sans-serif; }
+    .object-overlay.multi .object-handle, .object-overlay.multi .object-rotate { display: none; }
+    .drop-mask { position: absolute; z-index: 5; inset: 0; display: none; place-items: center; border: 2px solid #2f8580; background: rgba(232,246,243,.91); color: #1f625b; font-weight: 700; font-size: 16px; pointer-events: none; }
+    .figure-shell.dragging .drop-mask { display: grid; }
+    .figure-shell.busy .drop-mask { display: grid; border-color: #6598b7; background: rgba(234,242,247,.94); color: #356d91; }
+    .source-panel { padding: 10px 14px 12px; border-bottom: 0; min-height: 0; }
+    .subsection-label { display: block; margin: 0 0 8px; font-size: 10px; font-weight: 700; color: #49545A; }
+    .subsection-label.inline { margin: 0; white-space: nowrap; }
+    .source-toolbar {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "selected mode scope" "search filter filter";
+      align-items: center; gap: 6px 8px; margin-bottom: 8px;
+    }
+    .source-toolbar .spacer { display: none; }
+    .compact-select, .source-search { height: 28px; border: 1px solid #c8d0d3; background: #fff; color: #30383c; font-size: 10px; }
+    .compact-select { padding: 0 5px; }
+    .source-search { grid-area: search; width: 92px; padding: 0 7px; text-transform: uppercase; }
+    .selected-source { grid-area: selected; display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
+    .selected-dot { width: 31px; height: 31px; border-radius: 50%; border: 0; box-shadow: 0 1px 4px rgba(20,30,35,.18); flex: 0 0 auto; }
+    .selected-meta { min-width: 0; display: flex; flex-direction: column; }
+    .selected-hex { overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .selected-count { overflow: hidden; text-overflow: ellipsis; font-size: 9px; color: #697378; margin-top: 2px; white-space: nowrap; }
+    #replaceMode { grid-area: mode; }
+    #colorScope, #gradientScope { grid-area: scope; width: 88px; }
+    .filter { grid-area: filter; justify-self: end; display: inline-flex; border: 1px solid #c8d0d3; background: white; }
+    .filter button { border: 0; background: transparent; padding: 6px 9px; font-size: 10px; cursor: pointer; }
+    .filter button[aria-pressed="true"] { background: #dcefea; color: #1f625b; font-weight: 700; }
+    .source-list { height: 112px; overflow: auto; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; align-content: start; padding-right: 3px; }
+    .source-pages { display: flex; align-items: center; justify-content: center; gap: 7px; height: 28px; margin-top: 5px; }
+    .page-label { min-width: 74px; text-align: center; font-size: 9px; color: #687277; }
+    .page-btn { width: 27px; height: 25px; border: 0; background: #e8eeee; cursor: pointer; }
+    .page-btn:disabled { color: #adb4b7; cursor: default; }
+    .source-swatch { min-width: 0; border: 0; background: transparent; padding: 3px 2px 4px; cursor: pointer; }
+    .source-swatch:hover { background: #eef3f3; }
+    .source-swatch.active { background: #e4f1ef; }
+    .source-dot { display: block; width: 31px; height: 31px; margin: 0 auto 4px; border-radius: 50%; border: 0; box-shadow: 0 1px 4px rgba(20,30,35,.16); }
+    .source-code { display: block; overflow: hidden; text-align: center; text-overflow: ellipsis; font-size: 8px; color: #4e595e; white-space: nowrap; }
+    .source-swatch.gradient .source-dot { box-shadow: 0 1px 4px rgba(20,30,35,.22), inset 0 0 0 1px rgba(255,255,255,.38); }
+    .palette-panel { min-height: 0; display: grid; grid-template-rows: 52px minmax(0, 1fr); }
+    .palette-tools { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-bottom: 0; }
+    .custom-target { display: flex; align-items: center; gap: 6px; }
+    .custom-picker { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; overflow: hidden; cursor: pointer; }
+    .custom-picker::-webkit-color-swatch-wrapper { padding: 0; }
+    .custom-picker::-webkit-color-swatch { border: 0; border-radius: 50%; }
+    .status { min-width: 0; flex: 1; text-align: right; font-size: 9px; color: #697378; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .palette-list { min-height: 0; overflow: auto; padding: 7px 10px 18px; }
+    .palette-row { display: grid; grid-template-columns: 106px 1fr; gap: 8px; align-items: center; padding: 8px 5px; }
+    .palette-name { font-size: 11px; font-weight: 700; }
+    .target-swatches { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .target-swatch { min-width: 0; border: 0; background: transparent; padding: 2px; cursor: pointer; }
+    .target-swatch:hover { background: #eef2f3; }
+    .target-dot { display: block; width: 30px; height: 30px; margin: 0 auto 4px; border-radius: 50%; border: 0; box-shadow: 0 1px 4px rgba(20,30,35,.16); }
+    .target-code { display: block; font-size: 7.5px; color: #667176; text-align: center; white-space: nowrap; }
+    .target-swatch.gradient .target-dot { box-shadow: 0 1px 4px rgba(20,30,35,.22), inset 0 0 0 1px rgba(255,255,255,.38); }
+    .file-input { display: none; }
+    .export-mode { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: #5c676c; }
+    .format-select { width: 58px; }
+    .toast { position: fixed; left: 24px; bottom: 24px; background: #263238; color: white; padding: 10px 14px; font-size: 11px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .18s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .pdf-import-dialog { width: min(380px, calc(100vw - 32px)); padding: 0; border: 1px solid #aeb9bd; background: #fff; color: #202629; box-shadow: 0 12px 36px rgba(25,35,40,.24); }
+    .pdf-import-dialog::backdrop { background: rgba(28,36,40,.38); }
+    .pdf-dialog-head { padding: 16px 18px 12px; border-bottom: 1px solid #d8dfe1; }
+    .pdf-dialog-head h2 { margin: 0; font-size: 15px; }
+    .pdf-dialog-body { padding: 16px 18px 18px; }
+    .pdf-mode-group { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid #bfc9cc; }
+    .pdf-mode-option { min-width: 0; height: 42px; border: 0; background: #fff; cursor: pointer; font-size: 11px; }
+    .pdf-mode-option + .pdf-mode-option { border-left: 1px solid #bfc9cc; }
+    .pdf-mode-option[aria-pressed="true"] { background: #dcefea; color: #1f625b; font-weight: 700; }
+    .pdf-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 0 18px 16px; }
+    @media (max-width: 1400px) {
+      .region-a .region-head { gap: 6px; padding-left: 10px; padding-right: 10px; }
+      .region-a .command-btn span, .region-a .mode-label { display: none; }
+    }
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: minmax(0, 1fr) 360px; }
+      .source-list { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .command-btn span { display: none; }
+      .figure-host { width: 820px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="region-a">
+      <header class="region-head">
+        <div class="region-letter">A</div>
+        <div class="region-title"><h1>图区</h1><p id="fileName">fig2z.svg</p></div>
+        <div class="pdf-pages" id="pdfPages" hidden>
+          <button class="pdf-page-btn" id="pdfPrev" title="上一页" aria-label="PDF 上一页">&#8249;</button>
+          <span class="pdf-page-label" id="pdfPageLabel">1 / 1</span>
+          <button class="pdf-page-btn" id="pdfNext" title="下一页" aria-label="PDF 下一页">&#8250;</button>
+        </div>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="undoBtn" title="撤销" aria-label="撤销">&#8630;</button>
+        <button class="icon-btn" id="redoBtn" title="重做" aria-label="重做">&#8631;</button>
+        <button class="icon-btn" id="zoomOut" title="缩小" aria-label="缩小">&#8722;</button>
+        <button class="icon-btn" id="zoomIn" title="放大" aria-label="放大">&#43;</button>
+        <button class="icon-btn" id="fitBtn" title="适合窗口" aria-label="适合窗口">&#9633;</button>
+        <label class="command-btn" for="figureInput" title="导入 SVG、PDF 或 Figurechange 项目"><b>+</b><span>导入</span></label>
+        <input class="file-input" id="figureInput" type="file" accept=".svg,.pdf,.fcproj,image/svg+xml,application/pdf,application/json">
+        <select class="compact-select format-select" id="exportFormat" aria-label="导出格式" title="PDF 仅导出当前页">
+          <option value="svg">SVG</option>
+          <option value="pdf">PDF</option>
+          <option value="project">项目</option>
+        </select>
+        <button class="command-btn" id="exportFigure" title="导出当前图或 PDF 页"><b>&#8595;</b><span>导出</span></button>
+        <label class="export-mode"><span class="mode-label">AI 尺寸</span>
+          <select class="compact-select" id="boardSizeMode">
+            <option value="fit">适配 A 区</option>
+            <option value="expand">扩展 A 区</option>
+            <option value="original">保持原尺寸</option>
+          </select>
+        </label>
+        <button class="command-btn primary" id="exportBoard"><b>AI</b><span>导出色板板</span></button>
+      </header>
+      <div class="layout-toolbar" id="layoutToolbar" aria-label="自由拼图工具">
+        <button class="layout-tool-btn wide" id="layoutMode" type="button" aria-label="拼图选择模式" title="拼图选择模式" aria-pressed="false"><b>&#8598;</b><span>拼图</span></button>
+        <label class="layout-tool-btn wide" for="objectInput" title="将 SVG 或 PDF 页作为新图层添加"><b>+</b><span>添加图</span></label>
+        <input class="file-input" id="objectInput" type="file" multiple accept=".svg,.pdf,image/svg+xml,application/pdf">
+        <span class="layout-selection-label" id="objectSelectionLabel">未选择图层</span>
+        <span class="layout-divider" aria-hidden="true"></span>
+        <button class="layout-tool-btn" id="duplicateObject" type="button" aria-label="复制图层" title="复制图层 (Ctrl/Cmd+D)" disabled>&#10697;</button>
+        <button class="layout-tool-btn" id="deleteObject" type="button" aria-label="删除图层" title="删除图层 (Delete)" disabled>&#215;</button>
+        <button class="layout-tool-btn" id="rotateLeft" type="button" aria-label="向左旋转" title="向左旋转 90°" disabled>&#8634;</button>
+        <button class="layout-tool-btn" id="rotateRight" type="button" aria-label="向右旋转" title="向右旋转 90°" disabled>&#8635;</button>
+        <span class="layout-divider" aria-hidden="true"></span>
+        <button class="layout-tool-btn" id="sendBack" type="button" aria-label="置于底层" title="置于底层" disabled>&#8659;</button>
+        <button class="layout-tool-btn" id="stepBack" type="button" aria-label="下移一层" title="下移一层" disabled>&#8595;</button>
+        <button class="layout-tool-btn" id="stepFront" type="button" aria-label="上移一层" title="上移一层" disabled>&#8593;</button>
+        <button class="layout-tool-btn" id="bringFront" type="button" aria-label="置于顶层" title="置于顶层" disabled>&#8657;</button>
+        <span class="layout-divider" aria-hidden="true"></span>
+        <select class="compact-select layout-align-select" id="alignMode" aria-label="对齐方式" disabled>
+          <option value="left">左对齐</option><option value="hcenter">水平居中</option><option value="right">右对齐</option>
+          <option value="top">顶部对齐</option><option value="vcenter">垂直居中</option><option value="bottom">底部对齐</option>
+        </select>
+        <button class="layout-tool-btn" id="applyAlign" type="button" aria-label="应用对齐" title="应用对齐" disabled>&#8646;</button>
+        <button class="layout-tool-btn" id="distributeHorizontal" type="button" aria-label="水平等距分布" title="水平等距分布" disabled>&#8596;</button>
+        <button class="layout-tool-btn" id="distributeVertical" type="button" aria-label="垂直等距分布" title="垂直等距分布" disabled>&#8597;</button>
+        <span class="layout-divider" aria-hidden="true"></span>
+        <button class="layout-tool-btn wide" id="fitArtwork" type="button" aria-label="画布适应全部图层" title="画布适应全部图层"><b>&#9635;</b><span>画布</span></button>
+      </div>
+      <div class="text-toolbar" id="textToolbar" aria-label="文字格式">
+        <span class="text-tool-title"><span class="text-tool-icon" aria-hidden="true">T</span><span class="text-selection-label" id="selectedTextLabel">未选择文字</span></span>
+        <select class="compact-select font-family-select" id="fontFamily" aria-label="字体" disabled>
+          <option value="original">原字体</option>
+          <option value="Arial">Arial</option>
+          <option value="Times New Roman">Times New Roman</option>
+          <option value="Helvetica">Helvetica</option>
+          <option value="Calibri">Calibri</option>
+          <option value="Arial Narrow">Arial Narrow</option>
+          <option value="Microsoft YaHei">Microsoft YaHei</option>
+          <option value="SimSun">SimSun</option>
+        </select>
+        <input class="font-size-input" id="fontSize" type="number" min="0.1" max="1000" step="0.5" inputmode="decimal" aria-label="字号" title="字号（SVG 用户单位）" disabled>
+        <button class="text-format-btn" id="fontBold" type="button" aria-label="粗体" title="粗体" aria-pressed="false" disabled>B</button>
+        <button class="text-format-btn italic" id="fontItalic" type="button" aria-label="斜体" title="斜体" aria-pressed="false" disabled>I</button>
+        <button class="text-format-btn move" id="textMove" type="button" aria-label="拖动文字" title="拖动文字位置（Shift 锁定单轴）" aria-pressed="false" disabled>&#10021;</button>
+        <select class="compact-select text-scope-select" id="textScope" aria-label="文字修改范围" disabled>
+          <option value="current">当前文字</option>
+          <option value="same-font">同字体文字</option>
+          <option value="all">全部文字</option>
+        </select>
+        <button class="text-format-btn" id="fontReset" type="button" aria-label="恢复原文字格式" title="恢复当前范围的原文字格式" disabled>&#8634;</button>
+      </div>
+      <div class="stroke-toolbar" id="strokeToolbar" aria-label="线条粗细">
+        <span class="stroke-tool-title"><span class="stroke-tool-icon" aria-hidden="true">&#9585;</span><span class="stroke-selection-label" id="selectedStrokeLabel">未选择线条</span></span>
+        <button class="text-format-btn stroke-mode-btn" id="strokeMode" type="button" aria-label="线条选择模式" title="开启后点击 A 区矢量线条" aria-pressed="false"><b>&#9585;</b><span>线条</span></button>
+        <button class="stroke-step-btn" id="strokeWidthDown" type="button" aria-label="减小线宽" title="减小线宽" disabled>&#8722;</button>
+        <input class="stroke-width-input" id="strokeWidth" type="number" min="0" max="1000" step="0.1" inputmode="decimal" aria-label="线宽" title="线宽（SVG 用户单位）" disabled>
+        <button class="stroke-step-btn" id="strokeWidthUp" type="button" aria-label="增加线宽" title="增加线宽" disabled>&#43;</button>
+        <select class="compact-select stroke-scope-select" id="strokeScope" aria-label="线宽修改范围" disabled>
+          <option value="current">当前线条</option>
+          <option value="group">同线条组</option>
+          <option value="layer">当前图层</option>
+          <option value="all">全部线条</option>
+        </select>
+        <button class="stroke-reset-btn" id="strokeReset" type="button" aria-label="恢复原线宽" title="恢复当前范围的原线宽" disabled>&#8634;</button>
+      </div>
+      <div class="canvas-wrap" id="canvasWrap">
+        <div class="canvas">
+          <div class="zoom-stage" id="zoomStage">
+            <div class="figure-shell" id="figureShell">
+              <div class="figure-host" id="figureHost"></div>
+              <div class="object-overlay" id="objectOverlay" hidden aria-hidden="true">
+                <button class="object-rotate" type="button" data-object-action="rotate" aria-label="自由旋转" title="拖动旋转，Shift 吸附 15°">&#8635;</button>
+                <button class="object-handle" type="button" data-handle="nw" aria-label="左上缩放"></button><button class="object-handle" type="button" data-handle="n" aria-label="顶部缩放"></button>
+                <button class="object-handle" type="button" data-handle="ne" aria-label="右上缩放"></button><button class="object-handle" type="button" data-handle="e" aria-label="右侧缩放"></button>
+                <button class="object-handle" type="button" data-handle="se" aria-label="右下缩放"></button><button class="object-handle" type="button" data-handle="s" aria-label="底部缩放"></button>
+                <button class="object-handle" type="button" data-handle="sw" aria-label="左下缩放"></button><button class="object-handle" type="button" data-handle="w" aria-label="左侧缩放"></button>
+              </div>
+              <div class="drop-mask" id="dropMask">松开以导入 SVG / PDF</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <aside class="region-b">
+      <header class="region-head">
+        <div class="region-letter">B</div>
+        <div class="region-title"><h2>同色映射与色板</h2><p>点图中对象或源色，再点目标色块</p></div>
+      </header>
+      <section class="source-panel">
+        <span class="subsection-label">B1&nbsp;&nbsp;A 图源颜色与渐变</span>
+        <div class="source-toolbar">
+          <div class="selected-source">
+            <span class="selected-dot" id="selectedDot"></span>
+            <span class="selected-meta"><span class="selected-hex" id="selectedHex">未选择</span><span class="selected-count" id="selectedCount"></span></span>
+          </div>
+          <div class="spacer"></div>
+          <select class="compact-select" id="replaceMode" aria-label="替换属性">
+            <option value="fill">仅填充</option>
+            <option value="stroke">仅描边</option>
+            <option value="stop">渐变色标</option>
+            <option value="gradient">整条渐变</option>
+            <option value="both">全部同色</option>
+          </select>
+          <select class="compact-select" id="gradientScope" aria-label="渐变替换范围" hidden>
+            <option value="current">当前对象</option>
+            <option value="all">全部引用</option>
+          </select>
+          <select class="compact-select" id="colorScope" aria-label="颜色替换范围" title="局部替换会自动分出新颜色组">
+            <option value="object">单对象</option>
+            <option value="group" selected>当前组</option>
+            <option value="layer">当前图层</option>
+            <option value="same-color">全图同色</option>
+          </select>
+          <input class="source-search" id="sourceSearch" placeholder="#HEX" aria-label="搜索源颜色">
+          <div class="filter" aria-label="源颜色过滤">
+            <button id="colorFilter" aria-pressed="false">彩色</button>
+            <button id="allFilter" aria-pressed="true">全部</button>
+          </div>
+        </div>
+        <div class="source-list" id="sourceList"></div>
+        <div class="source-pages">
+          <button class="page-btn" id="sourcePrev" aria-label="上一页">&#8249;</button>
+          <span class="page-label" id="sourcePage"></span>
+          <button class="page-btn" id="sourceNext" aria-label="下一页">&#8250;</button>
+        </div>
+      </section>
+      <section class="palette-panel">
+        <div class="palette-tools">
+          <strong class="subsection-label inline">B2&nbsp;&nbsp;目标颜色库</strong>
+          <div class="custom-target">
+            <input class="custom-picker" id="customPicker" type="color" value="#45AB9F" aria-label="自定义目标颜色">
+            <button class="command-btn" id="applyCustom">应用自定义色</button>
+          </div>
+          <span class="status" id="status"></span>
+        </div>
+        <div class="palette-list" id="paletteList"></div>
+      </section>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+  <dialog class="pdf-import-dialog" id="pdfImportDialog" aria-labelledby="pdfImportTitle">
+    <div class="pdf-dialog-head"><h2 id="pdfImportTitle">PDF 导入</h2></div>
+    <div class="pdf-dialog-body">
+      <div class="pdf-mode-group" role="group" aria-label="PDF 文字导入模式">
+        <button class="pdf-mode-option" type="button" data-pdf-import-mode="embedded-fonts" aria-pressed="true">嵌入原字体</button>
+        <button class="pdf-mode-option" type="button" data-pdf-import-mode="system-fonts" aria-pressed="false">系统字体兼容</button>
+      </div>
+    </div>
+    <div class="pdf-dialog-actions">
+      <button class="command-btn" id="pdfImportCancel" type="button">取消</button>
+      <button class="command-btn primary" id="pdfImportConfirm" type="button">导入</button>
+    </div>
+  </dialog>
+  <script>
+    const palettes = [
+  {"code":"01","name":"\u51b0\u5ddd\u84dd","colors":["#EAF2F7","#C7DCE9","#99BDD2","#6598B7","#356D91"],"mode":"sequential"},
+  {"code":"02","name":"\u6df1\u6d77\u84dd","colors":["#E4F2F5","#B5D8E2","#7EB9CC","#418EAA","#17627F"],"mode":"sequential"},
+  {"code":"03","name":"\u51b0\u9752\u8272","colors":["#E8F6F3","#BDE6DF","#83CEC3","#45AB9F","#1F7D75"],"mode":"sequential"},
+  {"code":"04","name":"\u68ee\u6797\u7eff","colors":["#ECF3E7","#C9DDC0","#9BC593","#66A96A","#3D7E4B"],"mode":"sequential"},
+  {"code":"05","name":"\u82d4\u85d3\u6a44\u6984","colors":["#F2F1DF","#D9D7AE","#B8BA79","#8F984E","#65702F"],"mode":"sequential"},
+  {"code":"06","name":"\u9f20\u5c3e\u8349\u7eff","colors":["#EFF4EE","#D3E1D2","#AAC5AA","#7E9F80","#547458"],"mode":"sequential"},
+  {"code":"07","name":"\u9ec4\u7eff\u8272","colors":["#F6F4D8","#E2E5A7","#C4D176","#95B252","#5E8B3D"],"mode":"sequential"},
+  {"code":"08","name":"\u6c99\u91d1\u8272","colors":["#FBF3DF","#EEDDB2","#DCC47D","#BE9A4B","#8D6B27"],"mode":"sequential"},
+  {"code":"09","name":"\u6696\u6a59\u8272","colors":["#FCEDE2","#F5CFB3","#EAA87C","#D97A52","#AE4932"],"mode":"sequential"},
+  {"code":"10","name":"\u73ca\u745a\u7ea2","colors":["#F8E9E9","#EFC2C0","#DF908D","#C85D5C","#97363D"],"mode":"sequential"},
+  {"code":"11","name":"\u73ab\u7470\u6d0b\u7ea2","colors":["#F7EAF0","#E9C3D4","#D493B4","#B65F91","#853B6D"],"mode":"sequential"},
+  {"code":"12","name":"\u7d2b\u7f57\u5170","colors":["#F0EDF7","#D7CDE9","#B4A3D3","#8875B5","#5D4A8C"],"mode":"sequential"},
+  {"code":"13","name":"\u77f3\u677f\u84dd","colors":["#EDF0F5","#CDD5E3","#A2B0CA","#7489AD","#49648A"],"mode":"sequential"},
+  {"code":"14","name":"\u571f\u58e4\u68d5","colors":["#F3ECE5","#DFCBBB","#BEA184","#947357","#674A37"],"mode":"sequential"},
+  {"code":"15","name":"\u4e2d\u6027\u7070","colors":["#F3F3F3","#D7D7D7","#B0B0B0","#7C7C7C","#444444"],"mode":"sequential"},
+  {"code":"16","name":"\u84dd\u7ea2\u53d1\u6563","colors":["#3D6F9F","#8EB3D1","#F2F0EB","#E3A19A","#B74B49"],"mode":"diverging"},
+  {"code":"17","name":"\u9752\u6a59\u53d1\u6563","colors":["#2F8580","#8BC0B9","#F3F0E7","#E7B276","#C46A3B"],"mode":"diverging"},
+  {"code":"18","name":"\u7eff\u7d2b\u53d1\u6563","colors":["#3E8457","#9AC0A3","#F3F0EB","#B49BC5","#79558F"],"mode":"diverging"},
+  {"code":"19","name":"\u7d2b\u91d1\u53d1\u6563","colors":["#66518F","#AA9BC1","#F3F0E7","#E1C76B","#AA7C24"],"mode":"diverging"},
+  {"code":"20","name":"\u84dd\u7eff\u9ec4\u591a\u8272","colors":["#3B4F78","#4D7E9B","#61A49C","#A1BE68","#DFC85E"],"mode":"diverging"}
+];
+    const initialSvgText = "\u003Csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"1000\" height=\"700\" viewBox=\"0 0 1000 700\">\u003C/svg>";
+    const initialFileName = "\u672a\u5bfc\u5165.svg";
+    const figureHost = document.getElementById("figureHost");
+    const figureRoot = figureHost.attachShadow({ mode: "open" });
+    const figureStyle = document.createElement("style");
+    figureStyle.textContent = `:host{display:block}svg[data-figurechange-root="true"]{display:block!important;width:100%!important;height:100%!important;max-width:none!important;background:#fff}text[data-figurechange-text-selected="true"],tspan[data-figurechange-text-selected="true"]{outline:1px solid #2f8580;outline-offset:2px;cursor:text}[data-figurechange-color-highlight="true"]{filter:drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 3px #2f8580);opacity:.82}[data-figurechange-stroke-selected="true"]{filter:drop-shadow(0 0 1px #ffffff) drop-shadow(0 0 2px #315f75);opacity:.88}:host(.text-move-mode),:host(.layout-mode){touch-action:none}:host(.text-move-mode) text,:host(.text-move-mode) tspan{cursor:grab!important;pointer-events:all;user-select:none}:host(.text-dragging) text,:host(.text-dragging) tspan{cursor:grabbing!important}:host(.layout-mode) [data-figurechange-object]{cursor:move!important;pointer-events:all}:host(.object-dragging) [data-figurechange-object]{cursor:grabbing!important}:host(.stroke-edit-mode) path,:host(.stroke-edit-mode) rect,:host(.stroke-edit-mode) circle,:host(.stroke-edit-mode) ellipse,:host(.stroke-edit-mode) polygon,:host(.stroke-edit-mode) polyline,:host(.stroke-edit-mode) line,:host(.stroke-edit-mode) use{cursor:crosshair!important;pointer-events:all}`;
+    figureRoot.append(figureStyle);
+    const shell = document.getElementById("figureShell");
+    const zoomStage = document.getElementById("zoomStage");
+    const wrap = document.getElementById("canvasWrap");
+    const sourceList = document.getElementById("sourceList");
+    const paletteList = document.getElementById("paletteList");
+    const selectedDot = document.getElementById("selectedDot");
+    const selectedHex = document.getElementById("selectedHex");
+    const selectedCount = document.getElementById("selectedCount");
+    const status = document.getElementById("status");
+    const undoBtn = document.getElementById("undoBtn");
+    const redoBtn = document.getElementById("redoBtn");
+    const toast = document.getElementById("toast");
+    const replaceModeControl = document.getElementById("replaceMode");
+    const gradientScopeControl = document.getElementById("gradientScope");
+    const colorScopeControl = document.getElementById("colorScope");
+    const sourceSearch = document.getElementById("sourceSearch");
+    const sourcePrev = document.getElementById("sourcePrev");
+    const sourceNext = document.getElementById("sourceNext");
+    const sourcePageLabel = document.getElementById("sourcePage");
+    const boardSizeMode = document.getElementById("boardSizeMode");
+    const exportFormat = document.getElementById("exportFormat");
+    const pdfPages = document.getElementById("pdfPages");
+    const pdfPrev = document.getElementById("pdfPrev");
+    const pdfNext = document.getElementById("pdfNext");
+    const pdfPageLabel = document.getElementById("pdfPageLabel");
+    const pdfImportDialog = document.getElementById("pdfImportDialog");
+    const pdfImportConfirm = document.getElementById("pdfImportConfirm");
+    const pdfImportCancel = document.getElementById("pdfImportCancel");
+    const pdfImportModeButtons = [...document.querySelectorAll("[data-pdf-import-mode]")];
+    const dropMask = document.getElementById("dropMask");
+    const selectedTextLabel = document.getElementById("selectedTextLabel");
+    const fontFamilyControl = document.getElementById("fontFamily");
+    const fontSizeControl = document.getElementById("fontSize");
+    const fontBoldButton = document.getElementById("fontBold");
+    const fontItalicButton = document.getElementById("fontItalic");
+    const textMoveButton = document.getElementById("textMove");
+    const textScopeControl = document.getElementById("textScope");
+    const fontResetButton = document.getElementById("fontReset");
+    const selectedStrokeLabel = document.getElementById("selectedStrokeLabel");
+    const strokeModeButton = document.getElementById("strokeMode");
+    const strokeWidthControl = document.getElementById("strokeWidth");
+    const strokeWidthDownButton = document.getElementById("strokeWidthDown");
+    const strokeWidthUpButton = document.getElementById("strokeWidthUp");
+    const strokeScopeControl = document.getElementById("strokeScope");
+    const strokeResetButton = document.getElementById("strokeReset");
+    const layoutModeButton = document.getElementById("layoutMode");
+    const objectInput = document.getElementById("objectInput");
+    const objectSelectionLabel = document.getElementById("objectSelectionLabel");
+    const objectOverlay = document.getElementById("objectOverlay");
+    const duplicateObjectButton = document.getElementById("duplicateObject");
+    const deleteObjectButton = document.getElementById("deleteObject");
+    const rotateLeftButton = document.getElementById("rotateLeft");
+    const rotateRightButton = document.getElementById("rotateRight");
+    const sendBackButton = document.getElementById("sendBack");
+    const stepBackButton = document.getElementById("stepBack");
+    const stepFrontButton = document.getElementById("stepFront");
+    const bringFrontButton = document.getElementById("bringFront");
+    const alignModeControl = document.getElementById("alignMode");
+    const applyAlignButton = document.getElementById("applyAlign");
+    const distributeHorizontalButton = document.getElementById("distributeHorizontal");
+    const distributeVerticalButton = document.getElementById("distributeVertical");
+    const fitArtworkButton = document.getElementById("fitArtwork");
+    const colorCanvas = document.createElement("canvas").getContext("2d");
+    const SOURCE_PAGE_SIZE = 180;
+    const LARGE_FILE_BYTES = 40 * 1024 * 1024;
+    const LARGE_ELEMENT_COUNT = 50000;
+    const FIGURECHANGE_VERSION = "2.9.0";
+    const PDF_SERVICE_PORT_START = 8768;
+    const PDF_SERVICE_PORT_END = 8787;
+    let PDF_API_BASE = "";
+    let API_TOKEN = new URLSearchParams(location.search).get("token") || "";
+    let pdfServicePromise = null;
+    let pdfServiceHealth = null;
+    let sourceColors = new Map();
+    let sourceColorGroups = new Map();
+    let sourceGradients = new Map();
+    let sourcePaintServers = new Map();
+    let selectedSource = null;
+    let selectedColorGroupId = null;
+    let selectedColorTarget = null;
+    let selectedColorProperty = null;
+    let selectedGradientId = null;
+    let selectedGradientTarget = null;
+    let selectedGradientProperty = null;
+    let showAll = true;
+    let sourcePageIndex = 0;
+    let sourceQuery = "";
+    let replaceMode = "fill";
+    let colorScope = "group";
+    let gradientScope = "all";
+    let history = [];
+    let future = [];
+    let zoom = 1;
+    let currentFileName = "fig2z.svg";
+    let pdfDocumentId = null;
+    let pdfPageCount = 0;
+    let pdfPageNumber = 0;
+    let pdfFileName = "";
+    let pdfPageStates = new Map();
+    let pdfDirtyPages = new Set();
+    let pdfImportMode = "embedded-fonts";
+    let pendingPdfFile = null;
+    let busy = false;
+    let selectedTextElement = null;
+    let textScope = "current";
+    let textMoveMode = false;
+    let textDragState = null;
+    let suppressFigureClick = false;
+    let fontSizeApplyTimer = null;
+    let layoutMode = false;
+    let selectedObjects = [];
+    let objectPointerState = null;
+    let objectSerial = 0;
+    let colorGroupSerial = 0;
+    let strokeGroupSerial = 0;
+    let strokeWidthGroups = new Map();
+    let selectedStrokeElement = null;
+    let selectedStrokeGroupId = null;
+    let strokeScope = "current";
+    let strokeEditMode = false;
+    const originalTextStyles = new WeakMap();
+    const originalTextGeometry = new WeakMap();
+    const originalStrokeStyles = new WeakMap();
+
+    function activeSvg() { return figureRoot.querySelector("svg"); }
+
+    function setActiveSvg(svg) {
+      svg.querySelectorAll('svg[data-figurechange-root="true"]').forEach(element => element.removeAttribute("data-figurechange-root"));
+      svg.setAttribute("data-figurechange-root", "true");
+      figureRoot.replaceChildren(figureStyle, svg);
+      if (objectOverlay) objectOverlay.hidden = true;
+    }
+
+    function dropPrompt() {
+      return layoutMode ? "松开以添加 SVG / PDF 图层" : "松开以导入 SVG / PDF";
+    }
+
+    function setBusy(value, message = "正在处理…") {
+      busy = value;
+      shell.classList.toggle("busy", value);
+      dropMask.textContent = value ? message : dropPrompt();
+      document.getElementById("figureInput").disabled = value;
+      document.getElementById("exportFigure").disabled = value;
+      pdfImportConfirm.disabled = value;
+      pdfPrev.disabled = value || pdfPageNumber <= 1;
+      pdfNext.disabled = value || pdfPageNumber >= pdfPageCount;
+      updateTextControls();
+      updateStrokeControls();
+      updateLayoutControls();
+    }
+
+    function fileStem(name = currentFileName) {
+      return String(name || "figure").replace(/\.(?:svg|pdf)$/i, "");
+    }
+
+    function exportStem() {
+      const stem = fileStem(pdfDocumentId ? pdfFileName : currentFileName);
+      return pdfDocumentId ? `${stem}_page_${pdfPageNumber}` : stem;
+    }
+
+    function updateFileMeta() {
+      document.getElementById("fileName").textContent = pdfDocumentId
+        ? `${pdfFileName}  ${pdfPageNumber}/${pdfPageCount}`
+        : currentFileName;
+      pdfPages.hidden = !pdfDocumentId || pdfPageCount <= 1;
+      pdfPageLabel.textContent = `${pdfPageNumber || 1} / ${pdfPageCount || 1}`;
+      pdfPrev.disabled = busy || pdfPageNumber <= 1;
+      pdfNext.disabled = busy || pdfPageNumber >= pdfPageCount;
+    }
+
+    function serializeActiveSvg() {
+      const clone = cleanClone();
+      return `<?xml version="1.0" encoding="UTF-8"?>\n${new XMLSerializer().serializeToString(clone)}`;
+    }
+
+    function storeCurrentPdfPage() {
+      if (pdfDocumentId && pdfPageNumber && pdfDirtyPages.has(pdfPageNumber) && activeSvg()) {
+        pdfPageStates.set(pdfPageNumber, {
+          svg: activeSvg(),
+          history,
+          future,
+          selectedSource,
+          selectedColorGroupId,
+          selectedColorTarget,
+          selectedColorProperty,
+          selectedGradientId,
+          selectedGradientTarget,
+          selectedGradientProperty,
+           selectedTextElement,
+           textScope,
+           selectedStrokeElement,
+           selectedStrokeGroupId,
+           strokeScope,
+           strokeEditMode,
+           selectedObjects: [...selectedObjects],
+           layoutMode,
+          sourcePageIndex,
+          sourceQuery,
+          showAll,
+          replaceMode,
+          colorScope,
+          gradientScope,
+          zoom
+        });
+      }
+    }
+
+    function markPdfPageDirty() {
+      if (pdfDocumentId && pdfPageNumber) pdfDirtyPages.add(pdfPageNumber);
+    }
+
+    function resetPdfState(releaseServerDocument = true) {
+      const oldDocumentId = pdfDocumentId;
+      pdfDocumentId = null;
+      pdfPageCount = 0;
+      pdfPageNumber = 0;
+      pdfFileName = "";
+      pdfPageStates = new Map();
+      pdfDirtyPages = new Set();
+      pdfPages.hidden = true;
+      if (releaseServerDocument && oldDocumentId) {
+        fetch(`${PDF_API_BASE}/api/pdf/document?id=${encodeURIComponent(oldDocumentId)}`, {
+          method: "DELETE",
+          headers: apiHeaders(),
+          keepalive: true
+        }).catch(() => {});
+      }
+    }
+
+    function apiHeaders(headers = {}) {
+      return API_TOKEN ? { ...headers, "X-Figurechange-Token": API_TOKEN } : headers;
+    }
+
+    async function discoverPdfService() {
+      if (location.protocol !== "file:") {
+        const response = await fetch("/api/health", { cache: "no-store" });
+        if (!response.ok) throw new Error("PDF service health check failed");
+        const health = await response.json();
+        if (health.service !== "figure-palette-mapper-pdf-v2" || health.version !== FIGURECHANGE_VERSION) {
+          throw new Error("Figurechange version mismatch");
+        }
+        API_TOKEN = health.token || API_TOKEN;
+        pdfServiceHealth = health;
+        return;
+      }
+
+      for (const host of ["localhost", "127.0.0.1"]) {
+        for (let port = PDF_SERVICE_PORT_START; port <= PDF_SERVICE_PORT_END; port += 1) {
+          const base = `http://${host}:${port}`;
+          try {
+            const response = await fetch(`${base}/api/health`, { cache: "no-store", mode: "cors" });
+            if (!response.ok) continue;
+            const health = await response.json();
+            if (
+              health.service === "figure-palette-mapper-pdf-v2"
+              && health.version === FIGURECHANGE_VERSION
+              && health.token
+            ) {
+              PDF_API_BASE = base;
+              API_TOKEN = health.token;
+              pdfServiceHealth = health;
+              return;
+            }
+          } catch (_) {}
+        }
+      }
+      throw new Error("未找到当前版本的 Figurechange PDF 服务，请双击“启动Figurechange”后重试");
+    }
+
+    async function ensurePdfService() {
+      if (API_TOKEN && pdfServiceHealth && (location.protocol !== "file:" || PDF_API_BASE)) return;
+      if (!pdfServicePromise) {
+        pdfServicePromise = discoverPdfService().catch(error => {
+          pdfServicePromise = null;
+          throw error;
+        });
+      }
+      await pdfServicePromise;
+    }
+
+    async function responseError(response, fallback) {
+      try {
+        const payload = await response.json();
+        return payload.message || fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function selectPdfImportMode(mode) {
+      pdfImportMode = mode === "system-fonts" ? "system-fonts" : "embedded-fonts";
+      pdfImportModeButtons.forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.pdfImportMode === pdfImportMode));
+      });
+      try { localStorage.setItem("figurechange-pdf-import-mode", pdfImportMode); } catch (_) {}
+    }
+
+    function requestPdfImport(file) {
+      pendingPdfFile = file;
+      if (typeof pdfImportDialog.showModal === "function") {
+        pdfImportDialog.showModal();
+      } else {
+        openPdfFile(file, pdfImportMode);
+        pendingPdfFile = null;
+      }
+    }
+
+    function normalizeColor(value) {
+      if (!value || value === "none" || value === "transparent" || value.startsWith("url(")) return null;
+      colorCanvas.fillStyle = "#000000";
+      colorCanvas.fillStyle = value;
+      let normalized = colorCanvas.fillStyle;
+      if (normalized.startsWith("#")) {
+        if (normalized.length === 4) normalized = "#" + normalized.slice(1).split("").map(x => x + x).join("");
+        return normalized.toUpperCase();
+      }
+      const match = normalized.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/);
+      if (!match) return null;
+      const rgb = "#" + [match[1], match[2], match[3]].map(x => Number(x).toString(16).padStart(2, "0")).join("").toUpperCase();
+      const alpha = match[4] === undefined ? 1 : Math.max(0, Math.min(1, Number(match[4])));
+      if (alpha <= 0) return null;
+      return alpha < 1 ? rgb + Math.round(alpha * 255).toString(16).padStart(2, "0").toUpperCase() : rgb;
+    }
+
+    function targetWithSourceAlpha(target, source) {
+      return source && source.length === 9 ? target.slice(0, 7) + source.slice(7) : target.slice(0, 7);
+    }
+
+    function paintServerId(value) {
+      const match = String(value || "").match(/url\(\s*["']?[^)]*#([^)'"\s]+)["']?\s*\)/i);
+      if (!match) return null;
+      try { return decodeURIComponent(match[1]); } catch (_) { return match[1]; }
+    }
+
+    function gradientHrefId(element) {
+      const value = element.getAttribute("href") || element.getAttribute("xlink:href") || element.getAttributeNS("http://www.w3.org/1999/xlink", "href");
+      return String(value || "").trim().startsWith("#") ? String(value).trim().slice(1) : null;
+    }
+
+    function parseStopOffset(value, fallback) {
+      const text = String(value ?? "").trim();
+      if (!text) return fallback;
+      const number = Number.parseFloat(text);
+      if (!Number.isFinite(number)) return fallback;
+      return Math.max(0, Math.min(1, text.endsWith("%") ? number / 100 : number));
+    }
+
+    function stopInfo(element, index, count) {
+      const style = getComputedStyle(element);
+      const color = normalizeColor(style.stopColor || element.getAttribute("stop-color")) || "#000000";
+      const opacityValue = style.stopOpacity || element.getAttribute("stop-opacity") || "1";
+      const opacityNumber = Number.parseFloat(opacityValue);
+      const opacity = Math.max(0, Math.min(1, Number.isFinite(opacityNumber) ? opacityNumber : 1));
+      return {
+        element,
+        color,
+        opacity,
+        offset: parseStopOffset(element.getAttribute("offset"), count <= 1 ? 0 : index / (count - 1))
+      };
+    }
+
+    function colorWithOpacity(color, opacity) {
+      const baseAlpha = color.length === 9 ? parseInt(color.slice(7), 16) / 255 : 1;
+      const alpha = Math.round(Math.max(0, Math.min(1, baseAlpha * opacity)) * 255).toString(16).padStart(2, "0").toUpperCase();
+      return color.slice(0, 7) + alpha;
+    }
+
+    function gradientPreviewCss(type, stops) {
+      const marks = stops.map(stop => `${colorWithOpacity(stop.color, stop.opacity)} ${(stop.offset * 100).toFixed(2)}%`).join(", ");
+      if (!marks) return "#FFFFFF";
+      return type === "radialGradient" ? `radial-gradient(circle, ${marks})` : `linear-gradient(90deg, ${marks})`;
+    }
+
+    function buildGradientIndex(svg) {
+      const definitions = new Map();
+      svg.querySelectorAll("linearGradient[id], radialGradient[id]").forEach(element => definitions.set(element.id, element));
+      const identifiedElements = new Map();
+      svg.querySelectorAll("[id]").forEach(element => identifiedElements.set(element.id, element));
+      sourcePaintServers = new Map();
+
+      const resolveStops = (element, seen = new Set()) => {
+        if (!element || seen.has(element)) return [];
+        seen.add(element);
+        const direct = [...element.children].filter(child => child.localName === "stop");
+        if (direct.length) return direct;
+        return resolveStops(definitions.get(gradientHrefId(element)), seen);
+      };
+
+      const index = new Map();
+      definitions.forEach((element, id) => {
+        if (element.dataset.figurechangeGradientRole === "mask") return;
+        const stopElements = resolveStops(element);
+        const stops = stopElements.map((stop, stopIndex) => stopInfo(stop, stopIndex, stopElements.length));
+        const linkGroup = element.dataset.figurechangeGradientLinkGroup || "";
+        const linkRoot = element.ownerSVGElement || svg;
+        const linked = linkGroup
+          ? [...linkRoot.querySelectorAll("[data-figurechange-gradient-link-group]")].filter(node => {
+              if (node.dataset.figurechangeGradientLinkGroup !== linkGroup) return false;
+              return Number.isFinite(Number.parseFloat(node.dataset.figurechangeGradientOffset));
+            }).map(node => ({
+              element: node,
+              offset: Math.max(0, Math.min(1, Number.parseFloat(node.dataset.figurechangeGradientOffset))),
+              original: normalizeColor(node.dataset.figurechangeGradientOriginal)
+            }))
+          : [];
+        index.set(id, {
+          id,
+          element,
+          type: element.localName,
+          stops,
+          linked,
+          users: [],
+          css: gradientPreviewCss(element.localName, stops)
+        });
+      });
+
+      svg.querySelectorAll("path, rect, circle, ellipse, polygon, polyline, line, text, tspan, use, g").forEach(element => {
+        const style = getComputedStyle(element);
+        ["fill", "stroke"].forEach(property => {
+          const id = paintServerId(style[property]);
+          if (id && index.has(id)) index.get(id).users.push({ element, property });
+        });
+      });
+
+      const collectNestedGradients = (element, seen = new Set(), found = new Set()) => {
+        if (!element || seen.has(element)) return found;
+        seen.add(element);
+        [element, ...element.querySelectorAll("*")].forEach(node => {
+          const style = getComputedStyle(node);
+          [style.fill, style.stroke, node.getAttribute("fill"), node.getAttribute("stroke")].forEach(value => {
+            const id = paintServerId(value);
+            if (id && index.has(id)) found.add(id);
+            else if (id && identifiedElements.has(id)) collectNestedGradients(identifiedElements.get(id), seen, found);
+          });
+          const hrefId = gradientHrefId(node);
+          if (hrefId && identifiedElements.has(hrefId)) collectNestedGradients(identifiedElements.get(hrefId), seen, found);
+        });
+        return found;
+      };
+      svg.querySelectorAll("pattern[id]").forEach(pattern => {
+        const nested = collectNestedGradients(pattern);
+        if (nested.size === 1) sourcePaintServers.set(pattern.id, [...nested][0]);
+      });
+
+      return new Map([...index].filter(([_id, gradient]) => gradient.users.length && gradient.stops.length));
+    }
+
+    function parseSvgLength(value) {
+      const match = String(value || "").trim().match(/^([-+]?\d*\.?\d+)\s*(px|pt|pc|in|cm|mm|q)?$/i);
+      if (!match) return null;
+      const number = Number(match[1]);
+      const factors = { px: 1, pt: 96 / 72, pc: 16, in: 96, cm: 96 / 2.54, mm: 96 / 25.4, q: 96 / 101.6 };
+      return number * factors[(match[2] || "px").toLowerCase()];
+    }
+
+    function svgGeometry(svg) {
+      const values = (svg.getAttribute("viewBox") || "").trim().split(/[\s,]+/).map(Number);
+      const validViewBox = values.length === 4 && values.every(Number.isFinite) && values[2] > 0 && values[3] > 0;
+      const width = parseSvgLength(svg.getAttribute("width"));
+      const height = parseSvgLength(svg.getAttribute("height"));
+      const naturalWidth = width || (validViewBox ? values[2] : 1000);
+      const naturalHeight = height || (validViewBox ? values[3] : 700);
+      return {
+        viewBox: validViewBox ? values : [0, 0, naturalWidth, naturalHeight],
+        naturalWidth,
+        naturalHeight,
+        aspect: validViewBox ? values[2] / values[3] : naturalWidth / naturalHeight
+      };
+    }
+
+    function objectNumber(element, name, fallback) {
+      const value = Number(element.getAttribute(name));
+      return Number.isFinite(value) ? value : fallback;
+    }
+
+    function objectState(element) {
+      return {
+        x: objectNumber(element, "data-fc-x", 0),
+        y: objectNumber(element, "data-fc-y", 0),
+        width: Math.max(.001, objectNumber(element, "data-fc-width", 1)),
+        height: Math.max(.001, objectNumber(element, "data-fc-height", 1)),
+        scaleX: Math.max(.001, objectNumber(element, "data-fc-scale-x", 1)),
+        scaleY: Math.max(.001, objectNumber(element, "data-fc-scale-y", 1)),
+        rotation: objectNumber(element, "data-fc-rotation", 0)
+      };
+    }
+
+    function objectTransform(state) {
+      return `translate(${formatSvgNumber(state.x)} ${formatSvgNumber(state.y)}) rotate(${formatSvgNumber(state.rotation)}) scale(${formatSvgNumber(state.scaleX)} ${formatSvgNumber(state.scaleY)}) translate(${formatSvgNumber(-state.width / 2)} ${formatSvgNumber(-state.height / 2)})`;
+    }
+
+    function objectStateValues(state) {
+      return {
+        "data-fc-x": formatSvgNumber(state.x),
+        "data-fc-y": formatSvgNumber(state.y),
+        "data-fc-width": formatSvgNumber(state.width),
+        "data-fc-height": formatSvgNumber(state.height),
+        "data-fc-scale-x": formatSvgNumber(state.scaleX),
+        "data-fc-scale-y": formatSvgNumber(state.scaleY),
+        "data-fc-rotation": formatSvgNumber(state.rotation),
+        transform: objectTransform(state)
+      };
+    }
+
+    function writeObjectState(element, state) {
+      Object.entries(objectStateValues(state)).forEach(([name, value]) => element.setAttribute(name, value));
+    }
+
+    function objectStateChanges(element, nextState) {
+      return Object.entries(objectStateValues(nextState)).map(([name, value]) => attributeChange(element, name, value)).filter(Boolean);
+    }
+
+    function objectBounds(element, overrideState = null) {
+      const state = overrideState || objectState(element);
+      const halfWidth = state.width * state.scaleX / 2;
+      const halfHeight = state.height * state.scaleY / 2;
+      const angle = state.rotation * Math.PI / 180;
+      const cosine = Math.cos(angle);
+      const sine = Math.sin(angle);
+      const points = [
+        [-halfWidth, -halfHeight], [halfWidth, -halfHeight],
+        [halfWidth, halfHeight], [-halfWidth, halfHeight]
+      ].map(([x, y]) => ({ x: state.x + x * cosine - y * sine, y: state.y + x * sine + y * cosine }));
+      const xs = points.map(point => point.x);
+      const ys = points.map(point => point.y);
+      return { minX: Math.min(...xs), maxX: Math.max(...xs), minY: Math.min(...ys), maxY: Math.max(...ys), points };
+    }
+
+    function compositionObjects() {
+      const svg = activeSvg();
+      return svg ? [...svg.children].filter(element => element.hasAttribute && element.hasAttribute("data-figurechange-object")) : [];
+    }
+
+    function unionObjectBounds(objects) {
+      const bounds = objects.map(object => objectBounds(object));
+      if (!bounds.length) return null;
+      return {
+        minX: Math.min(...bounds.map(item => item.minX)),
+        maxX: Math.max(...bounds.map(item => item.maxX)),
+        minY: Math.min(...bounds.map(item => item.minY)),
+        maxY: Math.max(...bounds.map(item => item.maxY))
+      };
+    }
+
+    function setSelectedObjects(objects) {
+      selectedObjects.forEach(object => object.removeAttribute("data-figurechange-object-selected"));
+      selectedObjects = [...new Set(objects || [])].filter(object => object && object.isConnected && object.hasAttribute("data-figurechange-object"));
+      selectedObjects.forEach(object => object.setAttribute("data-figurechange-object-selected", "true"));
+      if (selectedObjects.length) setSelectedText(null);
+      updateLayoutControls();
+      requestAnimationFrame(updateObjectOverlay);
+    }
+
+    function updateLayoutControls() {
+      const count = selectedObjects.filter(object => object.isConnected).length;
+      if (count !== selectedObjects.length) selectedObjects = selectedObjects.filter(object => object.isConnected);
+      objectSelectionLabel.textContent = count
+        ? (count === 1 ? (selectedObjects[0].getAttribute("data-fc-name") || "1 个图层") : `已选 ${count} 个图层`)
+        : "未选择图层";
+      layoutModeButton.setAttribute("aria-pressed", String(layoutMode));
+      const hasSelection = count > 0 && !busy;
+      [duplicateObjectButton, deleteObjectButton, rotateLeftButton, rotateRightButton, sendBackButton, stepBackButton, stepFrontButton, bringFrontButton].forEach(button => { button.disabled = !hasSelection; });
+      alignModeControl.disabled = count < 2 || busy;
+      applyAlignButton.disabled = count < 2 || busy;
+      distributeHorizontalButton.disabled = count < 3 || busy;
+      distributeVerticalButton.disabled = count < 3 || busy;
+      fitArtworkButton.disabled = !compositionObjects().length || busy;
+      objectInput.disabled = busy;
+    }
+
+    function unbindFigureInteractions(svg) {
+      if (!svg) return;
+      svg.removeEventListener("click", selectFromFigure);
+      svg.removeEventListener("pointerdown", beginTextDrag);
+      svg.removeEventListener("pointermove", continueTextDrag);
+      svg.removeEventListener("pointerup", finishTextDrag);
+      svg.removeEventListener("pointercancel", cancelTextDrag);
+      svg.removeEventListener("pointerdown", beginObjectPointer);
+      svg.removeEventListener("pointermove", continueObjectPointer);
+      svg.removeEventListener("pointerup", finishObjectPointer);
+      svg.removeEventListener("pointercancel", cancelObjectPointer);
+    }
+
+    function ensureCompositionRoot() {
+      const current = activeSvg();
+      if (!current || current.getAttribute("data-figurechange-canvas") === "true") return current;
+      const geometry = svgGeometry(current);
+      const [viewX, viewY, viewWidth, viewHeight] = geometry.viewBox;
+      const hasArtwork = [...current.children].some(child => !["defs", "style", "metadata", "title", "desc"].includes(child.localName));
+      if (!hasArtwork) {
+        current.setAttribute("data-figurechange-canvas", "true");
+        return current;
+      }
+      unbindFigureInteractions(current);
+      const canvas = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      canvas.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      canvas.setAttribute("width", current.getAttribute("width") || formatSvgNumber(geometry.naturalWidth));
+      canvas.setAttribute("height", current.getAttribute("height") || formatSvgNumber(geometry.naturalHeight));
+      canvas.setAttribute("viewBox", geometry.viewBox.map(formatSvgNumber).join(" "));
+      canvas.setAttribute("data-figurechange-canvas", "true");
+      const wrapper = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      wrapper.setAttribute("data-figurechange-object", "true");
+      wrapper.setAttribute("data-fc-name", currentFileName || "figure.svg");
+      current.setAttribute("x", "0");
+      current.removeAttribute("data-figurechange-root");
+      current.setAttribute("y", "0");
+      current.setAttribute("width", formatSvgNumber(viewWidth));
+      current.setAttribute("height", formatSvgNumber(viewHeight));
+      current.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      wrapper.appendChild(current);
+      writeObjectState(wrapper, { x: viewX + viewWidth / 2, y: viewY + viewHeight / 2, width: viewWidth, height: viewHeight, scaleX: 1, scaleY: 1, rotation: 0 });
+      canvas.appendChild(wrapper);
+      setActiveSvg(canvas);
+      bindFigureInteractions(canvas);
+      return canvas;
+    }
+
+    function setLayoutMode(enabled) {
+      if (!enabled) cancelObjectPointer();
+      layoutMode = Boolean(enabled);
+      if (layoutMode) {
+        setTextMoveMode(false);
+        setStrokeEditMode(false);
+        ensureCompositionRoot();
+        if (!selectedObjects.length && compositionObjects().length === 1) setSelectedObjects([compositionObjects()[0]]);
+      }
+      figureHost.classList.toggle("layout-mode", layoutMode);
+      if (!layoutMode) setSelectedObjects([]);
+      if (!busy) dropMask.textContent = dropPrompt();
+      updateLayoutControls();
+      updateObjectOverlay();
+    }
+
+    function uniqueObjectPrefix() {
+      objectSerial += 1;
+      return `fc-${Date.now().toString(36)}-${objectSerial}-`;
+    }
+
+    function escapeRegExp(value) {
+      return String(value).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function remapSvgIds(root, prefix = uniqueObjectPrefix()) {
+      const idMap = new Map();
+      [root, ...root.querySelectorAll("[id]")].forEach(element => {
+        const oldId = element.getAttribute("id");
+        if (!oldId || idMap.has(oldId)) return;
+        const cleanId = oldId.replace(/[^A-Za-z0-9_.-]/g, "-");
+        idMap.set(oldId, `${prefix}${cleanId}`);
+        element.setAttribute("id", idMap.get(oldId));
+      });
+      if (!idMap.size) return idMap;
+      const replaceReferences = value => {
+        let result = String(value || "");
+        idMap.forEach((newId, oldId) => {
+          const escaped = escapeRegExp(oldId);
+          result = result.replace(new RegExp(`url\\(\\s*(["']?)#${escaped}\\1\\s*\\)`, "g"), `url(#${newId})`);
+          if (result === `#${oldId}`) result = `#${newId}`;
+        });
+        return result;
+      };
+      [root, ...root.querySelectorAll("*")].forEach(element => {
+        [...element.attributes].forEach(attribute => {
+          if (attribute.name === "id") return;
+          const nextValue = replaceReferences(attribute.value);
+          if (nextValue !== attribute.value) element.setAttribute(attribute.name, nextValue);
+        });
+        if (element.localName === "style" && element.textContent) {
+          let css = replaceReferences(element.textContent);
+          idMap.forEach((newId, oldId) => {
+            const escaped = escapeRegExp(oldId);
+            css = css.replace(new RegExp(`(^|[}\\s,])#${escaped}(?=\\s*[{.:\\[])`, "gm"), `$1#${newId}`);
+          });
+          element.textContent = css;
+        }
+      });
+      return idMap;
+    }
+
+    function remapColorGroupIds(root) {
+      const groupMap = new Map();
+      const lineGroupMap = new Map();
+      [root, ...root.querySelectorAll("*")].forEach(element => {
+        Object.values(COLOR_GROUP_ATTRIBUTES).forEach(attribute => {
+          const oldGroup = element.getAttribute(attribute);
+          if (!oldGroup) return;
+          if (!groupMap.has(oldGroup)) groupMap.set(oldGroup, nextColorGroupId());
+          element.setAttribute(attribute, groupMap.get(oldGroup));
+        });
+        const oldLineGroup = element.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+        if (oldLineGroup) {
+          if (!lineGroupMap.has(oldLineGroup)) lineGroupMap.set(oldLineGroup, nextStrokeGroupId());
+          element.setAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE, lineGroupMap.get(oldLineGroup));
+        }
+      });
+      return groupMap;
+    }
+
+    function createCompositionObject(importedSvg, name) {
+      const canvas = ensureCompositionRoot();
+      const canvasGeometry = svgGeometry(canvas);
+      const geometry = svgGeometry(importedSvg);
+      const [, , width, height] = geometry.viewBox;
+      remapSvgIds(importedSvg);
+      remapColorGroupIds(importedSvg);
+      importedSvg.setAttribute("x", "0");
+      importedSvg.setAttribute("y", "0");
+      importedSvg.setAttribute("width", formatSvgNumber(width));
+      importedSvg.setAttribute("height", formatSvgNumber(height));
+      importedSvg.setAttribute("preserveAspectRatio", importedSvg.getAttribute("preserveAspectRatio") || "xMidYMid meet");
+      const wrapper = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      wrapper.setAttribute("data-figurechange-object", "true");
+      wrapper.setAttribute("data-fc-name", name || "figure.svg");
+      wrapper.appendChild(importedSvg);
+      const [viewX, viewY, canvasWidth, canvasHeight] = canvasGeometry.viewBox;
+      const fitScale = Math.min(1, canvasWidth * .72 / width, canvasHeight * .72 / height);
+      const offset = Math.min(36, compositionObjects().length * 12);
+      writeObjectState(wrapper, {
+        x: viewX + canvasWidth / 2 + offset,
+        y: viewY + canvasHeight / 2 + offset,
+        width,
+        height,
+        scaleX: fitScale,
+        scaleY: fitScale,
+        rotation: 0
+      });
+      return wrapper;
+    }
+
+    function addSvgObject(svg, name) {
+      const canvas = ensureCompositionRoot();
+      const object = createCompositionObject(svg, name);
+      setLayoutMode(true);
+      const before = captureSelection();
+      const after = { ...before, objects: [object], layoutMode: true };
+      commitChanges([insertionChange(object, canvas)], before, after, `已添加 ${name || "SVG"}`);
+      return object;
+    }
+
+    function updateObjectOverlay() {
+      const svg = activeSvg();
+      const objects = selectedObjects.filter(object => object.isConnected);
+      if (!layoutMode || !svg || !objects.length) {
+        objectOverlay.hidden = true;
+        return;
+      }
+      const matrix = svg.getScreenCTM && svg.getScreenCTM();
+      if (!matrix) { objectOverlay.hidden = true; return; }
+      const shellRect = shell.getBoundingClientRect();
+      objectOverlay.hidden = false;
+      objectOverlay.classList.toggle("multi", objects.length > 1);
+      if (objects.length === 1) {
+        const state = objectState(objects[0]);
+        const center = new DOMPoint(state.x, state.y).matrixTransform(matrix);
+        const xScale = Math.hypot(matrix.a, matrix.b);
+        const yScale = Math.hypot(matrix.c, matrix.d);
+        const rootAngle = Math.atan2(matrix.b, matrix.a) * 180 / Math.PI;
+        objectOverlay.style.left = `${(center.x - shellRect.left) / zoom}px`;
+        objectOverlay.style.top = `${(center.y - shellRect.top) / zoom}px`;
+        objectOverlay.style.width = `${Math.max(2, state.width * state.scaleX * xScale / zoom)}px`;
+        objectOverlay.style.height = `${Math.max(2, state.height * state.scaleY * yScale / zoom)}px`;
+        objectOverlay.style.transform = `translate(-50%, -50%) rotate(${state.rotation + rootAngle}deg)`;
+        return;
+      }
+      const bounds = unionObjectBounds(objects);
+      const topLeft = new DOMPoint(bounds.minX, bounds.minY).matrixTransform(matrix);
+      const bottomRight = new DOMPoint(bounds.maxX, bounds.maxY).matrixTransform(matrix);
+      objectOverlay.style.left = `${(Math.min(topLeft.x, bottomRight.x) - shellRect.left) / zoom}px`;
+      objectOverlay.style.top = `${(Math.min(topLeft.y, bottomRight.y) - shellRect.top) / zoom}px`;
+      objectOverlay.style.width = `${Math.max(2, Math.abs(bottomRight.x - topLeft.x) / zoom)}px`;
+      objectOverlay.style.height = `${Math.max(2, Math.abs(bottomRight.y - topLeft.y) / zoom)}px`;
+      objectOverlay.style.transform = "none";
+    }
+
+    function releaseObjectPointer(state) {
+      const captureElement = state && (state.captureElement || state.svg);
+      if (!captureElement || typeof captureElement.releasePointerCapture !== "function") return;
+      try {
+        if (captureElement.hasPointerCapture(state.pointerId)) captureElement.releasePointerCapture(state.pointerId);
+      } catch (_) {}
+    }
+
+    function topLevelObjectFromTarget(target, svg) {
+      let element = target instanceof Element ? target : null;
+      while (element && element.parentElement && element.parentElement !== svg) element = element.parentElement;
+      return element && element.parentElement === svg && element.hasAttribute("data-figurechange-object") ? element : null;
+    }
+
+    function beginObjectPointer(event) {
+      if (!layoutMode || busy || event.button !== 0 || event.isPrimary === false || objectPointerState) return;
+      const svg = event.currentTarget;
+      const object = topLevelObjectFromTarget(event.target, svg);
+      const additive = event.shiftKey || event.ctrlKey || event.metaKey;
+      if (!object || object.parentElement !== svg) {
+        if (!additive) setSelectedObjects([]);
+        return;
+      }
+      if (additive) {
+        setSelectedObjects(selectedObjects.includes(object) ? selectedObjects.filter(item => item !== object) : [...selectedObjects, object]);
+      } else if (!selectedObjects.includes(object)) {
+        setSelectedObjects([object]);
+      }
+      if (!selectedObjects.includes(object)) { event.preventDefault(); return; }
+      const startPoint = pointerPointInParent(svg, event);
+      if (!startPoint) return;
+      objectPointerState = {
+        type: "move",
+        svg,
+        captureElement: svg,
+        pointerId: event.pointerId,
+        startPoint,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        originals: selectedObjects.map(element => ({ element, state: objectState(element) })),
+        before: captureSelection(),
+        moved: false
+      };
+      figureHost.classList.add("object-dragging");
+      try { svg.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    }
+
+    function beginObjectHandle(event) {
+      if (!layoutMode || busy || selectedObjects.length !== 1 || objectPointerState || event.button !== 0) return;
+      const svg = activeSvg();
+      const point = pointerPointInParent(svg, event);
+      if (!point) return;
+      const element = selectedObjects[0];
+      const state = objectState(element);
+      const type = event.target.hasAttribute("data-handle") ? "resize" : "rotate";
+      const angle = state.rotation * Math.PI / 180;
+      const dx = point.x - state.x;
+      const dy = point.y - state.y;
+      objectPointerState = {
+        type,
+        handle: event.target.getAttribute("data-handle"),
+        svg,
+        captureElement: event.target,
+        pointerId: event.pointerId,
+        startPoint: point,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        startLocalX: dx * Math.cos(angle) + dy * Math.sin(angle),
+        startLocalY: -dx * Math.sin(angle) + dy * Math.cos(angle),
+        startAngle: Math.atan2(dy, dx) * 180 / Math.PI,
+        originals: [{ element, state }],
+        before: captureSelection(),
+        moved: false
+      };
+      figureHost.classList.add("object-dragging");
+      try { event.target.setPointerCapture(event.pointerId); } catch (_) {}
+      event.stopPropagation();
+      event.preventDefault();
+    }
+
+    function continueObjectPointer(event) {
+      const pointer = objectPointerState;
+      if (!pointer || event.pointerId !== pointer.pointerId) return;
+      const point = pointerPointInParent(pointer.svg, event);
+      if (!point) return;
+      const distance = Math.hypot(event.clientX - pointer.startClientX, event.clientY - pointer.startClientY);
+      if (!pointer.moved && distance < 2) return;
+      pointer.moved = true;
+      if (pointer.type === "move") {
+        let dx = point.x - pointer.startPoint.x;
+        let dy = point.y - pointer.startPoint.y;
+        if (event.shiftKey) {
+          if (Math.abs(dx) >= Math.abs(dy)) dy = 0;
+          else dx = 0;
+        }
+        pointer.originals.forEach(item => writeObjectState(item.element, { ...item.state, x: item.state.x + dx, y: item.state.y + dy }));
+      } else if (pointer.type === "rotate") {
+        const item = pointer.originals[0];
+        const angle = Math.atan2(point.y - item.state.y, point.x - item.state.x) * 180 / Math.PI;
+        let rotation = item.state.rotation + angle - pointer.startAngle;
+        if (event.shiftKey) rotation = Math.round(rotation / 15) * 15;
+        writeObjectState(item.element, { ...item.state, rotation });
+      } else {
+        const item = pointer.originals[0];
+        const angle = item.state.rotation * Math.PI / 180;
+        const dx = point.x - item.state.x;
+        const dy = point.y - item.state.y;
+        const localX = dx * Math.cos(angle) + dy * Math.sin(angle);
+        const localY = -dx * Math.sin(angle) + dy * Math.cos(angle);
+        const horizontal = /[ew]/.test(pointer.handle || "");
+        const vertical = /[ns]/.test(pointer.handle || "");
+        let scaleX = item.state.scaleX;
+        let scaleY = item.state.scaleY;
+        if (horizontal && vertical && !event.shiftKey) {
+          const ratioX = Math.abs(pointer.startLocalX) > 1e-8 ? Math.abs(localX / pointer.startLocalX) : 1;
+          const ratioY = Math.abs(pointer.startLocalY) > 1e-8 ? Math.abs(localY / pointer.startLocalY) : 1;
+          const ratio = Math.max(.02, Math.max(ratioX, ratioY));
+          scaleX = item.state.scaleX * ratio;
+          scaleY = item.state.scaleY * ratio;
+        } else {
+          if (horizontal) scaleX = item.state.scaleX * Math.max(.02, Math.abs(localX / (pointer.startLocalX || 1)));
+          if (vertical) scaleY = item.state.scaleY * Math.max(.02, Math.abs(localY / (pointer.startLocalY || 1)));
+        }
+        writeObjectState(item.element, { ...item.state, scaleX: Math.min(1000, scaleX), scaleY: Math.min(1000, scaleY) });
+      }
+      updateObjectOverlay();
+      event.preventDefault();
+    }
+
+    function finishObjectPointer(event) {
+      const pointer = objectPointerState;
+      if (!pointer || event.pointerId !== pointer.pointerId) return;
+      if (pointer.moved) continueObjectPointer(event);
+      objectPointerState = null;
+      figureHost.classList.remove("object-dragging");
+      releaseObjectPointer(pointer);
+      if (!pointer.moved) return;
+      const liveStates = pointer.originals.map(item => ({ element: item.element, state: objectState(item.element) }));
+      pointer.originals.forEach(item => writeObjectState(item.element, item.state));
+      const changes = liveStates.flatMap(item => objectStateChanges(item.element, item.state));
+      suppressFigureClick = true;
+      setTimeout(() => { suppressFigureClick = false; }, 0);
+      commitChanges(changes, pointer.before, { ...pointer.before, objects: [...selectedObjects], layoutMode: true }, pointer.type === "move" ? "图层已移动" : (pointer.type === "rotate" ? "图层已旋转" : "图层已缩放"));
+      event.preventDefault();
+    }
+
+    function cancelObjectPointer() {
+      const pointer = objectPointerState;
+      if (!pointer) return;
+      objectPointerState = null;
+      pointer.originals.forEach(item => { if (item.element.isConnected) writeObjectState(item.element, item.state); });
+      figureHost.classList.remove("object-dragging");
+      releaseObjectPointer(pointer);
+      updateObjectOverlay();
+    }
+
+    function commitObjectUpdates(updates, message) {
+      const before = captureSelection();
+      const changes = updates.flatMap(({ element, state }) => objectStateChanges(element, state));
+      if (!changes.length) { showToast("图层位置未变化"); return false; }
+      return commitChanges(changes, before, { ...before, objects: [...selectedObjects], layoutMode: true }, message);
+    }
+
+    function rotateSelected(delta) {
+      commitObjectUpdates(selectedObjects.map(element => {
+        const state = objectState(element);
+        return { element, state: { ...state, rotation: state.rotation + delta } };
+      }), delta < 0 ? "图层已向左旋转" : "图层已向右旋转");
+    }
+
+    function duplicateSelectedObjects() {
+      if (!selectedObjects.length) return;
+      const canvas = ensureCompositionRoot();
+      const clones = selectedObjects.map(element => {
+        const clone = element.cloneNode(true);
+        clone.removeAttribute("data-figurechange-object-selected");
+        remapSvgIds(clone);
+        remapColorGroupIds(clone);
+        const state = objectState(clone);
+        writeObjectState(clone, { ...state, x: state.x + 12, y: state.y + 12 });
+        clone.setAttribute("data-fc-name", `${element.getAttribute("data-fc-name") || "figure"} 副本`);
+        return clone;
+      });
+      const before = captureSelection();
+      commitChanges(clones.map(clone => insertionChange(clone, canvas)), before, { ...before, objects: clones, layoutMode: true }, `已复制 ${clones.length} 个图层`);
+    }
+
+    function deleteSelectedObjects() {
+      if (!selectedObjects.length) return;
+      const deleting = [...selectedObjects];
+      const before = captureSelection();
+      const changes = deleting.map(element => removalChange(element));
+      commitChanges(changes, before, { ...before, objects: [], layoutMode: true }, `已删除 ${deleting.length} 个图层`);
+    }
+
+    function reorderSelectedObjects(action) {
+      const canvas = ensureCompositionRoot();
+      const oldOrder = compositionObjects();
+      const selected = new Set(selectedObjects);
+      let newOrder = [...oldOrder];
+      if (action === "front") newOrder = [...oldOrder.filter(item => !selected.has(item)), ...oldOrder.filter(item => selected.has(item))];
+      else if (action === "back") newOrder = [...oldOrder.filter(item => selected.has(item)), ...oldOrder.filter(item => !selected.has(item))];
+      else if (action === "forward") {
+        for (let index = newOrder.length - 2; index >= 0; index -= 1) {
+          if (selected.has(newOrder[index]) && !selected.has(newOrder[index + 1])) [newOrder[index], newOrder[index + 1]] = [newOrder[index + 1], newOrder[index]];
+        }
+      } else {
+        for (let index = 1; index < newOrder.length; index += 1) {
+          if (selected.has(newOrder[index]) && !selected.has(newOrder[index - 1])) [newOrder[index], newOrder[index - 1]] = [newOrder[index - 1], newOrder[index]];
+        }
+      }
+      if (oldOrder.every((item, index) => item === newOrder[index])) { showToast("图层顺序未变化"); return; }
+      const before = captureSelection();
+      commitChanges([{ kind: "order", parent: canvas, oldOrder, newOrder }], before, { ...before, objects: [...selectedObjects], layoutMode: true }, "图层顺序已调整");
+    }
+
+    function alignSelectedObjects(mode) {
+      if (selectedObjects.length < 2) return;
+      const union = unionObjectBounds(selectedObjects);
+      const updates = selectedObjects.map(element => {
+        const state = objectState(element);
+        const bounds = objectBounds(element, state);
+        let dx = 0, dy = 0;
+        if (mode === "left") dx = union.minX - bounds.minX;
+        else if (mode === "hcenter") dx = (union.minX + union.maxX - bounds.minX - bounds.maxX) / 2;
+        else if (mode === "right") dx = union.maxX - bounds.maxX;
+        else if (mode === "top") dy = union.minY - bounds.minY;
+        else if (mode === "vcenter") dy = (union.minY + union.maxY - bounds.minY - bounds.maxY) / 2;
+        else if (mode === "bottom") dy = union.maxY - bounds.maxY;
+        return { element, state: { ...state, x: state.x + dx, y: state.y + dy } };
+      });
+      commitObjectUpdates(updates, "图层已对齐");
+    }
+
+    function distributeSelectedObjects(axis) {
+      if (selectedObjects.length < 3) return;
+      const entries = selectedObjects.map(element => {
+        const state = objectState(element);
+        const bounds = objectBounds(element, state);
+        return { element, state, center: axis === "x" ? (bounds.minX + bounds.maxX) / 2 : (bounds.minY + bounds.maxY) / 2 };
+      }).sort((left, right) => left.center - right.center);
+      const step = (entries.at(-1).center - entries[0].center) / (entries.length - 1);
+      const updates = entries.map((entry, index) => {
+        const delta = entries[0].center + step * index - entry.center;
+        return { element: entry.element, state: { ...entry.state, x: entry.state.x + (axis === "x" ? delta : 0), y: entry.state.y + (axis === "y" ? delta : 0) } };
+      });
+      commitObjectUpdates(updates, axis === "x" ? "图层已水平等距分布" : "图层已垂直等距分布");
+    }
+
+    function fitCanvasToArtwork() {
+      const svg = ensureCompositionRoot();
+      const bounds = unionObjectBounds(compositionObjects());
+      if (!bounds) { showToast("画布中还没有图层"); return; }
+      const width = Math.max(.001, bounds.maxX - bounds.minX);
+      const height = Math.max(.001, bounds.maxY - bounds.minY);
+      const margin = Math.max(10, Math.max(width, height) * .04);
+      const viewBox = [bounds.minX - margin, bounds.minY - margin, width + margin * 2, height + margin * 2];
+      const before = captureSelection();
+      const changes = [
+        attributeChange(svg, "viewBox", viewBox.map(formatSvgNumber).join(" ")),
+        attributeChange(svg, "width", formatSvgNumber(viewBox[2])),
+        attributeChange(svg, "height", formatSvgNumber(viewBox[3]))
+      ].filter(Boolean);
+      commitChanges(changes, before, { ...before, objects: [...selectedObjects], layoutMode: true }, "画布已适应全部图层");
+      fitWindow();
+    }
+
+    function nudgeSelectedObjects(dx, dy) {
+      if (!selectedObjects.length) return;
+      commitObjectUpdates(selectedObjects.map(element => {
+        const state = objectState(element);
+        return { element, state: { ...state, x: state.x + dx, y: state.y + dy } };
+      }), "图层已微调");
+    }
+
+    function colorStats(hex) {
+      const rgb = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+      const max = Math.max(...rgb), min = Math.min(...rgb);
+      const saturation = max === 0 ? 0 : (max - min) / max;
+      const luminance = .2126 * rgb[0] + .7152 * rgb[1] + .0722 * rgb[2];
+      return { saturation, luminance };
+    }
+
+    const COLOR_GROUP_ATTRIBUTES = {
+      fill: "data-figurechange-fill-group",
+      stroke: "data-figurechange-stroke-group",
+      stop: "data-figurechange-stop-group"
+    };
+    const COLOR_ELEMENT_SELECTOR = "path, rect, circle, ellipse, polygon, polyline, line, text, tspan, use, stop";
+    const STROKE_WIDTH_GROUP_ATTRIBUTE = "data-figurechange-line-group";
+    const STROKE_ELEMENT_SELECTOR = "path, rect, circle, ellipse, polygon, polyline, line, use";
+
+    function recordColor(map, hex, type, element) {
+      if (!hex) return;
+      if (!map.has(hex)) map.set(hex, { hex, fill: [], stroke: [], stop: [], count: 0 });
+      map.get(hex)[type].push(element);
+      map.get(hex).count += 1;
+    }
+
+    function paintColor(element, type) {
+      const style = getComputedStyle(element);
+      if (type === "stop") return normalizeColor(style.stopColor || element.getAttribute("stop-color"));
+      return normalizeColor(style[type]);
+    }
+
+    function paintTypes(element) {
+      return element.localName === "stop" ? ["stop"] : ["fill", "stroke"];
+    }
+
+    function nextColorGroupId(used = null) {
+      const occupied = used || new Set(sourceColorGroups.keys());
+      let id;
+      do {
+        colorGroupSerial += 1;
+        id = `C${String(colorGroupSerial).padStart(3, "0")}`;
+      } while (occupied.has(id));
+      occupied.add(id);
+      return id;
+    }
+
+    function colorIdentityScope(element, svg) {
+      return element.closest('[data-figurechange-object]') || svg;
+    }
+
+    function ensureColorGroupIdentities(svg) {
+      const elements = [...svg.querySelectorAll(COLOR_ELEMENT_SELECTOR)].filter(element => !element.closest('[data-figurechange-gradient-role="mask"]'));
+      const used = new Set();
+      const scopeIds = new WeakMap();
+      const keyToGroup = new Map();
+      let scopeSerial = 0;
+      const scopeKey = element => {
+        const scope = colorIdentityScope(element, svg);
+        if (!scopeIds.has(scope)) scopeIds.set(scope, `S${++scopeSerial}`);
+        return scopeIds.get(scope);
+      };
+      elements.forEach(element => paintTypes(element).forEach(type => {
+        const groupId = element.getAttribute(COLOR_GROUP_ATTRIBUTES[type]);
+        const hex = paintColor(element, type);
+        if (!groupId || !hex) return;
+        used.add(groupId);
+        const numeric = /^C(\d+)$/.exec(groupId);
+        if (numeric) colorGroupSerial = Math.max(colorGroupSerial, Number(numeric[1]));
+        const key = `${scopeKey(element)}|${hex}`;
+        if (!keyToGroup.has(key)) keyToGroup.set(key, groupId);
+        else if (keyToGroup.get(key) !== groupId) keyToGroup.set(key, null);
+      }));
+      elements.forEach(element => paintTypes(element).forEach(type => {
+        const attribute = COLOR_GROUP_ATTRIBUTES[type];
+        if (element.hasAttribute(attribute)) return;
+        const hex = paintColor(element, type);
+        if (!hex) return;
+        const key = `${scopeKey(element)}|${hex}`;
+        let groupId = keyToGroup.get(key);
+        if (!groupId) {
+          groupId = nextColorGroupId(used);
+          keyToGroup.set(key, groupId);
+        }
+        element.setAttribute(attribute, groupId);
+      }));
+    }
+
+    function effectiveStrokeWidth(element) {
+      const value = Number.parseFloat(getComputedStyle(element).strokeWidth || element.getAttribute("stroke-width"));
+      return Number.isFinite(value) && value >= 0 ? value : null;
+    }
+
+    function hasEditableStroke(element) {
+      if (!element || !element.isConnected || element.closest("defs, clipPath, mask, pattern, marker")) return false;
+      if (element.closest('[data-figurechange-gradient-role="mask"]')) return false;
+      const computed = getComputedStyle(element);
+      const stroke = String(computed.stroke || "").trim().toLowerCase();
+      const opacity = Number.parseFloat(computed.strokeOpacity);
+      return Boolean(stroke && stroke !== "none" && stroke !== "transparent")
+        && (!Number.isFinite(opacity) || opacity > 0)
+        && effectiveStrokeWidth(element) !== null;
+    }
+
+    function editableStrokeElements(svg = activeSvg()) {
+      return svg ? [...svg.querySelectorAll(STROKE_ELEMENT_SELECTOR)].filter(hasEditableStroke) : [];
+    }
+
+    function nextStrokeGroupId(used = null) {
+      const occupied = used || new Set(strokeWidthGroups.keys());
+      let id;
+      do {
+        strokeGroupSerial += 1;
+        id = `L${String(strokeGroupSerial).padStart(3, "0")}`;
+      } while (occupied.has(id));
+      occupied.add(id);
+      return id;
+    }
+
+    function strokeIdentityScope(element, svg) {
+      return element.closest('[data-figurechange-object]') || colorLayerForTarget(element) || svg;
+    }
+
+    function strokeStyleSignature(element) {
+      const computed = getComputedStyle(element);
+      const width = effectiveStrokeWidth(element);
+      return [
+        width === null ? "" : formatSvgNumber(width),
+        String(computed.stroke || "").trim().toLowerCase(),
+        String(computed.strokeLinecap || "").trim().toLowerCase(),
+        String(computed.strokeLinejoin || "").trim().toLowerCase(),
+        String(computed.strokeDasharray || "").trim().toLowerCase(),
+        String(computed.vectorEffect || "").trim().toLowerCase(),
+        String(computed.strokeOpacity || "").trim().toLowerCase()
+      ].join("|");
+    }
+
+    function ensureStrokeGroupIdentities(svg) {
+      const elements = editableStrokeElements(svg);
+      const used = new Set();
+      const scopeIds = new WeakMap();
+      const keyToGroup = new Map();
+      let scopeSerial = 0;
+      const scopeKey = element => {
+        const scope = strokeIdentityScope(element, svg);
+        if (!scopeIds.has(scope)) scopeIds.set(scope, `S${++scopeSerial}`);
+        return scopeIds.get(scope);
+      };
+      elements.forEach(element => {
+        const groupId = element.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+        if (!groupId) return;
+        used.add(groupId);
+        const numeric = /^L(\d+)$/.exec(groupId);
+        if (numeric) strokeGroupSerial = Math.max(strokeGroupSerial, Number(numeric[1]));
+        const key = `${scopeKey(element)}|${strokeStyleSignature(element)}`;
+        if (!keyToGroup.has(key)) keyToGroup.set(key, groupId);
+        else if (keyToGroup.get(key) !== groupId) keyToGroup.set(key, null);
+      });
+      elements.forEach(element => {
+        if (element.hasAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE)) return;
+        const key = `${scopeKey(element)}|${strokeStyleSignature(element)}`;
+        let groupId = keyToGroup.get(key);
+        if (!groupId) {
+          groupId = nextStrokeGroupId(used);
+          keyToGroup.set(key, groupId);
+        }
+        element.setAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE, groupId);
+      });
+      return elements;
+    }
+
+    function scanStrokeWidths(svg = activeSvg()) {
+      if (!svg) {
+        strokeWidthGroups = new Map();
+        updateStrokeControls();
+        return;
+      }
+      const elements = ensureStrokeGroupIdentities(svg);
+      const groups = new Map();
+      elements.forEach(element => {
+        const groupId = element.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+        if (!groupId) return;
+        if (!groups.has(groupId)) groups.set(groupId, { id: groupId, elements: [], widths: new Set() });
+        const item = groups.get(groupId);
+        item.elements.push(element);
+        const width = effectiveStrokeWidth(element);
+        if (width !== null) item.widths.add(formatSvgNumber(width));
+      });
+      strokeWidthGroups = groups;
+      if (selectedStrokeElement && (!selectedStrokeElement.isConnected || !hasEditableStroke(selectedStrokeElement))) {
+        setSelectedStroke(null);
+      } else if (selectedStrokeElement) {
+        selectedStrokeGroupId = selectedStrokeElement.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+      }
+      updateStrokeControls();
+    }
+
+    function recordColorGroup(groupId, hex, type, element) {
+      if (!groupId || !hex) return;
+      if (!sourceColorGroups.has(groupId)) {
+        sourceColorGroups.set(groupId, { id: groupId, fill: [], stroke: [], stop: [], count: 0, hexCounts: new Map(), colors: [], hex: hex, css: hex });
+      }
+      const item = sourceColorGroups.get(groupId);
+      item[type].push(element);
+      item.count += 1;
+      item.hexCounts.set(hex, (item.hexCounts.get(hex) || 0) + 1);
+    }
+
+    function finalizeColorGroups() {
+      sourceColorGroups.forEach(item => {
+        item.colors = [...item.hexCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(entry => entry[0]);
+        item.hex = item.colors[0] || "#000000";
+        item.css = item.colors.length > 1 ? `linear-gradient(90deg, ${item.colors.join(", ")})` : item.hex;
+      });
+    }
+
+    function colorGroupsWithHex(hex) {
+      return [...sourceColorGroups.values()].filter(item => item.colors.includes(hex));
+    }
+
+    function colorLayerForTarget(target) {
+      const svg = activeSvg();
+      if (!target || !target.isConnected || !svg || !svg.contains(target)) return null;
+      const object = target.closest('[data-figurechange-object]');
+      if (object) return object;
+      let layer = target;
+      while (layer.parentElement && layer.parentElement !== svg) layer = layer.parentElement;
+      return layer === svg ? null : layer;
+    }
+
+    function highlightColorGroup(groupId, enabled) {
+      activeSvg().querySelectorAll('[data-figurechange-color-highlight="true"]').forEach(element => element.removeAttribute("data-figurechange-color-highlight"));
+      if (!enabled || !sourceColorGroups.has(groupId)) return;
+      const item = sourceColorGroups.get(groupId);
+      const highlighted = new Set([...item.fill, ...item.stroke]);
+      item.stop.forEach(stop => {
+        const gradient = sourceGradients.get(stop.closest("linearGradient, radialGradient")?.id || "");
+        if (gradient) gradient.users.forEach(user => highlighted.add(user.element));
+      });
+      highlighted.forEach(element => { if (element && element.isConnected) element.setAttribute("data-figurechange-color-highlight", "true"); });
+    }
+
+    function selectColorGroup(groupId, target = null, property = null, sourceHex = null) {
+      const item = sourceColorGroups.get(groupId);
+      if (!item) return;
+      selectedColorGroupId = groupId;
+      selectedColorTarget = target && target.isConnected ? target : null;
+      selectedColorProperty = selectedColorTarget ? property : null;
+      selectedSource = sourceHex && item.colors.includes(sourceHex) ? sourceHex : item.hex;
+      selectedGradientId = null;
+      selectedGradientTarget = null;
+      selectedGradientProperty = null;
+      if (item.stop.length && !item.fill.length && !item.stroke.length) replaceMode = "stop";
+      else if (item.fill.length && !item.stroke.length && !item.stop.length) replaceMode = "fill";
+      else if (item.stroke.length && !item.fill.length && !item.stop.length) replaceMode = "stroke";
+      else if (replaceMode === "gradient") replaceMode = "both";
+      if (!selectedColorTarget && ["object", "layer"].includes(colorScope)) colorScope = "group";
+      replaceModeControl.value = replaceMode;
+      colorScopeControl.value = colorScope;
+      renderSources();
+      updateSelected();
+    }
+
+    function scanColors(preserveSelection = true) {
+      const svg = activeSvg();
+      svg.querySelectorAll('[data-figurechange-color-highlight="true"]').forEach(element => element.removeAttribute("data-figurechange-color-highlight"));
+      const oldSelection = selectedSource;
+      const oldGroupId = selectedColorGroupId;
+      const oldGradientId = selectedGradientId;
+      ensureColorGroupIdentities(svg);
+      sourceColors = new Map();
+      sourceColorGroups = new Map();
+      sourceGradients = buildGradientIndex(svg);
+      svg.querySelectorAll(COLOR_ELEMENT_SELECTOR).forEach(element => {
+        if (element.closest('[data-figurechange-gradient-role="mask"]')) return;
+        paintTypes(element).forEach(type => {
+          const hex = paintColor(element, type);
+          recordColor(sourceColors, hex, type, element);
+          recordColorGroup(element.getAttribute(COLOR_GROUP_ATTRIBUTES[type]), hex, type, element);
+        });
+      });
+      finalizeColorGroups();
+      const sorted = [...sourceColorGroups.values()].sort((a, b) => b.count - a.count);
+      if (preserveSelection && oldGradientId && sourceGradients.has(oldGradientId)) {
+        selectedGradientId = oldGradientId;
+        selectedSource = null;
+        selectedColorGroupId = null;
+      } else if (preserveSelection && oldGroupId && sourceColorGroups.has(oldGroupId)) {
+        selectedColorGroupId = oldGroupId;
+        const item = sourceColorGroups.get(oldGroupId);
+        selectedSource = oldSelection && item.colors.includes(oldSelection) ? oldSelection : item.hex;
+        selectedGradientId = null;
+      } else {
+        selectedGradientId = null;
+        selectedGradientTarget = null;
+        selectedGradientProperty = null;
+        const fallback = (preserveSelection && oldSelection ? colorGroupsWithHex(oldSelection)[0] : null) || sorted.find(item => {
+          const stat = colorStats(item.hex);
+          return stat.saturation > .12 && stat.luminance > .08 && stat.luminance < .95;
+        }) || sorted[0] || null;
+        selectedColorGroupId = fallback?.id || null;
+        selectedSource = fallback?.hex || null;
+        selectedColorTarget = null;
+        selectedColorProperty = null;
+      }
+      if (selectedColorTarget && (!selectedColorTarget.isConnected || !sourceColorGroups.has(selectedColorGroupId))) {
+        selectedColorTarget = null;
+        selectedColorProperty = null;
+      }
+      renderSources();
+      updateSelected();
+      scanStrokeWidths(svg);
+      status.textContent = `A 图：${sourceColorGroups.size} 个颜色组 / ${sourceColors.size} 种显示色 / ${sourceGradients.size} 条渐变 / ${strokeWidthGroups.size} 个线条组`;
+    }
+
+    function visibleSources() {
+      const gradients = [...sourceGradients.values()].filter(item => {
+        if (!sourceQuery) return true;
+        const query = sourceQuery.replace(/^#/, "").toLowerCase();
+        return item.id.toLowerCase().includes(query) || item.stops.some(stop => stop.color.includes(sourceQuery));
+      }).sort((a, b) => b.users.length - a.users.length).map(item => ({ kind: "gradient", ...item }));
+      const colors = [...sourceColorGroups.values()].filter(item => {
+        if (sourceQuery && !item.id.toUpperCase().includes(sourceQuery) && !item.colors.some(hex => hex.includes(sourceQuery))) return false;
+        if (showAll) return true;
+        return item.colors.some(hex => {
+          const stat = colorStats(hex);
+          return stat.saturation > .10 && stat.luminance > .06 && stat.luminance < .96;
+        });
+      }).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)).map(item => ({ kind: "color-group", ...item }));
+      return [...gradients, ...colors];
+    }
+
+    function renderSources() {
+      sourceList.innerHTML = "";
+      const available = visibleSources();
+      const pageCount = Math.max(1, Math.ceil(available.length / SOURCE_PAGE_SIZE));
+      sourcePageIndex = Math.max(0, Math.min(sourcePageIndex, pageCount - 1));
+      const pageItems = available.slice(sourcePageIndex * SOURCE_PAGE_SIZE, (sourcePageIndex + 1) * SOURCE_PAGE_SIZE);
+      pageItems.forEach(item => {
+        const button = document.createElement("button");
+        const active = item.kind === "gradient" ? item.id === selectedGradientId : item.id === selectedColorGroupId;
+        button.className = `source-swatch ${item.kind}` + (active ? " active" : "");
+        const dot = document.createElement("span");
+        dot.className = "source-dot";
+        dot.style.background = item.kind === "gradient" ? item.css : item.css;
+        const code = document.createElement("span");
+        code.className = "source-code";
+        code.textContent = item.kind === "gradient" ? `G:${item.id}` : `${item.hex} · ${item.id}`;
+        button.append(dot, code);
+        if (item.kind === "gradient") {
+          const linkedNote = item.linked.length ? ` | ${item.linked.length} 个关联色块` : "";
+          button.title = `${item.id} | ${item.stops.length} 个色标 | ${item.users.length} 个引用${linkedNote}`;
+          button.addEventListener("click", () => selectGradient(item.id, null, null));
+        } else {
+          const sameAppearance = colorGroupsWithHex(item.hex).length;
+          const mixedNote = item.colors.length > 1 ? ` | ${item.colors.length} 种当前颜色` : "";
+          const sameNote = sameAppearance > 1 ? ` | 该显示色共 ${sameAppearance} 组` : "";
+          button.title = `${item.id} | ${item.hex} | ${item.count} 个属性${mixedNote}${sameNote}`;
+          button.addEventListener("click", () => selectColorGroup(item.id));
+          button.addEventListener("mouseenter", () => highlightColorGroup(item.id, true));
+          button.addEventListener("mouseleave", () => highlightColorGroup(item.id, false));
+        }
+        sourceList.appendChild(button);
+      });
+      sourcePageLabel.textContent = `${sourcePageIndex + 1} / ${pageCount}  (${available.length})`;
+      sourcePrev.disabled = sourcePageIndex === 0;
+      sourceNext.disabled = sourcePageIndex >= pageCount - 1;
+    }
+
+    function updateSelected() {
+      const gradient = selectedGradientId ? sourceGradients.get(selectedGradientId) : null;
+      if (gradient) {
+        selectedDot.style.background = gradient.css;
+        selectedHex.textContent = `G:${gradient.id}`;
+        const linkedNote = gradient.linked.length ? ` / ${gradient.linked.length} 关联色块` : "";
+        selectedCount.textContent = `${gradient.stops.length} 色标 / ${gradient.users.length} 引用${linkedNote} / ${gradient.type === "radialGradient" ? "径向" : "线性"}`;
+        colorScopeControl.hidden = true;
+        gradientScopeControl.hidden = false;
+        gradientScopeControl.querySelector('[value="current"]').disabled = !selectedGradientTarget;
+        if (!selectedGradientTarget) gradientScope = "all";
+        gradientScopeControl.value = gradientScope;
+        return;
+      }
+      const item = selectedColorGroupId ? sourceColorGroups.get(selectedColorGroupId) : null;
+      selectedDot.style.background = item?.css || selectedSource || "#FFFFFF";
+      selectedHex.textContent = item ? `${item.hex} · ${item.id}` : "未选择";
+      const sameAppearance = item ? colorGroupsWithHex(item.hex).length : 0;
+      const sameNote = sameAppearance > 1 ? ` / 同色外观 ${sameAppearance} 组` : "";
+      selectedCount.textContent = item ? `${item.fill.length} 填充 / ${item.stroke.length} 描边 / ${item.stop.length} 色标${sameNote}` : "";
+      gradientScopeControl.hidden = true;
+      colorScopeControl.hidden = false;
+      const targetAvailable = Boolean(selectedColorTarget && selectedColorTarget.isConnected);
+      colorScopeControl.querySelector('[value="object"]').disabled = !targetAvailable;
+      colorScopeControl.querySelector('[value="layer"]').disabled = !targetAvailable || !colorLayerForTarget(selectedColorTarget);
+      if (!targetAvailable && ["object", "layer"].includes(colorScope)) colorScope = "group";
+      colorScopeControl.value = colorScope;
+    }
+
+    const FONT_FAMILY_ALIASES = new Map([
+      ["arialmt", "Arial"],
+      ["arialregular", "Arial"],
+      ["arialbold", "Arial"],
+      ["arialboldmt", "Arial"],
+      ["arialitalic", "Arial"],
+      ["arialitalicmt", "Arial"],
+      ["arialoblique", "Arial"],
+      ["arialbolditalic", "Arial"],
+      ["arialbolditalicmt", "Arial"],
+      ["arialboldoblique", "Arial"],
+      ["arialnarrow", "Arial Narrow"],
+      ["arialnarrowmt", "Arial Narrow"],
+      ["arialnarrowbold", "Arial Narrow"],
+      ["arialnarrowboldmt", "Arial Narrow"],
+      ["arialnarrowitalic", "Arial Narrow"],
+      ["arialnarrowitalicmt", "Arial Narrow"],
+      ["arialnarrowbolditalic", "Arial Narrow"],
+      ["arialnarrowbolditalicmt", "Arial Narrow"],
+      ["timesnewromanpsmt", "Times New Roman"],
+      ["timesnewromanpsboldmt", "Times New Roman"],
+      ["timesnewromanpsitalicmt", "Times New Roman"],
+      ["timesnewromanpsbolditalicmt", "Times New Roman"],
+      ["helvetica", "Helvetica"],
+      ["helveticabold", "Helvetica"],
+      ["helveticaoblique", "Helvetica"],
+      ["helveticaboldoblique", "Helvetica"]
+    ]);
+
+    function rawFontFamily(value) {
+      return String(value || "")
+        .split(",")[0]
+        .trim()
+        .replace(/^['"]|['"]$/g, "")
+        .replace(/^[A-Z]{6}\+/, "");
+    }
+
+    function normalizeFontFamily(value) {
+      const family = rawFontFamily(value);
+      const key = family.toLowerCase().replace(/[^a-z0-9]/g, "");
+      return FONT_FAMILY_ALIASES.get(key) || family;
+    }
+
+    function rememberOriginalTextStyle(element, property) {
+      let styles = originalTextStyles.get(element);
+      if (!styles) {
+        styles = new Map();
+        originalTextStyles.set(element, styles);
+      }
+      if (!styles.has(property)) {
+        styles.set(property, {
+          value: element.style.getPropertyValue(property),
+          priority: element.style.getPropertyPriority(property),
+          computed: getComputedStyle(element).getPropertyValue(property)
+        });
+      }
+      return styles.get(property);
+    }
+
+    const TEXT_GEOMETRY_ATTRIBUTES = ["x", "y", "dx", "dy", "textLength", "letter-spacing", "word-spacing"];
+
+    function rememberOriginalTextGeometry(element) {
+      if (!originalTextGeometry.has(element)) {
+        originalTextGeometry.set(element, new Map(TEXT_GEOMETRY_ATTRIBUTES.map(name => [
+          name,
+          element.hasAttribute(name) ? element.getAttribute(name) : null
+        ])));
+      }
+      return originalTextGeometry.get(element);
+    }
+
+    function parseSvgNumberList(value) {
+      const normalized = String(value || "").trim();
+      if (!normalized) return null;
+      const tokens = normalized.split(/[\s,]+/);
+      if (tokens.some(token => !/^[-+]?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?$/i.test(token))) return null;
+      const numbers = tokens.map(Number);
+      return numbers.every(Number.isFinite) ? numbers : null;
+    }
+
+    function formatSvgNumber(value) {
+      const normalized = Math.abs(value) < 1e-8 ? 0 : value;
+      return normalized.toFixed(8).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
+    }
+
+    function attributeChange(element, name, newValue) {
+      const oldValue = element.hasAttribute(name) ? element.getAttribute(name) : null;
+      if (oldValue === newValue) return null;
+      return { kind: "attribute", element, name, oldValue, newValue };
+    }
+
+    function textGeometryItems(elements) {
+      return [...new Set(elements)].map(element => {
+        rememberOriginalTextGeometry(element);
+        const oldSize = Number.parseFloat(getComputedStyle(element).fontSize);
+        if (!Number.isFinite(oldSize) || oldSize <= 0) return null;
+        const values = Object.fromEntries(TEXT_GEOMETRY_ATTRIBUTES.map(name => [name, parseSvgNumberList(element.getAttribute(name))]));
+        if (!Object.values(values).some(Boolean)) return null;
+        return {
+          element,
+          root: element.localName === "text" ? element : (element.closest("text") || element),
+          oldSize,
+          ...values
+        };
+      }).filter(Boolean);
+    }
+
+    function fontSizeGeometryChanges(elements, targetSize) {
+      if (!Number.isFinite(targetSize) || targetSize <= 0) return [];
+      const items = textGeometryItems(elements);
+      const changes = [];
+      const byRoot = new Map();
+      items.filter(item => item.x && item.x.length).forEach(item => {
+        if (!byRoot.has(item.root)) byRoot.set(item.root, []);
+        byRoot.get(item.root).push(item);
+      });
+
+      const flushRun = run => {
+        if (!run || !run.items.length || Math.abs(run.baseSize - targetSize) < 1e-9) return;
+        const ratio = targetSize / run.baseSize;
+        run.items.forEach(item => {
+          const scaled = item.x.map(value => run.anchorX + (value - run.anchorX) * ratio);
+          const change = attributeChange(item.element, "x", scaled.map(formatSvgNumber).join(" "));
+          if (change) changes.push(change);
+        });
+      };
+
+      byRoot.forEach(rootItems => {
+        let run = null;
+        rootItems.forEach(item => {
+          const firstX = item.x[0];
+          const lastX = item.x[item.x.length - 1];
+          const baseline = item.y && item.y.length ? item.y[0] : null;
+          if (run) {
+            const previous = run.items[run.items.length - 1];
+            const previousLastX = previous.x[previous.x.length - 1];
+            const scale = Math.max(run.baseSize, item.oldSize, 1e-6);
+            const baselineMatches = baseline === null || run.baseline === null || Math.abs(baseline - run.baseline) <= Math.max(0.02, scale * 0.18);
+            const sizeMatches = Math.abs(item.oldSize - run.baseSize) <= Math.max(0.02, scale * 0.08);
+            const gap = firstX - previousLastX;
+            const continues = baselineMatches && sizeMatches && gap >= -scale * 0.1 && gap <= scale * 1.35;
+            if (!continues) { flushRun(run); run = null; }
+          }
+          if (!run) run = { items: [], anchorX: firstX, baseline, baseSize: item.oldSize };
+          run.items.push(item);
+          run.lastX = lastX;
+        });
+        flushRun(run);
+      });
+
+      items.forEach(item => {
+        const ratio = targetSize / item.oldSize;
+        if (Math.abs(ratio - 1) < 1e-9) return;
+        if (item.y && item.y.length > 1) {
+          const anchor = item.y[0];
+          const value = item.y.map(number => anchor + (number - anchor) * ratio).map(formatSvgNumber).join(" ");
+          const change = attributeChange(item.element, "y", value);
+          if (change) changes.push(change);
+        }
+        ["dx", "dy", "textLength", "letter-spacing", "word-spacing"].forEach(name => {
+          const numbers = item[name];
+          if (!numbers || !numbers.length) return;
+          const value = numbers.map(number => number * ratio).map(formatSvgNumber).join(" ");
+          const change = attributeChange(item.element, name, value);
+          if (change) changes.push(change);
+        });
+      });
+      return changes;
+    }
+
+    function restoreTextGeometryChanges(elements) {
+      const changes = [];
+      [...new Set(elements)].forEach(element => {
+        const original = originalTextGeometry.get(element);
+        if (!original) return;
+        original.forEach((value, name) => {
+          const change = attributeChange(element, name, value);
+          if (change) changes.push(change);
+        });
+      });
+      return changes;
+    }
+
+    function selectedTextNodes() {
+      if (!selectedTextElement || !selectedTextElement.isConnected) return [];
+      if (selectedTextElement.localName === "text") {
+        return [selectedTextElement, ...selectedTextElement.querySelectorAll("tspan")];
+      }
+      return [selectedTextElement];
+    }
+
+    function effectiveFontFamily(element) {
+      return normalizeFontFamily(getComputedStyle(element).fontFamily).toLowerCase();
+    }
+
+    function scopedTextNodes() {
+      if (!selectedTextElement || !selectedTextElement.isConnected) return [];
+      if (textScope === "current") return selectedTextNodes();
+      const candidates = [...activeSvg().querySelectorAll("text, tspan")];
+      if (textScope === "all") return candidates;
+      const selectedFamily = effectiveFontFamily(selectedTextElement);
+      return candidates.filter(element => effectiveFontFamily(element) === selectedFamily);
+    }
+
+    function isBoldWeight(value) {
+      const normalized = String(value || "").toLowerCase();
+      const numeric = Number.parseInt(normalized, 10);
+      return normalized === "bold" || normalized === "bolder" || (Number.isFinite(numeric) && numeric >= 600);
+    }
+
+    function knownFontValue(family) {
+      const normalized = normalizeFontFamily(family).toLowerCase();
+      const option = [...fontFamilyControl.options].find(item => item.value !== "original" && item.value.toLowerCase() === normalized);
+      return option ? option.value : "original";
+    }
+
+    function updateTextControls() {
+      const available = Boolean(selectedTextElement && selectedTextElement.isConnected);
+      const hasText = Boolean(activeSvg() && activeSvg().querySelector("text"));
+      [fontFamilyControl, fontSizeControl, fontBoldButton, fontItalicButton, textScopeControl, fontResetButton]
+        .forEach(control => { control.disabled = busy || !available; });
+      textMoveButton.disabled = busy || !hasText;
+      textMoveButton.setAttribute("aria-pressed", String(textMoveMode));
+      if (!available) {
+        selectedTextLabel.textContent = "未选择文字";
+        fontFamilyControl.querySelector('[value="original"]').textContent = "原字体";
+        fontFamilyControl.value = "original";
+        fontSizeControl.value = "";
+        fontBoldButton.setAttribute("aria-pressed", "false");
+        fontItalicButton.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      ["font-family", "font-size", "font-weight", "font-style"].forEach(property => rememberOriginalTextStyle(selectedTextElement, property));
+      const computed = getComputedStyle(selectedTextElement);
+      const originalFamily = normalizeFontFamily(rememberOriginalTextStyle(selectedTextElement, "font-family").computed);
+      const currentFamily = normalizeFontFamily(computed.fontFamily);
+      const labelText = String(selectedTextElement.textContent || "").replace(/\s+/g, " ").trim();
+      selectedTextLabel.textContent = labelText || "空文字对象";
+      selectedTextLabel.title = labelText;
+      fontFamilyControl.querySelector('[value="original"]').textContent = originalFamily ? `原字体 (${originalFamily})` : "原字体";
+      fontFamilyControl.value = knownFontValue(currentFamily);
+      const size = Number.parseFloat(computed.fontSize);
+      fontSizeControl.value = Number.isFinite(size) ? String(Math.round(size * 100) / 100) : "";
+      fontBoldButton.setAttribute("aria-pressed", String(isBoldWeight(computed.fontWeight)));
+      fontItalicButton.setAttribute("aria-pressed", String(computed.fontStyle === "italic" || computed.fontStyle === "oblique"));
+      textScopeControl.value = textScope;
+    }
+
+    function setSelectedText(element) {
+      if (selectedTextElement && selectedTextElement !== element) selectedTextElement.removeAttribute("data-figurechange-text-selected");
+      selectedTextElement = element && element.isConnected ? element : null;
+      if (selectedTextElement) selectedTextElement.setAttribute("data-figurechange-text-selected", "true");
+      updateTextControls();
+    }
+
+    function restoreAttributeValue(element, name, value) {
+      if (value === null) element.removeAttribute(name);
+      else element.setAttribute(name, value);
+    }
+
+    function setTextMoveMode(enabled) {
+      if (!enabled) cancelTextDrag();
+      if (enabled && layoutMode) setLayoutMode(false);
+      if (enabled && strokeEditMode) setStrokeEditMode(false);
+      textMoveMode = Boolean(enabled);
+      figureHost.classList.toggle("text-move-mode", textMoveMode);
+      textMoveButton.setAttribute("aria-pressed", String(textMoveMode));
+      updateTextControls();
+    }
+
+    function pointerPointInParent(parent, event) {
+      if (!parent || typeof parent.getScreenCTM !== "function") return null;
+      try {
+        const matrix = parent.getScreenCTM();
+        return matrix ? new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse()) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function translatedTextTransform(original, dx, dy) {
+      const base = String(original || "").trim();
+      const number = "[-+]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[-+]?\\d+)?";
+      const leading = base.match(new RegExp(`^translate\\(\\s*(${number})(?:[\\s,]+(${number}))?\\s*\\)\\s*`, "i"));
+      if (leading) {
+        const tx = Number(leading[1]) + dx;
+        const ty = Number(leading[2] || 0) + dy;
+        const translation = `translate(${formatSvgNumber(tx)} ${formatSvgNumber(ty)})`;
+        const remainder = base.slice(leading[0].length).trim();
+        return remainder ? `${translation} ${remainder}` : translation;
+      }
+      const translation = `translate(${formatSvgNumber(dx)} ${formatSvgNumber(dy)})`;
+      return base ? `${translation} ${base}` : translation;
+    }
+
+    function releaseTextPointer(state) {
+      if (!state || !state.svg || typeof state.svg.releasePointerCapture !== "function") return;
+      try {
+        if (state.svg.hasPointerCapture(state.pointerId)) state.svg.releasePointerCapture(state.pointerId);
+      } catch (_) {}
+    }
+
+    function beginTextDrag(event) {
+      if (!textMoveMode || busy || event.button !== 0 || event.isPrimary === false) return;
+      const fragment = event.target instanceof Element ? event.target.closest("tspan, text") : null;
+      const element = fragment ? (fragment.closest("text") || fragment) : null;
+      const svg = event.currentTarget;
+      if (!element || !svg.contains(element)) return;
+      const parent = element.parentElement;
+      const startPoint = pointerPointInParent(parent, event);
+      if (!startPoint) return;
+      setSelectedText(element);
+      textDragState = {
+        svg,
+        element,
+        parent,
+        pointerId: event.pointerId,
+        startPoint,
+        startClientX: event.clientX,
+        startClientY: event.clientY,
+        oldTransform: element.hasAttribute("transform") ? element.getAttribute("transform") : null,
+        before: captureSelection(),
+        moved: false,
+        dx: 0,
+        dy: 0
+      };
+      figureHost.classList.add("text-dragging");
+      try { svg.setPointerCapture(event.pointerId); } catch (_) {}
+      event.preventDefault();
+    }
+
+    function continueTextDrag(event) {
+      const state = textDragState;
+      if (!state || event.pointerId !== state.pointerId) return;
+      const point = pointerPointInParent(state.parent, event);
+      if (!point) return;
+      const clientDistance = Math.hypot(event.clientX - state.startClientX, event.clientY - state.startClientY);
+      if (!state.moved && clientDistance < 2) return;
+      state.moved = true;
+      let dx = point.x - state.startPoint.x;
+      let dy = point.y - state.startPoint.y;
+      if (event.shiftKey) {
+        if (Math.abs(dx) >= Math.abs(dy)) dy = 0;
+        else dx = 0;
+      }
+      state.dx = dx;
+      state.dy = dy;
+      state.element.setAttribute("transform", translatedTextTransform(state.oldTransform, dx, dy));
+      event.preventDefault();
+    }
+
+    function finishTextDrag(event) {
+      if (textDragState && event.pointerId === textDragState.pointerId) continueTextDrag(event);
+      const state = textDragState;
+      if (!state || event.pointerId !== state.pointerId) return;
+      textDragState = null;
+      figureHost.classList.remove("text-dragging");
+      releaseTextPointer(state);
+      if (!state.moved || !state.element.isConnected || Math.hypot(state.dx, state.dy) < 1e-8) {
+        if (state.element.isConnected) restoreAttributeValue(state.element, "transform", state.oldTransform);
+        return;
+      }
+      const newTransform = state.element.getAttribute("transform");
+      restoreAttributeValue(state.element, "transform", state.oldTransform);
+      suppressFigureClick = true;
+      setTimeout(() => { suppressFigureClick = false; }, 0);
+      const change = { kind: "attribute", element: state.element, name: "transform", oldValue: state.oldTransform, newValue: newTransform };
+      const after = { ...state.before, textElement: state.element, textScope };
+      commitChanges([change], state.before, after, "文字位置已移动");
+      event.preventDefault();
+    }
+
+    function cancelTextDrag() {
+      const state = textDragState;
+      if (!state) return;
+      textDragState = null;
+      figureHost.classList.remove("text-dragging");
+      if (state.element && state.element.isConnected) restoreAttributeValue(state.element, "transform", state.oldTransform);
+      releaseTextPointer(state);
+    }
+
+    function bindFigureInteractions(svg) {
+      unbindFigureInteractions(svg);
+      svg.addEventListener("click", selectFromFigure);
+      svg.addEventListener("pointerdown", beginTextDrag);
+      svg.addEventListener("pointermove", continueTextDrag);
+      svg.addEventListener("pointerup", finishTextDrag);
+      svg.addEventListener("pointercancel", cancelTextDrag);
+      svg.addEventListener("pointerdown", beginObjectPointer);
+      svg.addEventListener("pointermove", continueObjectPointer);
+      svg.addEventListener("pointerup", finishObjectPointer);
+      svg.addEventListener("pointercancel", cancelObjectPointer);
+      svg.addEventListener("lostpointercapture", () => {
+        if (textDragState && textDragState.svg === svg) cancelTextDrag();
+        if (objectPointerState && objectPointerState.svg === svg && objectPointerState.captureElement === svg) cancelObjectPointer();
+      });
+    }
+
+    function textStyleChanges(elements, property, value, restoreOriginal = false) {
+      return [...new Set(elements)].map(element => {
+        const original = rememberOriginalTextStyle(element, property);
+        const newValue = restoreOriginal ? original.value : value;
+        const newPriority = restoreOriginal ? original.priority : "important";
+        const oldValue = element.style.getPropertyValue(property);
+        const oldPriority = element.style.getPropertyPriority(property);
+        if (oldValue === newValue && oldPriority === newPriority) return null;
+        return { kind: "style", element, property, oldValue, oldPriority, newValue, newPriority };
+      }).filter(Boolean);
+    }
+
+    function commitTextStyle(property, value, message, restoreOriginal = false) {
+      const elements = scopedTextNodes();
+      if (!elements.length) { showToast("请先点选 A 区文字"); return false; }
+      const before = captureSelection();
+      const geometryChanges = property === "font-size" && !restoreOriginal
+        ? fontSizeGeometryChanges(elements, Number.parseFloat(value))
+        : [];
+      const changes = [...geometryChanges, ...textStyleChanges(elements, property, value, restoreOriginal)];
+      if (!changes.length) { showToast("文字格式未变化"); return false; }
+      const committed = commitChanges(changes, before, { ...before, textElement: selectedTextElement, textScope }, message);
+      updateTextControls();
+      return committed;
+    }
+
+    function resetTextStyles() {
+      const elements = scopedTextNodes();
+      if (!elements.length) { showToast("请先点选 A 区文字"); return; }
+      const before = captureSelection();
+      const properties = ["font-family", "font-size", "font-weight", "font-style"];
+      const changes = [
+        ...restoreTextGeometryChanges(elements),
+        ...properties.flatMap(property => textStyleChanges(elements, property, "", true))
+      ];
+      if (!changes.length) { showToast("已是原文字格式"); return; }
+      commitChanges(changes, before, { ...before, textElement: selectedTextElement, textScope }, "已恢复原文字格式");
+      updateTextControls();
+    }
+
+    function rememberOriginalStrokeStyle(element) {
+      if (!originalStrokeStyles.has(element)) {
+        originalStrokeStyles.set(element, {
+          value: element.style.getPropertyValue("stroke-width"),
+          priority: element.style.getPropertyPriority("stroke-width"),
+          computed: effectiveStrokeWidth(element),
+          groupId: element.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE)
+        });
+      }
+      return originalStrokeStyles.get(element);
+    }
+
+    function scopedStrokeNodes() {
+      if (!selectedStrokeElement || !selectedStrokeElement.isConnected) return [];
+      if (strokeScope === "current") return [selectedStrokeElement];
+      if (strokeScope === "group") {
+        return [...(strokeWidthGroups.get(selectedStrokeGroupId)?.elements || [selectedStrokeElement])];
+      }
+      const candidates = [...new Set([...strokeWidthGroups.values()].flatMap(item => item.elements))];
+      if (strokeScope === "all") return candidates;
+      const layer = colorLayerForTarget(selectedStrokeElement);
+      return layer ? candidates.filter(element => layer === element || layer.contains(element)) : [selectedStrokeElement];
+    }
+
+    function updateStrokeControls() {
+      const hasStrokes = strokeWidthGroups.size > 0;
+      const available = Boolean(strokeEditMode && selectedStrokeElement && selectedStrokeElement.isConnected && hasEditableStroke(selectedStrokeElement));
+      strokeModeButton.disabled = busy || !hasStrokes;
+      strokeModeButton.setAttribute("aria-pressed", String(strokeEditMode));
+      [strokeWidthControl, strokeWidthDownButton, strokeWidthUpButton, strokeScopeControl, strokeResetButton]
+        .forEach(control => { control.disabled = busy || !available; });
+      if (!available) {
+        selectedStrokeLabel.textContent = strokeEditMode ? "请点选矢量线条" : "未选择线条";
+        selectedStrokeLabel.title = "";
+        strokeWidthControl.value = "";
+        return;
+      }
+      rememberOriginalStrokeStyle(selectedStrokeElement);
+      selectedStrokeGroupId = selectedStrokeElement.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+      const elementName = selectedStrokeElement.id ? `#${selectedStrokeElement.id}` : selectedStrokeElement.localName;
+      selectedStrokeLabel.textContent = `${elementName} · ${selectedStrokeGroupId || "未分组"}`;
+      selectedStrokeLabel.title = selectedStrokeLabel.textContent;
+      const width = effectiveStrokeWidth(selectedStrokeElement);
+      strokeWidthControl.value = width === null ? "" : String(Math.round(width * 1000) / 1000);
+      const scopedWidths = new Set(scopedStrokeNodes().map(effectiveStrokeWidth).filter(value => value !== null).map(formatSvgNumber));
+      strokeWidthControl.title = scopedWidths.size > 1
+        ? `当前范围含 ${scopedWidths.size} 种线宽；输入后将统一设置`
+        : "线宽（SVG 用户单位）";
+      const layerOption = strokeScopeControl.querySelector('[value="layer"]');
+      layerOption.disabled = !colorLayerForTarget(selectedStrokeElement);
+      if (layerOption.disabled && strokeScope === "layer") strokeScope = "current";
+      strokeScopeControl.value = strokeScope;
+    }
+
+    function setSelectedStroke(element) {
+      if (selectedStrokeElement && selectedStrokeElement !== element) {
+        selectedStrokeElement.removeAttribute("data-figurechange-stroke-selected");
+      }
+      selectedStrokeElement = element && element.isConnected && hasEditableStroke(element) ? element : null;
+      selectedStrokeGroupId = selectedStrokeElement
+        ? selectedStrokeElement.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE)
+        : null;
+      if (selectedStrokeElement) selectedStrokeElement.setAttribute("data-figurechange-stroke-selected", "true");
+      updateStrokeControls();
+    }
+
+    function setStrokeEditMode(enabled) {
+      strokeEditMode = Boolean(enabled);
+      if (strokeEditMode) {
+        setTextMoveMode(false);
+        setSelectedText(null);
+        if (layoutMode) setLayoutMode(false);
+      } else {
+        setSelectedStroke(null);
+      }
+      figureHost.classList.toggle("stroke-edit-mode", strokeEditMode);
+      strokeModeButton.setAttribute("aria-pressed", String(strokeEditMode));
+      updateStrokeControls();
+    }
+
+    function strokeStyleChanges(elements, width, restoreOriginal = false) {
+      return [...new Set(elements)].map(element => {
+        const original = rememberOriginalStrokeStyle(element);
+        const newValue = restoreOriginal ? original.value : formatSvgNumber(width);
+        const newPriority = restoreOriginal ? original.priority : "important";
+        const oldValue = element.style.getPropertyValue("stroke-width");
+        const oldPriority = element.style.getPropertyPriority("stroke-width");
+        if (oldValue === newValue && oldPriority === newPriority) return null;
+        return {
+          kind: "style",
+          element,
+          property: "stroke-width",
+          oldValue,
+          oldPriority,
+          newValue,
+          newPriority
+        };
+      }).filter(Boolean);
+    }
+
+    function strokeGroupSplitChanges(elements) {
+      if (!["current", "layer"].includes(strokeScope)) {
+        return { changes: [], selectedGroupId: selectedStrokeGroupId };
+      }
+      const selected = new Set(elements);
+      const byGroup = new Map();
+      elements.forEach(element => {
+        const groupId = element.getAttribute(STROKE_WIDTH_GROUP_ATTRIBUTE);
+        if (!groupId) return;
+        if (!byGroup.has(groupId)) byGroup.set(groupId, []);
+        byGroup.get(groupId).push(element);
+      });
+      const changes = [];
+      let afterSelectedGroupId = selectedStrokeGroupId;
+      byGroup.forEach((groupElements, groupId) => {
+        const fullGroup = strokeWidthGroups.get(groupId)?.elements || groupElements;
+        if (!fullGroup.some(element => !selected.has(element))) return;
+        const newGroupId = nextStrokeGroupId();
+        groupElements.forEach(element => {
+          const change = attributeChange(element, STROKE_WIDTH_GROUP_ATTRIBUTE, newGroupId);
+          if (change) changes.push(change);
+        });
+        if (groupElements.includes(selectedStrokeElement)) afterSelectedGroupId = newGroupId;
+      });
+      return { changes, selectedGroupId: afterSelectedGroupId };
+    }
+
+    function commitStrokeWidth(width) {
+      if (!Number.isFinite(width) || width < 0 || width > 1000) {
+        showToast("线宽需在 0–1000 之间");
+        updateStrokeControls();
+        return false;
+      }
+      const elements = scopedStrokeNodes();
+      if (!elements.length) {
+        showToast("请先开启线条模式并点选矢量线条");
+        return false;
+      }
+      elements.forEach(rememberOriginalStrokeStyle);
+      const before = captureSelection();
+      const split = strokeGroupSplitChanges(elements);
+      const changes = [...strokeStyleChanges(elements, width), ...split.changes];
+      if (!changes.length) {
+        showToast("线宽未变化");
+        return false;
+      }
+      const after = {
+        ...before,
+        strokeElement: selectedStrokeElement,
+        strokeGroupId: split.selectedGroupId,
+        strokeScope,
+        strokeEditMode: true
+      };
+      const scopeNames = { current: "当前线条", group: "同线条组", layer: "当前图层", all: "全部线条" };
+      return commitChanges(changes, before, after, `${scopeNames[strokeScope]}：${elements.length} 个对象线宽已设为 ${formatSvgNumber(width)}`);
+    }
+
+    function resetStrokeWidths() {
+      const elements = scopedStrokeNodes();
+      if (!elements.length) {
+        showToast("请先点选矢量线条");
+        return;
+      }
+      const before = captureSelection();
+      const changes = [...strokeStyleChanges(elements, 0, true)];
+      let afterSelectedGroupId = selectedStrokeGroupId;
+      elements.forEach(element => {
+        const original = rememberOriginalStrokeStyle(element);
+        const change = attributeChange(element, STROKE_WIDTH_GROUP_ATTRIBUTE, original.groupId);
+        if (change) changes.push(change);
+        if (element === selectedStrokeElement) afterSelectedGroupId = original.groupId;
+      });
+      if (!changes.length) {
+        showToast("已是原线宽");
+        return;
+      }
+      commitChanges(changes, before, {
+        ...before,
+        strokeElement: selectedStrokeElement,
+        strokeGroupId: afterSelectedGroupId,
+        strokeScope,
+        strokeEditMode: true
+      }, `已恢复 ${elements.length} 个对象的原线宽`);
+    }
+
+    function selectStrokeFromFigure(event) {
+      const target = event.target instanceof Element
+        ? event.target.closest(STROKE_ELEMENT_SELECTOR)
+        : null;
+      if (!target || target === activeSvg() || !activeSvg().contains(target) || !hasEditableStroke(target)) {
+        setSelectedStroke(null);
+        showToast("该对象没有可编辑的矢量描边");
+        return;
+      }
+      setSelectedText(null);
+      setSelectedStroke(target);
+    }
+
+    function selectGradient(id, target, property) {
+      if (!sourceGradients.has(id)) return;
+      selectedSource = null;
+      selectedColorGroupId = null;
+      selectedColorTarget = null;
+      selectedColorProperty = null;
+      selectedGradientId = id;
+      selectedGradientTarget = target;
+      selectedGradientProperty = property;
+      gradientScope = target ? "current" : "all";
+      replaceMode = "gradient";
+      replaceModeControl.value = replaceMode;
+      renderSources();
+      updateSelected();
+    }
+
+    function captureSelection() {
+      return {
+        source: selectedSource,
+        colorGroupId: selectedColorGroupId,
+        colorTarget: selectedColorTarget,
+        colorProperty: selectedColorProperty,
+        gradientId: selectedGradientId,
+        gradientTarget: selectedGradientTarget,
+        gradientProperty: selectedGradientProperty,
+        textElement: selectedTextElement,
+        textScope,
+        strokeElement: selectedStrokeElement,
+        strokeGroupId: selectedStrokeGroupId,
+        strokeScope,
+        strokeEditMode,
+        objects: [...selectedObjects],
+        layoutMode,
+        replaceMode,
+        colorScope,
+        gradientScope
+      };
+    }
+
+    function restoreSelection(state) {
+      if (!state) return;
+      selectedGradientId = state.gradientId && sourceGradients.has(state.gradientId) ? state.gradientId : null;
+      selectedGradientTarget = selectedGradientId ? state.gradientTarget : null;
+      selectedGradientProperty = selectedGradientId ? state.gradientProperty : null;
+      const fallbackGroup = !selectedGradientId && state.source ? colorGroupsWithHex(state.source)[0] : null;
+      selectedColorGroupId = !selectedGradientId && state.colorGroupId && sourceColorGroups.has(state.colorGroupId)
+        ? state.colorGroupId
+        : (fallbackGroup?.id || null);
+      const colorItem = selectedColorGroupId ? sourceColorGroups.get(selectedColorGroupId) : null;
+      selectedSource = colorItem
+        ? (state.source && colorItem.colors.includes(state.source) ? state.source : colorItem.hex)
+        : null;
+      selectedColorTarget = selectedColorGroupId && state.colorTarget && state.colorTarget.isConnected ? state.colorTarget : null;
+      selectedColorProperty = selectedColorTarget ? state.colorProperty : null;
+      textScope = state.textScope || "current";
+      setSelectedText(state.textElement && state.textElement.isConnected ? state.textElement : null);
+      strokeScope = state.strokeScope || "current";
+      replaceMode = state.replaceMode || (selectedGradientId ? "gradient" : "fill");
+      colorScope = state.colorScope || "group";
+      if (!selectedColorTarget && ["object", "layer"].includes(colorScope)) colorScope = "group";
+      gradientScope = selectedGradientTarget ? (state.gradientScope || "current") : "all";
+      replaceModeControl.value = replaceMode;
+      colorScopeControl.value = colorScope;
+      gradientScopeControl.value = gradientScope;
+      strokeScopeControl.value = strokeScope;
+      setLayoutMode(Boolean(state.layoutMode));
+      setSelectedObjects(state.layoutMode ? (state.objects || []) : []);
+      setStrokeEditMode(Boolean(state.strokeEditMode) && !state.layoutMode);
+      setSelectedStroke(strokeEditMode && state.strokeElement && state.strokeElement.isConnected ? state.strokeElement : null);
+      renderSources();
+      updateSelected();
+    }
+
+    function snapshotChange(elements, property, target) {
+      return elements.map(element => ({
+        kind: "style",
+        element,
+        property,
+        oldValue: element.style.getPropertyValue(property),
+        oldPriority: element.style.getPropertyPriority(property),
+        newValue: target,
+        newPriority: "important"
+      }));
+    }
+
+    function insertionChange(element, parent, nextSibling = null) {
+      return { kind: "insert", element, parent, nextSibling };
+    }
+
+    function removalChange(element) {
+      return { kind: "remove", element, parent: element.parentNode, nextSibling: element.nextSibling };
+    }
+
+    function applyChange(change, forward) {
+      if (change.kind === "insert") {
+        if (forward) change.parent.insertBefore(change.element, change.nextSibling && change.nextSibling.parentNode === change.parent ? change.nextSibling : null);
+        else change.element.remove();
+        return;
+      }
+      if (change.kind === "remove") {
+        if (forward) change.element.remove();
+        else change.parent.insertBefore(change.element, change.nextSibling && change.nextSibling.parentNode === change.parent ? change.nextSibling : null);
+        return;
+      }
+      if (change.kind === "order") {
+        const order = forward ? change.newOrder : change.oldOrder;
+        order.forEach(element => { if (element.parentNode === change.parent) change.parent.appendChild(element); });
+        return;
+      }
+      if (change.kind === "attribute") {
+        const value = forward ? change.newValue : change.oldValue;
+        if (value === null) change.element.removeAttribute(change.name);
+        else change.element.setAttribute(change.name, value);
+        return;
+      }
+      const value = forward ? change.newValue : change.oldValue;
+      const priority = forward ? change.newPriority : change.oldPriority;
+      if (value) change.element.style.setProperty(change.property, value, priority);
+      else change.element.style.removeProperty(change.property);
+    }
+
+    function applyChanges(changes, forward) {
+      const ordered = forward ? changes : [...changes].reverse();
+      ordered.forEach(change => applyChange(change, forward));
+    }
+
+    function commitChanges(changes, before, after, message) {
+      if (!changes.length) return false;
+      applyChanges(changes, true);
+      history.push({ changes, before, after });
+      if (history.length > 50) history.shift();
+      future = [];
+      markPdfPageDirty();
+      scanColors(false);
+      restoreSelection(after);
+      updateHistoryButtons();
+      showToast(message || `${changes.length} 个属性已替换`);
+      return true;
+    }
+
+    function replaceModeTypes() {
+      if (replaceMode === "both") return ["fill", "stroke", "stop"];
+      if (["fill", "stroke", "stop"].includes(replaceMode)) return [replaceMode];
+      return [];
+    }
+
+    function itemOccurrences(item, types = replaceModeTypes()) {
+      return types.flatMap(type => (item?.[type] || []).map(element => ({ element, type })));
+    }
+
+    function colorOccurrencesForScope() {
+      const types = replaceModeTypes();
+      if (!types.length) return [];
+      if (colorScope === "same-color") return itemOccurrences(sourceColors.get(selectedSource), types);
+      const item = sourceColorGroups.get(selectedColorGroupId);
+      let occurrences = itemOccurrences(item, types);
+      if (colorScope === "object") {
+        occurrences = occurrences.filter(entry => entry.element === selectedColorTarget);
+      } else if (colorScope === "layer") {
+        const layer = colorLayerForTarget(selectedColorTarget);
+        occurrences = layer ? occurrences.filter(entry => layer.contains(entry.element)) : [];
+      }
+      return occurrences;
+    }
+
+    function groupIdsForOccurrences(occurrences) {
+      return new Set(occurrences.map(entry => entry.element.getAttribute(COLOR_GROUP_ATTRIBUTES[entry.type])).filter(Boolean));
+    }
+
+    function replaceSelected(target) {
+      if (selectedGradientId) {
+        showToast("整条渐变请点击每套色板最左侧的渐变圆");
+        return;
+      }
+      if (!selectedColorGroupId || !sourceColorGroups.has(selectedColorGroupId) || !selectedSource) {
+        showToast("请先选择源颜色组");
+        return;
+      }
+      if (["object", "layer"].includes(colorScope) && (!selectedColorTarget || !selectedColorTarget.isConnected)) {
+        showToast("请先在 A 区点选一个对象");
+        return;
+      }
+      const occurrences = colorOccurrencesForScope();
+      if (!occurrences.length) { showToast("当前范围没有该类颜色属性"); return; }
+      const paintChanges = [];
+      const replacementColors = new Set();
+      occurrences.forEach(entry => {
+        const current = paintColor(entry.element, entry.type) || selectedSource;
+        const replacement = targetWithSourceAlpha(target, current);
+        if (replacement === current) return;
+        replacementColors.add(replacement);
+        paintChanges.push(...snapshotChange([entry.element], entry.type === "stop" ? "stop-color" : entry.type, replacement));
+      });
+      if (!paintChanges.length) { showToast("当前范围已是目标颜色"); return; }
+
+      const before = captureSelection();
+      const changes = [...paintChanges];
+      let afterGroupId = selectedColorGroupId;
+      if (["object", "layer"].includes(colorScope)) {
+        const fullGroup = itemOccurrences(sourceColorGroups.get(selectedColorGroupId));
+        if (occurrences.length < fullGroup.length) {
+          afterGroupId = nextColorGroupId();
+          occurrences.forEach(entry => {
+            const change = attributeChange(entry.element, COLOR_GROUP_ATTRIBUTES[entry.type], afterGroupId);
+            if (change) changes.push(change);
+          });
+        }
+      }
+
+      const affectedGroups = groupIdsForOccurrences(occurrences);
+      const collisionGroups = new Set();
+      sourceColorGroups.forEach(item => {
+        if (affectedGroups.has(item.id)) return;
+        if (item.colors.some(hex => replacementColors.has(hex))) collisionGroups.add(item.id);
+      });
+      const replacement = targetWithSourceAlpha(target, selectedSource).toUpperCase();
+      const after = {
+        ...before,
+        source: replacement,
+        colorGroupId: afterGroupId,
+        colorTarget: selectedColorTarget,
+        colorProperty: selectedColorProperty,
+        colorScope,
+        gradientId: null,
+        gradientTarget: null,
+        gradientProperty: null
+      };
+      const scopeNames = { object: "单对象", group: "当前组", layer: "当前图层", "same-color": "全图同色" };
+      const splitNote = afterGroupId !== selectedColorGroupId ? `，已分出 ${afterGroupId}` : "";
+      const collisionNote = collisionGroups.size ? `；与 ${collisionGroups.size} 个其它组同色，但仍保持独立` : "";
+      commitChanges(changes, before, after, `${scopeNames[colorScope]}：${paintChanges.length} 个颜色属性已替换${splitNote}${collisionNote}`);
+    }
+
+    function undo() {
+      const entry = history.pop();
+      if (!entry) return;
+      applyChanges(entry.changes, false);
+      future.push(entry);
+      markPdfPageDirty();
+      scanColors(false);
+      restoreSelection(entry.before);
+      updateHistoryButtons();
+      if (entry.changes.some(change => change.kind === "attribute" && change.element === activeSvg() && ["viewBox", "width", "height"].includes(change.name))) fitWindow();
+      else requestAnimationFrame(updateObjectOverlay);
+    }
+
+    function redo() {
+      const entry = future.pop();
+      if (!entry) return;
+      applyChanges(entry.changes, true);
+      history.push(entry);
+      markPdfPageDirty();
+      scanColors(false);
+      restoreSelection(entry.after);
+      updateHistoryButtons();
+      if (entry.changes.some(change => change.kind === "attribute" && change.element === activeSvg() && ["viewBox", "width", "height"].includes(change.name))) fitWindow();
+      else requestAnimationFrame(updateObjectOverlay);
+    }
+
+    function updateHistoryButtons() {
+      undoBtn.disabled = history.length === 0;
+      redoBtn.disabled = future.length === 0;
+    }
+
+    function interpolateHex(left, right, amount) {
+      const channels = [1, 3, 5].map(index => {
+        const start = parseInt(left.slice(index, index + 2), 16);
+        const end = parseInt(right.slice(index, index + 2), 16);
+        return Math.round(start + (end - start) * amount).toString(16).padStart(2, "0");
+      });
+      return `#${channels.join("")}`.toUpperCase();
+    }
+
+    function paletteColorAt(colors, offset) {
+      if (colors.length === 1) return colors[0];
+      const position = Math.max(0, Math.min(1, offset)) * (colors.length - 1);
+      const leftIndex = Math.min(colors.length - 2, Math.floor(position));
+      return interpolateHex(colors[leftIndex], colors[leftIndex + 1], position - leftIndex);
+    }
+
+    function uniqueGradientId(svg) {
+      let index = 1;
+      while (figureRoot.getElementById(`figurechange-gradient-${index}`)) index += 1;
+      return `figurechange-gradient-${index}`;
+    }
+
+    function materializeGradient(gradient) {
+      const definitions = new Map();
+      activeSvg().querySelectorAll("linearGradient[id], radialGradient[id]").forEach(element => definitions.set(element.id, element));
+      const chain = [];
+      const seen = new Set();
+      let current = gradient.element;
+      while (current && !seen.has(current)) {
+        chain.unshift(current);
+        seen.add(current);
+        current = definitions.get(gradientHrefId(current));
+      }
+
+      const clone = gradient.element.cloneNode(true);
+      const inheritedAttributes = ["gradientUnits", "gradientTransform", "spreadMethod", "x1", "y1", "x2", "y2", "cx", "cy", "r", "fx", "fy", "fr"];
+      chain.forEach(element => inheritedAttributes.forEach(name => {
+        if (element.hasAttribute(name)) clone.setAttribute(name, element.getAttribute(name));
+      }));
+      clone.removeAttribute("href");
+      clone.removeAttribute("xlink:href");
+      clone.removeAttributeNS("http://www.w3.org/1999/xlink", "href");
+      clone.querySelectorAll("stop").forEach(stop => stop.remove());
+      const clonedStops = gradient.stops.map(stop => {
+        const cloneStop = stop.element.cloneNode(true);
+        clone.appendChild(cloneStop);
+        return { ...stop, element: cloneStop };
+      });
+      clone.id = uniqueGradientId(activeSvg());
+      return { clone, stops: clonedStops };
+    }
+
+    function replaceGradientWithPalette(colors) {
+      const gradient = selectedGradientId ? sourceGradients.get(selectedGradientId) : null;
+      if (!gradient) { showToast("请先选择渐变圆"); return; }
+      if (!Array.isArray(colors) || colors.length < 2) return;
+
+      const before = captureSelection();
+      const changes = [];
+      let mappedStops = gradient.stops;
+      let afterGradientId = gradient.id;
+
+      if (gradientScope === "current") {
+        if (!selectedGradientTarget || !selectedGradientProperty || !selectedGradientTarget.isConnected) {
+          showToast("当前渐变从 B1 选中，只能替换全部引用");
+          return;
+        }
+        const materialized = materializeGradient(gradient);
+        changes.push(insertionChange(materialized.clone, gradient.element.parentNode, gradient.element.nextSibling));
+        changes.push(...snapshotChange([selectedGradientTarget], selectedGradientProperty, `url(#${materialized.clone.id})`));
+        mappedStops = materialized.stops;
+        afterGradientId = materialized.clone.id;
+      }
+
+      mappedStops.forEach(stop => {
+        const replacement = targetWithSourceAlpha(paletteColorAt(colors, stop.offset), stop.color);
+        changes.push(...snapshotChange([stop.element], "stop-color", replacement));
+      });
+      gradient.linked.forEach(link => {
+        const current = normalizeColor(getComputedStyle(link.element).fill) || link.original || "#000000";
+        const replacement = targetWithSourceAlpha(paletteColorAt(colors, link.offset), current);
+        changes.push(...snapshotChange([link.element], "fill", replacement));
+      });
+      const after = {
+        ...before,
+        source: null,
+        gradientId: afterGradientId,
+        gradientTarget: selectedGradientTarget,
+        gradientProperty: selectedGradientProperty,
+        replaceMode: "gradient",
+        gradientScope
+      };
+      const linkedNote = gradient.linked.length ? `，联动 ${gradient.linked.length} 个数据色块` : "";
+      commitChanges(changes, before, after, `渐变已按 ${colors.length} 级色板重新映射${linkedNote}`);
+    }
+
+    function renderPalettes() {
+      palettes.forEach(palette => {
+        const row = document.createElement("div");
+        row.className = "palette-row";
+        const gradientCss = `linear-gradient(90deg, ${palette.colors.join(", ")})`;
+        const gradientTarget = `<button class="target-swatch gradient" data-gradient="${palette.code}" title="整条渐变映射为 ${palette.code}"><span class="target-dot" style="background:${gradientCss}"></span><span class="target-code">整组</span></button>`;
+        const solidTargets = palette.colors.map(color => `<button class="target-swatch" data-color="${color}" title="替换为 ${color}"><span class="target-dot" style="background:${color}"></span><span class="target-code">${color}</span></button>`).join("");
+        const targets = gradientTarget + solidTargets;
+        row.innerHTML = `<span class="palette-name">${palette.code} ${palette.name}</span><span class="target-swatches">${targets}</span>`;
+        row.querySelectorAll(".target-swatch[data-color]").forEach(button => button.addEventListener("click", () => replaceSelected(button.dataset.color)));
+        row.querySelector(".target-swatch.gradient").addEventListener("click", () => replaceGradientWithPalette(palette.colors));
+        paletteList.appendChild(row);
+      });
+    }
+
+    function selectFromFigure(event) {
+      event.preventDefault();
+      if (suppressFigureClick) {
+        suppressFigureClick = false;
+        return;
+      }
+      if (layoutMode) return;
+      if (strokeEditMode) {
+        selectStrokeFromFigure(event);
+        return;
+      }
+      const textFragment = event.target instanceof Element ? event.target.closest("tspan, text") : null;
+      const textTarget = textFragment ? (textFragment.closest("text") || textFragment) : null;
+      setSelectedText(textTarget);
+      const target = event.target instanceof Element
+        ? event.target.closest("tspan, path, rect, circle, ellipse, polygon, polyline, line, text, use, image, g")
+        : null;
+      if (!target || target === activeSvg()) return;
+      if (target.localName === "image") {
+        showToast("该对象是嵌入位图，内部颜色不能单独替换", 4200);
+        return;
+      }
+      const computed = getComputedStyle(target);
+      const fillGradientId = paintServerId(computed.fill);
+      const strokeGradientId = paintServerId(computed.stroke);
+      if (fillGradientId && sourceGradients.has(fillGradientId)) {
+        selectGradient(fillGradientId, target, "fill");
+        return;
+      }
+      if (strokeGradientId && sourceGradients.has(strokeGradientId)) {
+        selectGradient(strokeGradientId, target, "stroke");
+        return;
+      }
+      const indirectGradientId = sourcePaintServers.get(fillGradientId) || sourcePaintServers.get(strokeGradientId);
+      if (indirectGradientId && sourceGradients.has(indirectGradientId)) {
+        selectGradient(indirectGradientId, null, null);
+        showToast("该渐变通过 PDF 图案引用，将替换全部引用", 3600);
+        return;
+      }
+      const fill = normalizeColor(computed.fill);
+      const stroke = normalizeColor(computed.stroke);
+      const fillStat = fill ? colorStats(fill) : null;
+      let candidate = null;
+      let candidateType = null;
+      if (fill && fillStat.luminance < .985) {
+        candidate = fill;
+        candidateType = "fill";
+        replaceMode = "fill";
+      } else if (stroke) {
+        candidate = stroke;
+        candidateType = "stroke";
+        replaceMode = "stroke";
+      } else {
+        candidate = fill;
+        candidateType = "fill";
+        replaceMode = "fill";
+      }
+      if (candidate && sourceColors.has(candidate)) {
+        const groupId = target.getAttribute(COLOR_GROUP_ATTRIBUTES[candidateType]);
+        if (groupId && sourceColorGroups.has(groupId)) selectColorGroup(groupId, target, candidateType, candidate);
+      }
+    }
+
+    function safeSvgResourceReference(value) {
+      const normalized = String(value || "").trim().replace(/^["']|["']$/g, "").trim();
+      const lowered = normalized.toLowerCase();
+      return !normalized || normalized.startsWith("#") || lowered.startsWith("data:image/") || lowered.startsWith("data:font/") || lowered.startsWith("data:application/font");
+    }
+
+    function unsafeSvgResources(svg) {
+      const unsafe = [];
+      const inspectCss = value => {
+        if (/@import\b/i.test(value)) unsafe.push("@import");
+        const pattern = /url\(\s*(["']?)(.*?)\1\s*\)/gi;
+        let match;
+        while ((match = pattern.exec(value))) {
+          if (!safeSvgResourceReference(match[2])) unsafe.push(match[2]);
+        }
+      };
+      [svg, ...svg.querySelectorAll("*")].forEach(node => {
+        if (node.localName === "style" && node.textContent) inspectCss(node.textContent);
+        [...node.attributes].forEach(attribute => {
+          const name = (attribute.localName || attribute.name).toLowerCase();
+          if ((name === "href" || name === "src") && !safeSvgResourceReference(attribute.value)) unsafe.push(attribute.value);
+          inspectCss(attribute.value);
+        });
+      });
+      return [...new Set(unsafe)];
+    }
+
+    function sanitizeSvg(text) {
+      const documentSvg = new DOMParser().parseFromString(text, "image/svg+xml");
+      if (documentSvg.querySelector("parsererror") || documentSvg.documentElement.tagName.toLowerCase() !== "svg") throw new Error("invalid-svg");
+      const svg = documentSvg.documentElement;
+      svg.querySelectorAll("script, foreignObject").forEach(node => node.remove());
+      [svg, ...svg.querySelectorAll("*")].forEach(node => {
+        [...node.attributes].forEach(attribute => {
+          if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name);
+        });
+      });
+      const unsafeResources = unsafeSvgResources(svg);
+      if (unsafeResources.length) {
+        const error = new Error("external-svg-resource");
+        error.externalCount = unsafeResources.length;
+        throw error;
+      }
+      if (!svg.getAttribute("viewBox")) {
+        const width = parseSvgLength(svg.getAttribute("width")) || 1000;
+        const height = parseSvgLength(svg.getAttribute("height")) || 700;
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      }
+      return {
+        svg: document.importNode(svg, true),
+        elementCount: svg.querySelectorAll("*").length
+      };
+    }
+
+    function loadSvgText(text, name, options = {}) {
+      try {
+        const result = sanitizeSvg(text);
+        if (result.elementCount > LARGE_ELEMENT_COUNT && !window.confirm(`该 SVG 包含 ${result.elementCount} 个对象，可能卡顿。仍要导入吗？`)) return false;
+        if (!options.preservePdf) resetPdfState();
+        cancelObjectPointer();
+        layoutMode = false;
+        strokeEditMode = false;
+        figureHost.classList.remove("layout-mode", "object-dragging", "stroke-edit-mode");
+        selectedObjects.forEach(object => object.removeAttribute("data-figurechange-object-selected"));
+        selectedObjects = [];
+        if (selectedStrokeElement) selectedStrokeElement.removeAttribute("data-figurechange-stroke-selected");
+        selectedStrokeElement = null; selectedStrokeGroupId = null; strokeScope = "current"; strokeScopeControl.value = strokeScope;
+        setActiveSvg(result.svg);
+        currentFileName = name || "figure.svg";
+        updateFileMeta();
+        history = []; future = []; selectedSource = null;
+        selectedColorGroupId = null; selectedColorTarget = null; selectedColorProperty = null;
+        selectedGradientId = null; selectedGradientTarget = null; selectedGradientProperty = null;
+        selectedTextElement = null; textScope = "current"; textScopeControl.value = textScope;
+        sourcePageIndex = 0; sourceQuery = ""; sourceSearch.value = "";
+        bindFigureInteractions(activeSvg());
+        scanColors(false); updateHistoryButtons(); updateTextControls(); updateStrokeControls(); updateLayoutControls(); fitWindow();
+        return true;
+      } catch (error) {
+        if (error.message === "external-svg-resource") {
+          showToast(`SVG 含 ${error.externalCount || 1} 个未嵌入的外部资源；请先嵌入图片、字体或符号`, 5600);
+        } else {
+          showToast("无法读取该 SVG 文件");
+        }
+        return false;
+      }
+    }
+
+    function cleanClone() {
+      const clone = activeSvg().cloneNode(true);
+      clone.querySelectorAll("script, foreignObject").forEach(node => node.remove());
+      [clone, ...clone.querySelectorAll("*")].forEach(node => {
+        node.removeAttribute("data-selected-source");
+        node.removeAttribute("data-figurechange-text-selected");
+        node.removeAttribute("data-figurechange-stroke-selected");
+        node.removeAttribute("data-figurechange-object-selected");
+        node.removeAttribute("data-figurechange-color-highlight");
+        node.removeAttribute("data-figurechange-root");
+        [...node.attributes].forEach(attribute => { if (/^on/i.test(attribute.name)) node.removeAttribute(attribute.name); });
+      });
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      return clone;
+    }
+
+    function downloadBlob(blob, name) {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = name;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    }
+
+    function downloadText(text, name, type = "image/svg+xml;charset=utf-8") {
+      downloadBlob(new Blob([text], { type }), name);
+    }
+
+    function exportSvgFigure() {
+      const xml = serializeActiveSvg();
+      downloadText(xml, exportStem() + "_recolored.svg");
+      showToast("SVG 已导出");
+    }
+
+    function exportProject() {
+      const project = {
+        schema: "figurechange-project",
+        schemaVersion: 1,
+        appVersion: FIGURECHANGE_VERSION,
+        fileName: currentFileName,
+        savedAt: new Date().toISOString(),
+        svg: serializeActiveSvg(),
+        settings: {
+          colorScope,
+          gradientScope,
+          replaceMode,
+          showAll,
+          sourceQuery,
+          boardSizeMode: boardSizeMode.value,
+          pdfImportMode,
+          strokeScope,
+          zoom
+        },
+        selection: {
+          colorGroupId: selectedColorGroupId,
+          source: selectedSource,
+          gradientId: selectedGradientId,
+          strokeGroupId: selectedStrokeGroupId
+        }
+      };
+      downloadText(JSON.stringify(project), exportStem() + ".fcproj", "application/vnd.figurechange+json;charset=utf-8");
+      showToast("Figurechange 项目已导出，颜色组信息已保留", 3600);
+    }
+
+    async function exportPdfFigure() {
+      setBusy(true, "正在生成 PDF…");
+      try {
+        await ensurePdfService();
+        const svgPayload = serializeActiveSvg();
+        const requiresChromium = /<(?:[A-Za-z_][\w.-]*:)?(?:linearGradient|radialGradient)\b/i.test(svgPayload)
+          || svgPayload.includes('data-figurechange-pdf-fonts="embedded"');
+        if (requiresChromium && pdfServiceHealth && pdfServiceHealth.chromiumAvailable === false) {
+          throw new Error("当前图的渐变或嵌入字体 PDF 导出需要 Chrome、Edge、Brave 或 Chromium");
+        }
+        const response = await fetch(`${PDF_API_BASE}/api/svg-to-pdf`, {
+          method: "POST",
+          headers: apiHeaders({ "Content-Type": "image/svg+xml; charset=utf-8" }),
+          body: svgPayload
+        });
+        if (!response.ok) {
+          const fallback = response.status === 404
+            ? "PDF 导出需通过本地启动器打开编辑器"
+            : "PDF 导出失败";
+          throw new Error(await responseError(response, fallback));
+        }
+        downloadBlob(await response.blob(), exportStem() + "_recolored.pdf");
+        showToast("PDF 已导出");
+      } catch (error) {
+        const message = error && error.message;
+        showToast(message || "PDF 导出失败", 4600);
+      } finally {
+        setBusy(false);
+        updateFileMeta();
+      }
+    }
+
+    function exportCurrentFigure() {
+      if (exportFormat.value === "pdf") exportPdfFigure();
+      else if (exportFormat.value === "project") exportProject();
+      else exportSvgFigure();
+    }
+
+    function escapeXml(value) {
+      return value.replace(/[&<>"]/g, character => `&#${character.charCodeAt(0)};`);
+    }
+
+    function paletteBoardMarkup(x, top) {
+      const rowHeight = 60;
+      const definitions = [];
+      const rows = palettes.map((palette, row) => {
+        const y = top + row * rowHeight;
+        const gradientId = `figurechange-target-gradient-${row}`;
+        const gradientX = x + 108;
+        definitions.push(`<linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${gradientX - 13}" y1="${y + 19}" x2="${gradientX + 13}" y2="${y + 19}">${palette.colors.map((color, index) => `<stop offset="${index * 25}%" stop-color="${color}"/>`).join("")}</linearGradient>`);
+        const gradientCircle = `<circle cx="${gradientX}" cy="${y + 19}" r="13" fill="url(#${gradientId})"/><text x="${gradientX}" y="${y + 43}" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#3F474B">GRAD</text>`;
+        const circles = palette.colors.map((color, index) => {
+          const cx = x + 108 + (index + 1) * 45;
+          return `<circle cx="${cx}" cy="${y + 19}" r="14" fill="${color}"/><text x="${cx}" y="${y + 43}" text-anchor="middle" font-family="Arial" font-size="7" fill="#3F474B">${color}</text>`;
+        }).join("");
+        return `<text x="${x}" y="${y + 23}" font-family="Arial, Microsoft YaHei" font-size="11" font-weight="700" fill="#22292C">${palette.code} ${escapeXml(palette.name)}</text>${gradientCircle}${circles}`;
+      }).join("");
+      return `<defs>${definitions.join("")}</defs>${rows}`;
+    }
+
+    function sourceBoardLayout(x, top) {
+      const entries = [
+        ...[...sourceGradients.values()].sort((a, b) => b.users.length - a.users.length).map(item => ({ kind: "gradient", ...item })),
+        ...[...sourceColorGroups.values()].sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)).map(item => ({ kind: "color-group", ...item }))
+      ];
+      const columns = 10;
+      const rowsPerPage = 48;
+      const pageCapacity = columns * rowsPerPage;
+      const columnWidth = 64;
+      const rowHeight = 50;
+      const pageCount = Math.max(1, Math.ceil(entries.length / pageCapacity));
+      const gridColumns = Math.ceil(Math.sqrt(pageCount));
+      const gridRows = Math.ceil(pageCount / gridColumns);
+      const visibleRows = entries.length ? Math.min(rowsPerPage, Math.ceil(Math.min(entries.length, pageCapacity) / columns)) : 2;
+      const panelWidth = columns * columnWidth + 20;
+      const panelHeight = 48 + visibleRows * rowHeight + 14;
+      const gap = 18;
+      const gradientDefinitions = [];
+      const pages = Array.from({ length: pageCount }, (_, pageIndex) => {
+        const pageX = x + (pageIndex % gridColumns) * (panelWidth + gap);
+        const pageY = top + Math.floor(pageIndex / gridColumns) * (panelHeight + gap);
+        const pageEntries = entries.slice(pageIndex * pageCapacity, (pageIndex + 1) * pageCapacity);
+        const marks = pageEntries.map((entry, index) => {
+          const column = index % columns;
+          const row = Math.floor(index / columns);
+          const cx = pageX + 10 + column * columnWidth + columnWidth / 2;
+          const y = pageY + 42 + row * rowHeight;
+          if (entry.kind === "gradient") {
+            const previewId = `figurechange-board-gradient-${pageIndex}-${index}`;
+            const stops = entry.stops.map(stop => `<stop offset="${(stop.offset * 100).toFixed(3)}%" stop-color="${stop.color}" stop-opacity="${stop.opacity}"/>`).join("");
+            const definition = entry.type === "radialGradient"
+              ? `<radialGradient id="${previewId}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${y + 14}" r="12">${stops}</radialGradient>`
+              : `<linearGradient id="${previewId}" gradientUnits="userSpaceOnUse" x1="${cx - 12}" y1="${y + 14}" x2="${cx + 12}" y2="${y + 14}">${stops}</linearGradient>`;
+            gradientDefinitions.push(definition);
+            const label = `G:${entry.id}`;
+            return `<circle cx="${cx}" cy="${y + 14}" r="12" fill="url(#${previewId})"/><text x="${cx}" y="${y + 36}" text-anchor="middle" font-family="Arial" font-size="6.5" fill="#3F474B">${escapeXml(label.length > 11 ? label.slice(0, 8) + "..." : label)}</text>`;
+          }
+          return `<circle cx="${cx}" cy="${y + 14}" r="12" fill="${entry.hex}"/><text x="${cx}" y="${y + 36}" text-anchor="middle" font-family="Arial" font-size="5.8" fill="#3F474B">${entry.id} ${entry.hex}</text>`;
+        }).join("");
+        const empty = pageEntries.length ? "" : `<text x="${pageX + panelWidth / 2}" y="${pageY + 92}" text-anchor="middle" font-family="Arial" font-size="12" fill="#7A858A">NO SOURCE COLORS</text>`;
+        return `<rect x="${pageX}" y="${pageY}" width="${panelWidth}" height="${panelHeight}" fill="#F6F8F8"/><text x="${pageX + 14}" y="${pageY + 28}" font-family="Arial" font-size="16" font-weight="700" fill="#202629">B1  SOURCE COLORS / GRADIENTS  ${pageIndex + 1}/${pageCount}</text>${marks}${empty}`;
+      }).join("");
+      return {
+        markup: pages,
+        defs: gradientDefinitions.join(""),
+        width: gridColumns * panelWidth + Math.max(0, gridColumns - 1) * gap,
+        height: gridRows * panelHeight + Math.max(0, gridRows - 1) * gap,
+        pageCount
+      };
+    }
+
+    function exportAiBoard() {
+      const figure = cleanClone();
+      const geometry = svgGeometry(activeSvg());
+      const mode = boardSizeMode.value;
+      let figureWidth = 820;
+      let figureHeight = 748;
+      let aFrameWidth = 850;
+      let aFrameHeight = 790;
+
+      if (mode === "expand") {
+        const scale = Math.min(1, 1600 / geometry.naturalWidth, 1800 / geometry.naturalHeight);
+        figureWidth = Math.max(1, geometry.naturalWidth * scale);
+        figureHeight = Math.max(1, geometry.naturalHeight * scale);
+        aFrameWidth = Math.max(850, figureWidth + 24);
+        aFrameHeight = Math.max(790, figureHeight + 44);
+      } else if (mode === "original") {
+        figureWidth = Math.max(1, geometry.naturalWidth);
+        figureHeight = Math.max(1, geometry.naturalHeight);
+        if ((figureWidth > 10000 || figureHeight > 10000 || figureWidth * figureHeight > 50000000) && !window.confirm(`原尺寸画板将达 ${Math.round(figureWidth)} × ${Math.round(figureHeight)} px，可能很大。仍要导出吗？`)) return;
+        aFrameWidth = figureWidth + 24;
+        aFrameHeight = figureHeight + 44;
+      }
+
+      figure.style.removeProperty("width");
+      figure.style.removeProperty("height");
+      figure.style.removeProperty("max-width");
+      figure.setAttribute("x", "0");
+      figure.setAttribute("y", "0");
+      figure.setAttribute("width", String(figureWidth));
+      figure.setAttribute("height", String(figureHeight));
+      figure.setAttribute("preserveAspectRatio", mode === "fit" ? "xMidYMid meet" : "xMinYMin meet");
+      figure.setAttribute("overflow", mode === "original" ? "visible" : "hidden");
+
+      const aX = 24;
+      const aY = 60;
+      const figureX = aX + 12;
+      const figureY = aY + 22;
+      const b1X = aX + aFrameWidth + 26;
+      const sourceLayout = sourceBoardLayout(b1X, 60);
+      const b2X = b1X + sourceLayout.width + 30;
+      const boardWidth = b2X + 410;
+      const boardHeight = Math.max(1305, aY + aFrameHeight + 24, 80 + sourceLayout.height);
+      const board = `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${boardWidth}" height="${boardHeight}" viewBox="0 0 ${boardWidth} ${boardHeight}"><defs>${sourceLayout.defs}</defs><rect width="${boardWidth}" height="${boardHeight}" fill="#FFFFFF"/><text x="${aX + 12}" y="43" font-family="Arial" font-size="20" font-weight="700" fill="#202629">A  FIGURE</text><rect x="${aX}" y="${aY}" width="${aFrameWidth}" height="${aFrameHeight}" fill="#FFFFFF" stroke="#C7CED1"/><g transform="translate(${figureX},${figureY})">${new XMLSerializer().serializeToString(figure)}</g>${sourceLayout.markup}<text x="${b2X + 14}" y="43" font-family="Arial" font-size="20" font-weight="700" fill="#202629">B2  TARGET PALETTES</text><rect x="${b2X}" y="60" width="386" height="1225" fill="#FAFBFB"/>${paletteBoardMarkup(b2X + 18, 76)}</svg>`;
+      downloadText(board, exportStem() + "_AI_palette_board.svg");
+      showToast("Illustrator 色板板已导出");
+    }
+
+    function setZoom(value) {
+      zoom = Math.max(.35, Math.min(2.3, value));
+      shell.style.transform = `scale(${zoom})`;
+      zoomStage.style.width = `${Math.max(1, shell.offsetWidth * zoom)}px`;
+      zoomStage.style.height = `${Math.max(1, shell.offsetHeight * zoom)}px`;
+      requestAnimationFrame(updateObjectOverlay);
+    }
+
+    function fitWindow() {
+      const geometry = svgGeometry(activeSvg());
+      const maxWidth = Math.max(240, Math.min(1000, wrap.clientWidth - 48));
+      const maxHeight = Math.max(240, wrap.clientHeight - 48);
+      const previewScale = Math.min(maxWidth / geometry.naturalWidth, maxHeight / geometry.naturalHeight);
+      figureHost.style.width = `${Math.max(1, geometry.naturalWidth * previewScale)}px`;
+      figureHost.style.height = `${Math.max(1, geometry.naturalHeight * previewScale)}px`;
+      setZoom(1);
+      wrap.scrollTo({ top: 0, left: 0 });
+      requestAnimationFrame(updateObjectOverlay);
+    }
+
+    function showToast(message, duration = 1800) {
+      toast.textContent = message; toast.classList.add("show");
+      clearTimeout(showToast.timer); showToast.timer = setTimeout(() => toast.classList.remove("show"), duration);
+    }
+
+    function readSvgFile(file) {
+      if (file.size > LARGE_FILE_BYTES && !window.confirm(`该 SVG 约 ${(file.size / 1024 / 1024).toFixed(1)} MB，解析可能卡顿。仍要导入吗？`)) return;
+      const reader = new FileReader();
+      reader.onload = () => loadSvgText(reader.result, file.name);
+      reader.readAsText(file);
+    }
+
+    async function readProjectFile(file) {
+      if (file.size > LARGE_FILE_BYTES && !window.confirm(`该项目约 ${(file.size / 1024 / 1024).toFixed(1)} MB，解析可能卡顿。仍要导入吗？`)) return;
+      setBusy(true, `正在打开 ${file.name}…`);
+      try {
+        const project = JSON.parse(await file.text());
+        if (project.schema !== "figurechange-project" || project.schemaVersion !== 1 || typeof project.svg !== "string") throw new Error("invalid-project");
+        const loaded = loadSvgText(project.svg, project.fileName || file.name.replace(/\.fcproj$/i, ".svg"));
+        if (!loaded) return;
+        const settings = project.settings || {};
+        if (["object", "group", "layer", "same-color"].includes(settings.colorScope)) colorScope = settings.colorScope;
+        if (["current", "all"].includes(settings.gradientScope)) gradientScope = settings.gradientScope;
+        if (["fill", "stroke", "stop", "gradient", "both"].includes(settings.replaceMode)) replaceMode = settings.replaceMode;
+        showAll = settings.showAll !== false;
+        sourceQuery = typeof settings.sourceQuery === "string" ? settings.sourceQuery : "";
+        sourceSearch.value = sourceQuery;
+        if (["fit", "expand", "original"].includes(settings.boardSizeMode)) boardSizeMode.value = settings.boardSizeMode;
+        if (["embedded-fonts", "system-fonts"].includes(settings.pdfImportMode)) selectPdfImportMode(settings.pdfImportMode);
+        if (["current", "group", "layer", "all"].includes(settings.strokeScope)) strokeScope = settings.strokeScope;
+        replaceModeControl.value = replaceMode;
+        colorScopeControl.value = colorScope;
+        gradientScopeControl.value = gradientScope;
+        document.getElementById("colorFilter").setAttribute("aria-pressed", String(!showAll));
+        document.getElementById("allFilter").setAttribute("aria-pressed", String(showAll));
+        const savedGroup = project.selection?.colorGroupId;
+        const savedGradient = project.selection?.gradientId;
+        if (savedGradient && sourceGradients.has(savedGradient)) selectGradient(savedGradient, null, null);
+        else if (savedGroup && sourceColorGroups.has(savedGroup)) selectColorGroup(savedGroup, null, null, project.selection?.source || null);
+        else { renderSources(); updateSelected(); }
+        const savedStrokeGroup = project.selection?.strokeGroupId;
+        if (savedStrokeGroup && strokeWidthGroups.has(savedStrokeGroup)) {
+          const element = strokeWidthGroups.get(savedStrokeGroup).elements[0] || null;
+          strokeScopeControl.value = strokeScope;
+          setStrokeEditMode(Boolean(element));
+          setSelectedStroke(element);
+        }
+        const savedZoom = Number(settings.zoom);
+        if (Number.isFinite(savedZoom)) requestAnimationFrame(() => setZoom(savedZoom));
+        showToast(`项目已打开：${sourceColorGroups.size} 个独立颜色组`, 3600);
+      } catch (error) {
+        if (error.message !== "invalid-project") console.error(error);
+        showToast("无法读取该 Figurechange 项目", 4600);
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function addSvgFileAsObject(file) {
+      if (file.size > LARGE_FILE_BYTES && !window.confirm(`该 SVG 约 ${(file.size / 1024 / 1024).toFixed(1)} MB，解析可能卡顿。仍要添加吗？`)) return false;
+      setBusy(true, `正在添加 ${file.name}…`);
+      try {
+        const text = await file.text();
+        const result = sanitizeSvg(text);
+        if (result.elementCount > LARGE_ELEMENT_COUNT && !window.confirm(`该 SVG 包含 ${result.elementCount} 个对象，可能卡顿。仍要添加吗？`)) return false;
+        addSvgObject(result.svg, file.name);
+        return true;
+      } catch (error) {
+        if (error.message === "external-svg-resource") showToast(`SVG 含 ${error.externalCount || 1} 个未嵌入的外部资源`, 5200);
+        else showToast(`无法添加 ${file.name}`, 4200);
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function addPdfFileAsObject(file) {
+      if (file.size > LARGE_FILE_BYTES && !window.confirm(`该 PDF 约 ${(file.size / 1024 / 1024).toFixed(1)} MB，矢量转换可能需要较长时间。仍要添加吗？`)) return false;
+      let temporaryDocumentId = null;
+      setBusy(true, `正在打开 ${file.name}…`);
+      try {
+        await ensurePdfService();
+        const openResponse = await fetch(`${PDF_API_BASE}/api/pdf/open?filename=${encodeURIComponent(file.name)}`, {
+          method: "POST",
+          headers: apiHeaders({ "Content-Type": "application/pdf" }),
+          body: file
+        });
+        if (!openResponse.ok) throw new Error(await responseError(openResponse, "PDF 打开失败"));
+        const documentInfo = await openResponse.json();
+        temporaryDocumentId = documentInfo.documentId;
+        const pageCount = Math.max(1, Number(documentInfo.pageCount) || 1);
+        let pageNumber = 1;
+        if (pageCount > 1) {
+          const answer = window.prompt(`该 PDF 共 ${pageCount} 页，请输入要添加的页码：`, "1");
+          if (answer === null) return false;
+          pageNumber = Number.parseInt(answer, 10);
+          if (!Number.isInteger(pageNumber) || pageNumber < 1 || pageNumber > pageCount) throw new Error(`页码需在 1–${pageCount} 之间`);
+        }
+        setBusy(true, `正在转换 PDF 第 ${pageNumber} 页…`);
+        const pageResponse = await fetch(`${PDF_API_BASE}/api/pdf/page?id=${encodeURIComponent(temporaryDocumentId)}&page=${pageNumber}&mode=${encodeURIComponent(pdfImportMode)}`, { headers: apiHeaders() });
+        if (!pageResponse.ok) throw new Error(await responseError(pageResponse, "PDF 页面转换失败"));
+        const svgText = await pageResponse.text();
+        const result = sanitizeSvg(svgText);
+        if (result.elementCount > LARGE_ELEMENT_COUNT && !window.confirm(`该 PDF 页包含 ${result.elementCount} 个对象，可能卡顿。仍要添加吗？`)) return false;
+        addSvgObject(result.svg, `${fileStem(file.name)}_page_${pageNumber}.pdf`);
+        const textElements = Number(pageResponse.headers.get("X-PDF-Text-Elements") || 0);
+        showToast(textElements ? `已添加 PDF 第 ${pageNumber} 页，保留 ${textElements} 个可编辑文字` : `已添加 PDF 第 ${pageNumber} 页`, 4200);
+        return true;
+      } catch (error) {
+        showToast(error.message || "PDF 图层添加失败", 5200);
+        return false;
+      } finally {
+        if (temporaryDocumentId) {
+          fetch(`${PDF_API_BASE}/api/pdf/document?id=${encodeURIComponent(temporaryDocumentId)}`, { method: "DELETE", headers: apiHeaders() }).catch(() => {});
+        }
+        setBusy(false);
+      }
+    }
+
+    async function readObjectFile(file) {
+      const lowerName = file.name.toLowerCase();
+      if (file.type === "application/pdf" || lowerName.endsWith(".pdf")) return addPdfFileAsObject(file);
+      if (file.type === "image/svg+xml" || lowerName.endsWith(".svg")) return addSvgFileAsObject(file);
+      showToast("请选择 SVG 或 PDF 文件");
+      return false;
+    }
+
+    function restorePdfPageState(state) {
+      setActiveSvg(state.svg);
+      currentFileName = pdfFileName;
+      history = state.history;
+      future = state.future;
+      selectedSource = state.selectedSource;
+      selectedColorGroupId = state.selectedColorGroupId || null;
+      selectedColorTarget = state.selectedColorTarget || null;
+      selectedColorProperty = state.selectedColorProperty || null;
+      selectedGradientId = state.selectedGradientId || null;
+      selectedGradientTarget = state.selectedGradientTarget || null;
+      selectedGradientProperty = state.selectedGradientProperty || null;
+      textScope = state.textScope || "current";
+      setSelectedText(state.selectedTextElement || null);
+      strokeScope = state.strokeScope || "current";
+      const savedStrokeMode = Boolean(state.strokeEditMode);
+      const savedStrokeElement = state.selectedStrokeElement && state.selectedStrokeElement.isConnected
+        ? state.selectedStrokeElement
+        : null;
+      const savedLayoutMode = Boolean(state.layoutMode);
+      const savedObjects = (state.selectedObjects || []).filter(object => object && object.isConnected);
+      layoutMode = savedLayoutMode;
+      selectedObjects = [];
+      sourcePageIndex = state.sourcePageIndex;
+      sourceQuery = state.sourceQuery;
+      showAll = state.showAll;
+      replaceMode = state.replaceMode;
+      colorScope = state.colorScope || "group";
+      gradientScope = state.gradientScope || (selectedGradientTarget ? "current" : "all");
+      sourceSearch.value = sourceQuery;
+      replaceModeControl.value = replaceMode;
+      colorScopeControl.value = colorScope;
+      gradientScopeControl.value = gradientScope;
+      textScopeControl.value = textScope;
+      strokeScopeControl.value = strokeScope;
+      document.getElementById("colorFilter").setAttribute("aria-pressed", String(!showAll));
+      document.getElementById("allFilter").setAttribute("aria-pressed", String(showAll));
+      updateFileMeta();
+      scanColors(true);
+      updateHistoryButtons();
+      updateTextControls();
+      setStrokeEditMode(savedStrokeMode && !savedLayoutMode);
+      setSelectedStroke(strokeEditMode ? savedStrokeElement : null);
+      setLayoutMode(savedLayoutMode);
+      setSelectedObjects(savedLayoutMode ? savedObjects : []);
+      fitWindow();
+      setZoom(state.zoom);
+    }
+
+    async function loadPdfPage(pageNumber) {
+      if (busy || !pdfDocumentId || pageNumber < 1 || pageNumber > pdfPageCount || pageNumber === pdfPageNumber) return;
+      const previousPage = pdfPageNumber;
+      storeCurrentPdfPage();
+      setBusy(true, `正在转换 PDF 第 ${pageNumber} 页…`);
+      try {
+        const savedState = pdfPageStates.get(pageNumber);
+        if (savedState) {
+          pdfPageNumber = pageNumber;
+          restorePdfPageState(savedState);
+          return;
+        }
+        await ensurePdfService();
+        let svgText;
+        let embeddedImages = 0;
+        let vectorizedGradients = 0;
+        let vectorizedGradientMasks = 0;
+        let vectorizedSegmentedGradients = 0;
+        let linkedGradientElements = 0;
+        let textElements = 0;
+        let embeddedFonts = 0;
+        let skippedFonts = 0;
+        let normalizedFonts = 0;
+        const response = await fetch(`${PDF_API_BASE}/api/pdf/page?id=${encodeURIComponent(pdfDocumentId)}&page=${pageNumber}&mode=${encodeURIComponent(pdfImportMode)}`, {
+          headers: apiHeaders()
+        });
+        if (!response.ok) throw new Error(await responseError(response, "PDF 页面转换失败"));
+        embeddedImages = Number(response.headers.get("X-PDF-Embedded-Images") || 0);
+        vectorizedGradients = Number(response.headers.get("X-PDF-Vectorized-Gradients") || 0);
+        vectorizedGradientMasks = Number(response.headers.get("X-PDF-Vectorized-Gradient-Masks") || 0);
+        vectorizedSegmentedGradients = Number(response.headers.get("X-PDF-Vectorized-Segmented-Gradients") || 0);
+        linkedGradientElements = Number(response.headers.get("X-PDF-Linked-Gradient-Elements") || 0);
+        textElements = Number(response.headers.get("X-PDF-Text-Elements") || 0);
+        embeddedFonts = Number(response.headers.get("X-PDF-Embedded-Fonts") || 0);
+        skippedFonts = Number(response.headers.get("X-PDF-Skipped-Fonts") || 0);
+        normalizedFonts = Number(response.headers.get("X-PDF-Normalized-Fonts") || 0);
+        svgText = await response.text();
+        pdfPageNumber = pageNumber;
+        if (!loadSvgText(svgText, pdfFileName, { preservePdf: true })) {
+          pdfPageNumber = previousPage;
+          throw new Error("PDF 页面未加载");
+        }
+        const notices = [];
+        if (textElements) notices.push(`保留 ${textElements} 个可编辑文字对象`);
+        if (embeddedFonts) notices.push(`嵌入 ${embeddedFonts} 个原字体`);
+        if (skippedFonts) notices.push(`${skippedFonts} 个字体无法嵌入`);
+        if (normalizedFonts) notices.push(`兼容 ${normalizedFonts} 类系统字体`);
+        if (vectorizedGradients) {
+          const maskNote = vectorizedGradientMasks ? ` / ${vectorizedGradientMasks} 条透明遮罩` : "";
+          const segmentedNote = vectorizedSegmentedGradients ? ` / ${vectorizedSegmentedGradients} 条分段色带` : "";
+          const linkedNote = linkedGradientElements ? ` / 关联 ${linkedGradientElements} 个数据色块` : "";
+          notices.push(`还原 ${vectorizedGradients} 条矢量渐变${segmentedNote}${linkedNote}${maskNote}`);
+        }
+        if (embeddedImages) notices.push(`${embeddedImages} 个嵌入位图`);
+        if (notices.length) showToast(notices.join("；"), 5600);
+      } catch (error) {
+        showToast(error.message || "PDF 页面加载失败", 4600);
+      } finally {
+        setBusy(false);
+        updateFileMeta();
+      }
+    }
+
+    async function openPdfFile(file, importMode = pdfImportMode) {
+      if (file.size > LARGE_FILE_BYTES && !window.confirm(`该 PDF 约 ${(file.size / 1024 / 1024).toFixed(1)} MB，矢量转换可能需要较长时间。仍要导入吗？`)) return;
+      setBusy(true, "正在打开 PDF…");
+      try {
+        await ensurePdfService();
+        const response = await fetch(`${PDF_API_BASE}/api/pdf/open?filename=${encodeURIComponent(file.name)}`, {
+          method: "POST",
+          headers: apiHeaders({ "Content-Type": "application/pdf" }),
+          body: file
+        });
+        if (!response.ok) {
+          const fallback = response.status === 404
+            ? "PDF 导入需通过桌面启动器打开编辑器"
+            : "PDF 打开失败";
+          throw new Error(await responseError(response, fallback));
+        }
+        const result = await response.json();
+        resetPdfState();
+        selectPdfImportMode(importMode);
+        pdfDocumentId = result.documentId;
+        pdfPageCount = Number(result.pageCount);
+        pdfFileName = result.fileName || file.name;
+        currentFileName = pdfFileName;
+        updateFileMeta();
+      } catch (error) {
+        const message = error && error.message;
+        showToast(message || "PDF 打开失败", 5200);
+        setBusy(false);
+        updateFileMeta();
+        return;
+      }
+      setBusy(false);
+      await loadPdfPage(1);
+    }
+
+    function readFigureFile(file) {
+      const lowerName = file.name.toLowerCase();
+      if (lowerName.endsWith(".fcproj")) readProjectFile(file);
+      else if (file.type === "application/pdf" || lowerName.endsWith(".pdf")) requestPdfImport(file);
+      else if (file.type === "image/svg+xml" || lowerName.endsWith(".svg")) readSvgFile(file);
+      else showToast("请选择 SVG、PDF 或 .fcproj 文件");
+    }
+
+    try {
+      selectPdfImportMode(localStorage.getItem("figurechange-pdf-import-mode") || "embedded-fonts");
+    } catch (_) {
+      selectPdfImportMode("embedded-fonts");
+    }
+    pdfImportModeButtons.forEach(button => {
+      button.addEventListener("click", () => selectPdfImportMode(button.dataset.pdfImportMode));
+    });
+    pdfImportCancel.addEventListener("click", () => {
+      pendingPdfFile = null;
+      pdfImportDialog.close();
+    });
+    pdfImportConfirm.addEventListener("click", () => {
+      const file = pendingPdfFile;
+      pendingPdfFile = null;
+      pdfImportDialog.close();
+      if (file) openPdfFile(file, pdfImportMode);
+    });
+    pdfImportDialog.addEventListener("cancel", () => { pendingPdfFile = null; });
+
+    layoutModeButton.addEventListener("click", () => setLayoutMode(!layoutMode));
+    objectInput.addEventListener("change", async event => {
+      const files = [...event.target.files];
+      event.target.value = "";
+      for (const file of files) await readObjectFile(file);
+    });
+    duplicateObjectButton.addEventListener("click", duplicateSelectedObjects);
+    deleteObjectButton.addEventListener("click", deleteSelectedObjects);
+    rotateLeftButton.addEventListener("click", () => rotateSelected(-90));
+    rotateRightButton.addEventListener("click", () => rotateSelected(90));
+    sendBackButton.addEventListener("click", () => reorderSelectedObjects("back"));
+    stepBackButton.addEventListener("click", () => reorderSelectedObjects("backward"));
+    stepFrontButton.addEventListener("click", () => reorderSelectedObjects("forward"));
+    bringFrontButton.addEventListener("click", () => reorderSelectedObjects("front"));
+    applyAlignButton.addEventListener("click", () => alignSelectedObjects(alignModeControl.value));
+    distributeHorizontalButton.addEventListener("click", () => distributeSelectedObjects("x"));
+    distributeVerticalButton.addEventListener("click", () => distributeSelectedObjects("y"));
+    fitArtworkButton.addEventListener("click", fitCanvasToArtwork);
+    objectOverlay.addEventListener("pointerdown", event => {
+      if (event.target instanceof Element && event.target.closest("[data-handle], [data-object-action]")) beginObjectHandle(event);
+    });
+    objectOverlay.addEventListener("pointermove", continueObjectPointer);
+    objectOverlay.addEventListener("pointerup", finishObjectPointer);
+    objectOverlay.addEventListener("pointercancel", cancelObjectPointer);
+    objectOverlay.addEventListener("lostpointercapture", () => {
+      if (objectPointerState && objectPointerState.captureElement !== objectPointerState.svg) cancelObjectPointer();
+    });
+
+    document.getElementById("figureInput").addEventListener("change", event => {
+      const file = event.target.files[0]; if (!file) return;
+      readFigureFile(file);
+      event.target.value = "";
+    });
+    document.getElementById("colorFilter").addEventListener("click", () => {
+      showAll = false; sourcePageIndex = 0; document.getElementById("colorFilter").setAttribute("aria-pressed", "true"); document.getElementById("allFilter").setAttribute("aria-pressed", "false"); renderSources();
+    });
+    document.getElementById("allFilter").addEventListener("click", () => {
+      showAll = true; sourcePageIndex = 0; document.getElementById("colorFilter").setAttribute("aria-pressed", "false"); document.getElementById("allFilter").setAttribute("aria-pressed", "true"); renderSources();
+    });
+    replaceModeControl.addEventListener("change", () => { replaceMode = replaceModeControl.value; });
+    colorScopeControl.addEventListener("change", () => { colorScope = colorScopeControl.value; updateSelected(); });
+    gradientScopeControl.addEventListener("change", () => { gradientScope = gradientScopeControl.value; });
+    textScopeControl.addEventListener("change", () => { textScope = textScopeControl.value; updateTextControls(); });
+    textMoveButton.addEventListener("click", () => setTextMoveMode(!textMoveMode));
+    fontFamilyControl.addEventListener("change", () => {
+      const family = fontFamilyControl.value;
+      if (family === "original") commitTextStyle("font-family", "", "已恢复原字体", true);
+      else commitTextStyle("font-family", family, `字体已更改为 ${family}`);
+    });
+    function applyFontSizeInput() {
+      const size = Number.parseFloat(fontSizeControl.value);
+      if (!Number.isFinite(size) || size <= 0 || size > 1000) {
+        showToast("字号需在 0.1–1000 之间");
+        updateTextControls();
+        return;
+      }
+      commitTextStyle("font-size", `${size}px`, `字号与字距已同步更改为 ${size}`);
+    }
+    fontSizeControl.addEventListener("input", () => {
+      clearTimeout(fontSizeApplyTimer);
+      fontSizeApplyTimer = setTimeout(applyFontSizeInput, 320);
+    });
+    fontSizeControl.addEventListener("change", () => {
+      clearTimeout(fontSizeApplyTimer);
+      applyFontSizeInput();
+    });
+    fontSizeControl.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      clearTimeout(fontSizeApplyTimer);
+      applyFontSizeInput();
+    });
+    fontBoldButton.addEventListener("click", () => {
+      if (!selectedTextElement) return;
+      const enabled = !isBoldWeight(getComputedStyle(selectedTextElement).fontWeight);
+      commitTextStyle("font-weight", enabled ? "700" : "400", enabled ? "已设为粗体" : "已取消粗体");
+    });
+    fontItalicButton.addEventListener("click", () => {
+      if (!selectedTextElement) return;
+      const style = getComputedStyle(selectedTextElement).fontStyle;
+      const enabled = style !== "italic" && style !== "oblique";
+      commitTextStyle("font-style", enabled ? "italic" : "normal", enabled ? "已设为斜体" : "已取消斜体");
+    });
+    fontResetButton.addEventListener("click", resetTextStyles);
+    strokeModeButton.addEventListener("click", () => setStrokeEditMode(!strokeEditMode));
+    strokeScopeControl.addEventListener("change", () => {
+      strokeScope = strokeScopeControl.value;
+      updateStrokeControls();
+    });
+    function applyStrokeWidthInput() {
+      const width = Number.parseFloat(strokeWidthControl.value);
+      commitStrokeWidth(width);
+    }
+    strokeWidthControl.addEventListener("change", applyStrokeWidthInput);
+    strokeWidthControl.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      applyStrokeWidthInput();
+      strokeWidthControl.blur();
+    });
+    strokeWidthDownButton.addEventListener("click", () => {
+      const width = effectiveStrokeWidth(selectedStrokeElement);
+      if (width !== null) commitStrokeWidth(Math.max(0, Math.round((width - 0.1) * 1000) / 1000));
+    });
+    strokeWidthUpButton.addEventListener("click", () => {
+      const width = effectiveStrokeWidth(selectedStrokeElement);
+      if (width !== null) commitStrokeWidth(Math.min(1000, Math.round((width + 0.1) * 1000) / 1000));
+    });
+    strokeResetButton.addEventListener("click", resetStrokeWidths);
+    sourceSearch.addEventListener("input", () => {
+      sourceQuery = sourceSearch.value.trim().toUpperCase();
+      if (/^[0-9A-F]{1,8}$/.test(sourceQuery)) sourceQuery = "#" + sourceQuery;
+      sourcePageIndex = 0; renderSources();
+    });
+    sourcePrev.addEventListener("click", () => { if (sourcePageIndex > 0) { sourcePageIndex -= 1; renderSources(); } });
+    sourceNext.addEventListener("click", () => { sourcePageIndex += 1; renderSources(); });
+    document.getElementById("applyCustom").addEventListener("click", () => replaceSelected(document.getElementById("customPicker").value.toUpperCase()));
+    document.getElementById("exportFigure").addEventListener("click", exportCurrentFigure);
+    document.getElementById("exportBoard").addEventListener("click", exportAiBoard);
+    document.getElementById("zoomOut").addEventListener("click", () => setZoom(zoom - .1));
+    document.getElementById("zoomIn").addEventListener("click", () => setZoom(zoom + .1));
+    document.getElementById("fitBtn").addEventListener("click", fitWindow);
+    pdfPrev.addEventListener("click", () => loadPdfPage(pdfPageNumber - 1));
+    pdfNext.addEventListener("click", () => loadPdfPage(pdfPageNumber + 1));
+    undoBtn.addEventListener("click", undo); redoBtn.addEventListener("click", redo);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && objectPointerState) { event.preventDefault(); cancelObjectPointer(); return; }
+      if (event.key === "Escape" && textDragState) { event.preventDefault(); cancelTextDrag(); return; }
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+      if (event.key === "Escape" && strokeEditMode && selectedStrokeElement) { event.preventDefault(); setSelectedStroke(null); return; }
+      if (event.key === "Escape" && layoutMode && selectedObjects.length) { event.preventDefault(); setSelectedObjects([]); return; }
+      if (layoutMode && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") { event.preventDefault(); duplicateSelectedObjects(); return; }
+      if (layoutMode && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") { event.preventDefault(); setSelectedObjects(compositionObjects()); return; }
+      if (layoutMode && (event.key === "Delete" || event.key === "Backspace")) { event.preventDefault(); deleteSelectedObjects(); return; }
+      if (layoutMode && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        event.preventDefault();
+        const geometry = svgGeometry(activeSvg());
+        const amount = Math.max(geometry.viewBox[2], geometry.viewBox[3]) / 1000 * (event.shiftKey ? 10 : 1);
+        nudgeSelectedObjects(event.key === "ArrowLeft" ? -amount : (event.key === "ArrowRight" ? amount : 0), event.key === "ArrowUp" ? -amount : (event.key === "ArrowDown" ? amount : 0));
+        return;
+      }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") { event.preventDefault(); event.shiftKey ? redo() : undo(); }
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") { event.preventDefault(); redo(); }
+    });
+    ["dragenter", "dragover"].forEach(type => shell.addEventListener(type, event => { event.preventDefault(); shell.classList.add("dragging"); }));
+    ["dragleave", "drop"].forEach(type => shell.addEventListener(type, event => { event.preventDefault(); shell.classList.remove("dragging"); }));
+    shell.addEventListener("drop", event => {
+      if (busy) return;
+      const file = [...event.dataTransfer.files].find(item => /\.(?:svg|pdf|fcproj)$/i.test(item.name));
+      if (!file) { showToast("请拖入 SVG、PDF 或 .fcproj 文件"); return; }
+      if ((layoutMode || event.ctrlKey || event.metaKey) && !/\.fcproj$/i.test(file.name)) readObjectFile(file);
+      else readFigureFile(file);
+    });
+    window.addEventListener("resize", fitWindow);
+    window.addEventListener("beforeunload", () => resetPdfState());
+
+    const initialResult = sanitizeSvg(initialSvgText);
+    setActiveSvg(initialResult.svg);
+    currentFileName = initialFileName;
+    updateFileMeta();
+    bindFigureInteractions(activeSvg());
+    renderPalettes();
+    scanColors(false);
+    updateHistoryButtons();
+    updateTextControls();
+    updateStrokeControls();
+    updateLayoutControls();
+    requestAnimationFrame(fitWindow);
+  </script>
+</body>
+</html>

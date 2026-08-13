@@ -1,0 +1,34 @@
+{
+  "version": "2.5.0",
+  "fontSpacingImplementationUnchanged": true,
+  "editorTextCount": 463,
+  "syntheticPositionedText": {
+    "text": "Arial segment",
+    "originalSize": 28,
+    "originalX": "120 135.6 151.2 166.8 182.4 198 213.6 229.2 244.8 260.4 276 291.6 307.2",
+    "doubledSize": 56,
+    "doubledX": "120 151.2 182.4 213.6 244.8 276 307.2 338.4 369.6 400.8 432 463.2 494.4",
+    "shrunkSize": 14,
+    "shrunkSpacing": 7.8,
+    "undoRedoReset": "passed",
+    "noCumulativeDrift": true
+  },
+  "realPdfRotatedText": {
+    "text": "20",
+    "originalSize": 2.78028,
+    "originalX": "786.4224 787.9683",
+    "doubledSize": 5.56056,
+    "doubledX": "786.4224 789.5142",
+    "transformUnchanged": true,
+    "undoRestored": true
+  },
+  "realPdfGroupedText": {
+    "sample": "Chr32 / Chr31",
+    "originalSize": 4.6,
+    "doubledSize": 9.2,
+    "lineAnchorsPreserved": true,
+    "lineBaselinesPreserved": true,
+    "internalGlyphSpacingDoubled": true,
+    "resetRestored": true
+  }
+}

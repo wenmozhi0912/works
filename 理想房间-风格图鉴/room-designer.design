@@ -1,0 +1,332 @@
+{
+  "data": [
+    {
+      "id": "page-index",
+      "title": "理想房间风格图鉴",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1785154974000,
+      "canvasData": {
+        "x": 0,
+        "y": 0,
+        "group": 0
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/index.html",
+        "interactions": [
+          "select-style",
+          "nav-prev-next",
+          "keyboard-arrow",
+          "save-style",
+          "share-style",
+          "custom-generate"
+        ]
+      }
+    },
+    {
+      "id": "img-cream",
+      "title": "奶油白",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 0,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-cream.jpg"
+      }
+    },
+    {
+      "id": "img-sage",
+      "title": "鼠尾草绿",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 620,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-sage.jpg"
+      }
+    },
+    {
+      "id": "img-beige",
+      "title": "暖米色",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 1240,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-beige.jpg"
+      }
+    },
+    {
+      "id": "img-blue",
+      "title": "莫兰迪蓝",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 1860,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-blue.jpg"
+      }
+    },
+    {
+      "id": "img-wood",
+      "title": "原木日式",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 2480,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-wood.jpg"
+      }
+    },
+    {
+      "id": "img-pink",
+      "title": "樱花粉",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 3100,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-pink.jpg"
+      }
+    },
+    {
+      "id": "img-gaming",
+      "title": "电竞暗黑",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 3720,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-gaming.jpg"
+      }
+    },
+    {
+      "id": "img-vintage",
+      "title": "复古棕",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 4340,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-vintage.jpg"
+      }
+    },
+    {
+      "id": "img-window",
+      "title": "阳光飘窗",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 4960,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-window.jpg"
+      }
+    },
+    {
+      "id": "img-mediterranean",
+      "title": "地中海蓝白",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 5580,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-mediterranean.jpg"
+      }
+    },
+    {
+      "id": "img-loft",
+      "title": "都市阁楼",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 6200,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-loft.jpg"
+      }
+    },
+    {
+      "id": "img-nordic",
+      "title": "北欧雪白",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 6820,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-nordic.jpg"
+      }
+    },
+    {
+      "id": "img-bohemian",
+      "title": "波西米亚",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 7440,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-bohemian.jpg"
+      }
+    },
+    {
+      "id": "img-french",
+      "title": "法式复古",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 8060,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-french.jpg"
+      }
+    },
+    {
+      "id": "img-tropical",
+      "title": "热带风情",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 8680,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-tropical.jpg"
+      }
+    },
+    {
+      "id": "img-monochrome",
+      "title": "黑白极简",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 9300,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-monochrome.jpg"
+      }
+    },
+    {
+      "id": "img-autumn",
+      "title": "秋意橙",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 9920,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-autumn.jpg"
+      }
+    },
+    {
+      "id": "img-lavender",
+      "title": "薰衣草紫",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 10540,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-lavender.jpg"
+      }
+    },
+    {
+      "id": "img-reading",
+      "title": "飘窗阅读角",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 11160,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-reading.jpg"
+      }
+    },
+    {
+      "id": "img-forest",
+      "title": "森林墨绿",
+      "type": "image",
+      "version": 1,
+      "createdAt": 1785158200000,
+      "canvasData": {
+        "x": 11780,
+        "y": 565,
+        "group": 1
+      },
+      "devMetadata": {
+        "imageSrc": "assets/room-forest.jpg"
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": true,
+    "deviceType": "desktop",
+    "projectName": "理想房间"
+  }
+}

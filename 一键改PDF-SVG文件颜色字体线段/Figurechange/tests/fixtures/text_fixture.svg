@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700">
+  <rect width="1000" height="700" fill="#ffffff"/>
+  <rect x="80" y="80" width="840" height="540" fill="#eaf2f7" stroke="#356d91" stroke-width="3"/>
+  <text id="arial-title" x="120" y="180" font-family="Arial" font-size="42" fill="#17627f">Arial title</text>
+  <text id="arial-detail" x="120" y="260" font-family="Arial" font-size="28" fill="#3d7e4b">
+    <tspan id="arial-segment" x="120 135.6 151.2 166.8 182.4 198 213.6 229.2 244.8 260.4 276 291.6 307.2" dy="0">Arial segment</tspan>
+  </text>
+  <text id="times-label" x="120" y="350" font-family="Times New Roman" font-size="34" fill="#97363d">Times label</text>
+  <text id="helvetica-label" x="120" y="440" font-family="Helvetica" font-size="30" font-style="italic" fill="#5d4a8c">Helvetica label</text>
+</svg>

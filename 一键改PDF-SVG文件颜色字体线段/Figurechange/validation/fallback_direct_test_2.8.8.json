@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "version": "2.8.8",
+  "browser": "chrome.exe",
+  "forcedHttpProxy": "unreachable",
+  "forcedHttpsProxy": "unreachable",
+  "noProxyList": "empty",
+  "directProxyMode": true,
+  "temporaryProfileCreated": true,
+  "editorRequestStatus": 200,
+  "temporaryProfileCleaned": true,
+  "gracefulServerStopThroughBrokenProxy": true
+}

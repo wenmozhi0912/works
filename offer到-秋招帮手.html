@@ -1,0 +1,6007 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>offer到 - 智能求职助手</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a0a1a;font-family:-apple-system,'PingFang SC','Noto Sans SC','Helvetica Neue',sans-serif;-webkit-font-smoothing:antialiased;}
+.phone-frame{width:390px;height:844px;margin:0 auto;position:relative;overflow:hidden;background:#f5f6fa;border-radius:40px;box-shadow:0 0 60px rgba(79,107,246,0.3),0 0 120px rgba(124,92,252,0.15);display:flex;flex-direction:column;top:50%;transform:translateY(-50%);}
+.status-bar{height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);position:relative;z-index:10;}
+.status-bar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:rgba(255,255,255,0.1);}
+.page-container{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;overflow-x:hidden;padding:0 0 10px 0;opacity:0;transition:opacity 0.3s ease;pointer-events:none;-webkit-overflow-scrolling:touch;}
+.page.active{opacity:1;pointer-events:auto;}
+.page::-webkit-scrollbar{display:none;}
+.tab-bar{height:60px;display:flex;align-items:center;justify-content:space-around;background:#fff;border-top:1px solid #f0f0f5;position:relative;z-index:10;flex-shrink:0;}
+.tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:4px 0;position:relative;transition:all 0.2s;flex:1;}
+.tab-item svg{width:24px;height:24px;transition:all 0.2s;}
+.tab-item span{font-size:10px;margin-top:2px;color:#999;transition:color 0.2s;font-weight:500;}
+.tab-item.active svg path,.tab-item.active svg circle,.tab-item.active svg rect,.tab-item.active svg line,.tab-item.active svg polyline,.tab-item.active svg polygon{stroke:#4F6BF6;fill:none;}
+.tab-item.active span{color:#4F6BF6;font-weight:600;}
+.tab-item:hover span{color:#4F6BF6;}
+.grad-header{background:linear-gradient(135deg,#4F6BF6 0%,#7C5CFC 100%);padding:20px 20px 30px;color:#fff;position:relative;}
+.grad-header h1{font-size:24px;font-weight:700;margin-bottom:4px;}
+.grad-header p{font-size:14px;opacity:0.85;}
+.grad-header .greeting{font-size:16px;opacity:0.9;margin-bottom:12px;}
+.grad-header::after{content:'';position:absolute;bottom:-15px;left:20px;right:20px;height:30px;background:#f5f6fa;border-radius:15px 15px 0 0;}
+.date-banner{margin:0 20px;padding:12px 16px;background:linear-gradient(135deg,#f0f2ff,#e8ecff);border-radius:12px;font-size:13px;color:#4F6BF6;display:flex;align-items:center;gap:8px;position:relative;margin-top:-15px;z-index:2;}
+.date-banner svg{flex-shrink:0;}
+.stats-row{display:flex;gap:10px;padding:16px 20px 8px;}
+.stat-card{flex:1;background:#fff;border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.04);transition:transform 0.2s;}
+.stat-card:hover{transform:translateY(-1px);}
+.stat-card .num{font-size:22px;font-weight:700;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stat-card .label{font-size:11px;color:#999;margin-top:4px;}
+.section-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;}
+.section-hd .title{font-size:16px;font-weight:600;color:#1a1a2e;}
+.section-hd .more{font-size:13px;color:#4F6BF6;cursor:pointer;font-weight:500;}
+.card{background:#fff;border-radius:16px;margin:0 20px 12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);transition:all 0.2s;cursor:pointer;}
+.card:hover{box-shadow:0 4px 20px rgba(79,107,246,0.1);transform:translateY(-1px);}
+.card:active{transform:scale(0.98);}
+.job-card{position:relative;}
+.job-card .company-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.job-card .company{font-size:15px;font-weight:600;color:#1a1a2e;}
+.job-card .badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;}
+.badge-500{background:linear-gradient(135deg,#ff9a56,#ff6b6b);color:#fff;}
+.badge-cn500{background:linear-gradient(135deg,#4ecdc4,#44b09e);color:#fff;}
+.job-card .job-title{font-size:14px;font-weight:500;color:#333;margin-bottom:6px;line-height:1.4;}
+.job-card .info-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.job-card .tag{font-size:11px;padding:2px 8px;border-radius:6px;font-weight:500;}
+.tag-city{background:#f0f2ff;color:#4F6BF6;}
+.tag-type{background:#e8f5e9;color:#2e7d32;}
+.tag-major{background:#fff3e0;color:#e65100;}
+.job-card .match{font-size:12px;color:#666;line-height:1.5;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.job-card .bottom-row{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.job-card .action-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;text-decoration:none;display:inline-block;}
+.btn-apply{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;}
+.btn-apply:hover{box-shadow:0 4px 15px rgba(79,107,246,0.4);}
+.btn-bookmark{background:#f0f2ff;color:#4F6BF6;}
+.btn-bookmark:hover{background:#e0e4ff;}
+.btn-save{background:#fff3e0;color:#e65100;}
+.job-card .source{font-size:11px;color:#bbb;}
+.job-card .period-tag{position:absolute;top:16px;right:16px;font-size:10px;padding:2px 8px;border-radius:8px;font-weight:500;}
+.period-new{background:linear-gradient(135deg,#ff6b6b,#ee5a24);color:#fff;animation:pulse 2s infinite;}
+.period-week{background:linear-gradient(135deg,#4ecdc4,#44b09e);color:#fff;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.7;}}
+.quick-card{display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);border-radius:16px;margin:0 20px 12px;padding:16px;color:#fff;cursor:pointer;transition:all 0.2s;}
+.quick-card:hover{transform:translateY(-1px);box-shadow:0 4px 20px rgba(79,107,246,0.4);}
+.quick-card .qc-icon{width:44px;height:44px;background:rgba(255,255,255,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.quick-card .qc-text h3{font-size:15px;font-weight:600;margin-bottom:2px;}
+.quick-card .qc-text p{font-size:12px;opacity:0.8;}
+.quick-card .qc-arrow{margin-left:auto;opacity:0.6;font-size:20px;}
+.news-mini{display:flex;gap:12px;background:#fff;border-radius:14px;margin:0 20px 10px;padding:14px;box-shadow:0 2px 12px rgba(0,0,0,0.04);cursor:pointer;transition:all 0.2s;}
+.news-mini:hover{box-shadow:0 4px 20px rgba(79,107,246,0.1);}
+.news-mini .nm-badge{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0;}
+.news-mini .nm-text h4{font-size:13px;font-weight:500;color:#333;line-height:1.4;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.news-mini .nm-text p{font-size:11px;color:#bbb;}
+.page-hd{padding:16px 20px 12px;display:flex;align-items:center;gap:12px;}
+.page-hd h2{font-size:20px;font-weight:700;color:#1a1a2e;}
+.page-hd .count-badge{font-size:12px;padding:3px 10px;border-radius:12px;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;font-weight:600;}
+.page-hd .back-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:8px;background:#f0f2ff;}
+.filter-tabs,.industry-scroll,.news-filter{display:flex;gap:8px;padding:8px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;}
+.filter-tabs::-webkit-scrollbar,.industry-scroll::-webkit-scrollbar,.news-filter::-webkit-scrollbar{display:none;}
+.filter-tab{padding:7px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;background:#fff;color:#666;border:1px solid #eee;transition:all 0.2s;}
+.filter-tab.active{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;border-color:transparent;box-shadow:0 2px 10px rgba(79,107,246,0.3);}
+.filter-tab:hover:not(.active){background:#f0f2ff;color:#4F6BF6;}
+.time-filter{display:flex;gap:0;padding:0 20px;margin-bottom:12px;}
+.time-btn{flex:1;padding:10px;font-size:13px;font-weight:500;text-align:center;cursor:pointer;border-bottom:2px solid transparent;color:#999;transition:all 0.2s;}
+.time-btn.active{color:#4F6BF6;border-bottom-color:#4F6BF6;}
+.load-more{text-align:center;padding:20px;}
+.load-more button{padding:10px 40px;border-radius:20px;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;}
+.load-more button:hover{box-shadow:0 4px 20px rgba(79,107,246,0.4);transform:translateY(-1px);}
+.streak-banner{margin:20px;background:linear-gradient(135deg,#ff9a56,#ff6b6b);border-radius:16px;padding:20px;color:#fff;display:flex;align-items:center;gap:16px;}
+.streak-banner .streak-num{font-size:36px;font-weight:700;}
+.streak-banner .streak-text h3{font-size:16px;font-weight:600;}
+.streak-banner .streak-text p{font-size:12px;opacity:0.8;margin-top:4px;}
+.checkin-tasks{padding:0 20px;}
+.task-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,0.04);display:flex;align-items:center;gap:12px;transition:all 0.2s;}
+.task-card:hover{box-shadow:0 4px 16px rgba(0,0,0,0.08);}
+.task-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:20px;}
+.task-card .task-info{flex:1;}
+.task-card .task-info h4{font-size:14px;font-weight:500;color:#333;margin-bottom:2px;}
+.task-card .task-info p{font-size:12px;color:#999;}
+.task-card .task-btn{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.checkin-btn{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;}
+.done-btn{background:#e8f5e9;color:#2e7d32;}
+.completed-section{padding:16px 20px;}
+.completed-section h3{font-size:16px;font-weight:600;color:#1a1a2e;margin-bottom:12px;}
+.profile-header{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);padding:30px 20px 40px;color:#fff;display:flex;align-items:center;gap:16px;position:relative;}
+.profile-header::after{content:'';position:absolute;bottom:-15px;left:20px;right:20px;height:30px;background:#f5f6fa;border-radius:15px 15px 0 0;}
+.avatar{width:60px;height:60px;border-radius:30px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid rgba(255,255,255,0.4);flex-shrink:0;color:#fff;}
+.profile-info h2{font-size:20px;font-weight:700;}
+.profile-info p{font-size:13px;opacity:0.8;margin-top:2px;}
+.profile-info .pct{display:inline-block;margin-top:6px;font-size:12px;padding:3px 10px;border-radius:10px;background:rgba(255,255,255,0.2);}
+.upload-area{margin:0 20px 16px;position:relative;z-index:1;margin-top:-15px;}
+.upload-box{background:#fff;border-radius:16px;padding:30px 20px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.04);cursor:pointer;transition:all 0.2s;border:2px dashed #e0e0e0;}
+.upload-box:hover{border-color:#4F6BF6;background:#fafbff;}
+.upload-box svg{margin-bottom:8px;}
+.upload-box p{font-size:14px;color:#666;font-weight:500;}
+.upload-box .hint{font-size:12px;color:#bbb;margin-top:4px;}
+.upload-box input{display:none;}
+.resume-section{margin:0 20px 16px;}
+.resume-section .rs-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:linear-gradient(135deg,#f0f2ff,#e8ecff);border-radius:12px 12px 0 0;cursor:pointer;}
+.resume-section .rs-header h3{font-size:14px;font-weight:600;color:#4F6BF6;}
+.resume-section .rs-header .edit-icon{color:#4F6BF6;cursor:pointer;font-size:16px;}
+.resume-section .rs-body{background:#fff;padding:16px;border-radius:0 0 12px 12px;box-shadow:0 2px 12px rgba(0,0,0,0.04);}
+.rs-field{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #f5f5f5;font-size:13px;}
+.rs-field:last-child{border-bottom:none;}
+.rs-field .label{color:#999;min-width:60px;flex-shrink:0;}
+.rs-field .value{color:#333;flex:1;line-height:1.5;}
+.rs-field .value.empty{color:#ccc;font-style:italic;}
+.rs-field .value[contenteditable="true"]{outline:none;background:#f8f8ff;border-radius:4px;padding:2px 4px;min-height:20px;}
+.rs-field .value[contenteditable="true"]:focus{background:#f0f2ff;box-shadow:0 0 0 2px rgba(79,107,246,0.2);}
+.r-input{width:100%;border:1px solid #e8e8e8;border-radius:10px;padding:8px 12px;font-size:13px;outline:none;transition:border 0.2s;background:#fafbff;}
+.r-input:focus{border-color:#4F6BF6;background:#fff;}
+.r-input::placeholder{color:#ccc;}
+.select-row{display:flex;flex-wrap:wrap;gap:6px;}
+.sel-opt{padding:5px 14px;border-radius:16px;font-size:12px;border:1px solid #e0e0e0;cursor:pointer;transition:all 0.15s;color:#666;background:#fff;}
+.sel-opt.active{background:#4F6BF6;color:#fff;border-color:#4F6BF6;}
+.sel-opt:hover{border-color:#4F6BF6;}
+.exp-card{margin-bottom:10px;}
+.add-entry-btn{width:100%;border:1px dashed #e0e0e0;border-radius:10px;padding:10px;background:transparent;color:#4F6BF6;font-size:13px;cursor:pointer;margin-top:6px;}
+.add-entry-btn:hover{border-color:#4F6BF6;background:#fafbff;}
+.honor-chip:hover{opacity:0.7;}
+.progress-bar{margin:0 20px 16px;background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);}
+.progress-bar .pb-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.progress-bar .pb-header span{font-size:13px;font-weight:500;}
+.progress-bar .pb-track{height:6px;background:#f0f0f5;border-radius:3px;overflow:hidden;}
+.progress-bar .pb-fill{height:100%;background:linear-gradient(90deg,#4F6BF6,#7C5CFC);border-radius:3px;transition:width 0.5s ease;}
+.settings-page{position:absolute;top:0;left:0;right:0;bottom:0;overflow-y:auto;background:#f5f6fa;z-index:20;transform:translateX(100%);transition:transform 0.3s ease;}
+.settings-page.show{transform:translateX(0);}
+.settings-page::-webkit-scrollbar{display:none;}
+.settings-hd{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);padding:50px 20px 24px;color:#fff;display:flex;align-items:center;gap:12px;}
+.settings-hd h2{font-size:20px;font-weight:700;flex:1;}
+.settings-hd .back-btn{width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.setting-group{margin:16px 20px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,0.04);}
+.setting-group .sg-title{padding:14px 16px 8px;font-size:14px;font-weight:600;color:#1a1a2e;}
+.setting-item{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f5f5f5;cursor:pointer;transition:background 0.2s;}
+.setting-item:last-child{border-bottom:none;}
+.setting-item:hover{background:#fafbff;}
+.setting-item .si-label{font-size:13px;color:#333;}
+.setting-item .si-control{display:flex;align-items:center;gap:8px;}
+.radio-group{display:flex;flex-wrap:wrap;gap:8px;}
+.radio-item{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e0e0e0;color:#666;transition:all 0.2s;background:#fff;}
+.radio-item.active{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;border-color:transparent;}
+.checkbox-group{display:flex;flex-wrap:wrap;gap:8px;}
+.checkbox-item{display:flex;align-items:center;gap:4px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #e0e0e0;color:#666;transition:all 0.2s;background:#fff;}
+.checkbox-item.active{background:#e8f5e9;color:#2e7d32;border-color:#c8e6c9;}
+.checkbox-item .ck{width:14px;height:14px;border-radius:3px;border:2px solid #ccc;transition:all 0.2s;display:flex;align-items:center;justify-content:center;font-size:10px;}
+.checkbox-item.active .ck{background:#2e7d32;border-color:#2e7d32;}
+.toggle{width:44px;height:24px;border-radius:12px;background:#ddd;position:relative;cursor:pointer;transition:background 0.2s;}
+.toggle.on{background:#4F6BF6;}
+.toggle .knob{width:20px;height:20px;border-radius:50%;background:#fff;position:absolute;top:2px;left:2px;transition:left 0.2s;box-shadow:0 1px 3px rgba(0,0,0,0.2);}
+.toggle.on .knob{left:22px;}
+.tag-select{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;}
+.tag-select .ts-tag{padding:5px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px solid #e0e0e0;color:#666;background:#fff;transition:all 0.2s;}
+.tag-select .ts-tag.active{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;border-color:transparent;}
+.tag-add{display:flex;align-items:center;gap:4px;padding:5px 12px;border-radius:16px;font-size:12px;cursor:pointer;border:1px dashed #ccc;color:#999;background:#fff;transition:all 0.2s;}
+.tag-add:hover{border-color:#4F6BF6;color:#4F6BF6;}
+.tag-add input{border:none;outline:none;font-size:12px;width:60px;background:transparent;}
+.save-btn{margin:24px 20px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;font-size:15px;font-weight:600;text-align:center;cursor:pointer;border:none;transition:all 0.2s;}
+.save-btn:hover{box-shadow:0 4px 20px rgba(79,107,246,0.4);transform:translateY(-1px);}
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%) translateY(-20px);padding:10px 24px;border-radius:20px;background:rgba(0,0,0,0.8);color:#fff;font-size:13px;font-weight:500;z-index:100;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:50;opacity:0;pointer-events:none;transition:opacity 0.3s;display:flex;align-items:center;justify-content:center;}
+.modal-overlay.show{opacity:1;pointer-events:auto;}
+.modal-box{background:#fff;border-radius:20px;padding:28px 24px;width:320px;text-align:center;transform:scale(0.9);transition:transform 0.3s;}
+.modal-overlay.show .modal-box{transform:scale(1);}
+.modal-box h3{font-size:18px;font-weight:600;color:#1a1a2e;margin-bottom:8px;}
+.modal-box p{font-size:14px;color:#666;margin-bottom:20px;line-height:1.5;}
+.modal-box .modal-btns{display:flex;gap:12px;}
+.modal-box .modal-btns button{flex:1;padding:12px;border-radius:14px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all 0.2s;}
+.modal-cancel{background:#f5f5f5;color:#666;}
+.modal-confirm{background:linear-gradient(135deg,#4F6BF6,#7C5CFC);color:#fff;}
+.news-card{background:#fff;border-radius:16px;margin:0 20px 12px;padding:16px;box-shadow:0 2px 12px rgba(0,0,0,0.04);transition:all 0.2s;cursor:pointer;}
+.news-card:hover{box-shadow:0 4px 20px rgba(79,107,246,0.1);transform:translateY(-1px);}
+.news-card .nc-header{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.news-card .nc-company{font-size:15px;font-weight:600;color:#1a1a2e;}
+.news-card .nc-badge{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;}
+.news-card .nc-cat{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500;background:#f0f2ff;color:#4F6BF6;}
+.news-card .nc-title{font-size:14px;font-weight:500;color:#333;line-height:1.5;margin-bottom:8px;}
+.news-card .nc-content{font-size:12px;color:#666;line-height:1.6;margin-bottom:10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;}
+.news-card .nc-impact{font-size:12px;color:#4F6BF6;line-height:1.6;margin-bottom:10px;padding:10px 12px;background:#f8f8ff;border-radius:10px;border-left:3px solid #4F6BF6;}
+.news-card .nc-footer{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:#bbb;}
+.cat-expand{background:#fff3e0;color:#e65100;}
+.cat-campus{background:#e8f5e9;color:#2e7d32;}
+.cat-newbiz{background:#e3f2fd;color:#1565c0;}
+.cat-policy{background:#fce4ec;color:#c62828;}
+.cat-trend{background:#f3e5f5;color:#7b1fa2;}
+.bm-active{background:#ff6b6b !important;color:#fff !important;}
+.settings-page{position:absolute;top:0;left:0;right:0;bottom:0;}
+</style>
+</head>
+<body>
+<div class="phone-frame" id="app">
+  <div class="status-bar">offer到</div>
+  <div class="page-container">
+    <div class="page active" id="page0">
+      <div class="grad-header"><div class="greeting" id="greeting"></div><h1>offer到</h1><p>你的智能求职助手</p></div>
+      <div class="date-banner"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4F6BF6" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="dateStr"></span></div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="num">100</div><div class="label">今日新增</div></div>
+        <div class="stat-card"><div class="num">170</div><div class="label">近7天</div></div>
+        <div class="stat-card"><div class="num">29</div><div class="label">行业资讯</div></div>
+      </div>
+      <div class="section-hd"><span class="title">推荐岗位</span><span class="more" onclick="switchTab(1)">查看全部岗位 &rarr;</span></div>
+      <div id="homeJobs"></div>
+      <div class="quick-card" onclick="switchTab(3)">
+        <div class="qc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <div class="qc-text"><h3>今日打卡</h3><p>坚持每日投递，养成好习惯</p></div>
+        <div class="qc-arrow">&rsaquo;</div>
+      </div>
+      <div class="section-hd"><span class="title">行业动态速览</span><span class="more" onclick="switchTab(2)">查看全部 &rarr;</span></div>
+      <div id="homeNews"></div>
+      <div style="height:20px"></div>
+    </div>
+    <div class="page" id="page1">
+      <div class="page-hd"><h2>岗位推荐</h2><span class="count-badge" id="jobsCount">200</span></div>
+      <div class="industry-scroll" id="industryTabs">
+        <div class="filter-tab active" onclick="setIndustry(this,'全部')">全部 (200)</div>
+<div class="filter-tab" onclick="setIndustry(this,'传媒/内容')">传媒/内容 (3)</div>
+<div class="filter-tab" onclick="setIndustry(this,'房产/建筑')">房产/建筑 (11)</div>
+<div class="filter-tab" onclick="setIndustry(this,'互联网/科技')">互联网/科技 (47)</div>
+<div class="filter-tab" onclick="setIndustry(this,'教育/文化')">教育/文化 (3)</div>
+<div class="filter-tab" onclick="setIndustry(this,'金融/保险')">金融/保险 (34)</div>
+<div class="filter-tab" onclick="setIndustry(this,'能源/矿产')">能源/矿产 (3)</div>
+<div class="filter-tab" onclick="setIndustry(this,'汽车')">汽车 (19)</div>
+<div class="filter-tab" onclick="setIndustry(this,'通信/电子')">通信/电子 (16)</div>
+<div class="filter-tab" onclick="setIndustry(this,'物流/供应链')">物流/供应链 (11)</div>
+<div class="filter-tab" onclick="setIndustry(this,'消费/零售')">消费/零售 (21)</div>
+<div class="filter-tab" onclick="setIndustry(this,'医药/健康')">医药/健康 (10)</div>
+<div class="filter-tab" onclick="setIndustry(this,'智能制造/新能源')">智能制造/新能源 (22)</div>
+
+      </div>
+      <div class="time-filter">
+        <div class="time-btn active" onclick="setTimeFilter(this,'all')">全部时间</div>
+        <div class="time-btn" onclick="setTimeFilter(this,'今日新增')">今日新增</div>
+        <div class="time-btn" onclick="setTimeFilter(this,'近7天')">近7天</div>
+      </div>
+      <div id="jobsList"></div>
+      <div class="load-more" id="loadMore"><button onclick="loadMoreJobs()">加载更多</button></div>
+      <div style="height:10px"></div>
+    </div>
+    <div class="page" id="page2">
+      <div class="page-hd"><h2>行业资讯</h2><span class="count-badge">29</span></div>
+      <div class="news-filter" id="newsFilter">
+        <div class="filter-tab active" onclick="setNewsCat(this,'全部')">全部 (29)</div>
+<div class="filter-tab" onclick="setNewsCat(this,'扩招')">扩招 (10)</div>
+<div class="filter-tab" onclick="setNewsCat(this,'趋势')">趋势 (2)</div>
+<div class="filter-tab" onclick="setNewsCat(this,'校招')">校招 (10)</div>
+<div class="filter-tab" onclick="setNewsCat(this,'新业务')">新业务 (4)</div>
+<div class="filter-tab" onclick="setNewsCat(this,'政策')">政策 (3)</div>
+
+      </div>
+      <div id="newsList"></div>
+      <div style="height:20px"></div>
+    </div>
+    <div class="page" id="page3">
+      <div class="page-hd"><h2>每日打卡</h2></div>
+      <div class="streak-banner"><div class="streak-num" id="streakNum">0</div><div class="streak-text"><h3>连续打卡</h3><p>坚持就是胜利，每天进步一点点</p></div></div>
+      <div class="checkin-tasks"><h3 style="font-size:15px;font-weight:600;color:#1a1a2e;margin-bottom:12px;">今日任务</h3><div id="checkinTasks"></div></div>
+      <div class="completed-section" id="completedSection" style="display:none;"><h3>已完成任务</h3><div id="completedTasks"></div></div>
+      <div style="height:20px"></div>
+    </div>
+    <div class="page" id="page4">
+      <div class="profile-header">
+        <div class="avatar" id="avatarIcon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+        <div class="profile-info"><h2 id="profileName">未上传简历</h2><p id="profileSub">点击下方上传简历开始</p><span class="pct" id="profilePct" style="display:none;"></span></div>
+      </div>
+      <div class="progress-bar" style="margin-top:-15px;position:relative;z-index:1;"><div class="pb-header"><span>简历完整度</span><span id="pctText">0%</span></div><div class="pb-track"><div class="pb-fill" id="pctFill" style="width:0%"></div></div></div>
+      <div class="upload-area"><div class="upload-box" onclick="document.getElementById('resumeFile').click()" id="uploadBox">
+<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#4F6BF6" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+<p>上传简历文件（可选）</p>
+<p class="hint">支持 DOCX / TXT 格式，尝试自动识别填入下方表单</p>
+<p class="hint" style="color:#ff9a56;margin-top:8px;">也可以直接在下方表单手动填写</p>
+<input type="file" id="resumeFile" accept=".docx,.doc,.txt,.csv" onchange="handleResumeUpload(this)">
+</div></div>
+      <div class="resume-section"><div class="rs-header" onclick="toggleSection('sec-edu')"><h3>学籍信息</h3><span class="edit-icon" onclick="event.stopPropagation();toggleEdit('sec-edu')">&#9998;</span></div><div class="rs-body" id="sec-edu">
+<div class="rs-field"><span class="label">姓名</span><input class="r-input" id="f-name" placeholder="请输入姓名" oninput="updateProfile()"></div>
+<div class="rs-field"><span class="label">学校</span><input class="r-input" id="f-school" placeholder="请输入学校全称" oninput="updateProfile()"></div>
+<div class="rs-field"><span class="label">专业</span><input class="r-input" id="f-major" placeholder="请输入专业" oninput="updateProfile()"></div>
+<div class="rs-field"><span class="label">学历</span><div class="select-row" id="f-degree"><span class="sel-opt" onclick="pickDegree(this,'本科')" data-v="本科">本科</span><span class="sel-opt" onclick="pickDegree(this,'硕士')" data-v="硕士">硕士</span><span class="sel-opt" onclick="pickDegree(this,'博士')" data-v="博士">博士</span><span class="sel-opt" onclick="pickDegree(this,'专科')" data-v="专科">专科</span></div></div>
+<div class="rs-field"><span class="label">毕业届数</span><input class="r-input" id="f-year" type="number" placeholder="如 2027" oninput="updateProfile()"></div>
+<div class="rs-field"><span class="label">院校标签</span><div class="select-row" id="f-tag"><span class="sel-opt" onclick="pickTag(this,'985')" data-v="985">985</span><span class="sel-opt" onclick="pickTag(this,'211')" data-v="211">211</span><span class="sel-opt" onclick="pickTag(this,'双一流')" data-v="双一流">双一流</span><span class="sel-opt" onclick="pickTag(this,'双非')" data-v="双非">双非</span><span class="sel-opt" onclick="pickTag(this,'海归')" data-v="海归">海归</span></div></div>
+</div></div>
+      <div class="resume-section"><div class="rs-header" onclick="toggleSection('sec-skills')"><h3>核心技能</h3><span class="edit-icon" onclick="event.stopPropagation();addSkillField()">&#10010;</span></div><div class="rs-body" id="sec-skills"><div id="skillFields">
+<input class="r-input skill-input" placeholder="如：SQL、Excel、数据分析（回车添加）" onkeydown="addSkillOnEnter(this)">
+</div><div id="skillTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div></div></div>
+      <div class="resume-section"><div class="rs-header" onclick="toggleSection('sec-exp')"><h3>实习/项目经历</h3><span class="edit-icon" onclick="event.stopPropagation();addExpEntry()">&#10010;</span></div><div class="rs-body" id="sec-exp"><div id="expEntries"></div><button class="add-entry-btn" onclick="addExpEntry()">+ 添加经历</button></div></div>
+      <div class="resume-section"><div class="rs-header" onclick="toggleSection('sec-honors')"><h3>荣誉证书</h3><span class="edit-icon" onclick="event.stopPropagation();addHonorField()">&#10010;</span></div><div class="rs-body" id="sec-honors"><div id="honorFields">
+<input class="r-input honor-input" placeholder="如：CET-6、校级奖学金（回车添加）" onkeydown="addHonorOnEnter(this)">
+</div><div id="honorTags" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"></div></div></div>
+      <div style="display:flex;gap:10px;margin:16px 20px;"><button class="save-btn" style="flex:1" onclick="toggleAllEdit()">编辑档案</button><button class="save-btn" style="flex:1;background:linear-gradient(135deg,#ff9a56,#ff6b6b)" onclick="showSettings()">求职配置</button></div>
+      <div style="height:20px"></div>
+    </div>
+    <div class="settings-page" id="settingsPage">
+      <div class="settings-hd"><div class="back-btn" onclick="hideSettings()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg></div><h2>求职配置</h2></div>
+      <div class="setting-group"><div class="sg-title">求职类型</div><div class="setting-item"><span class="si-label">选择求职类型</span></div><div style="padding:8px 16px 14px;" class="radio-group" id="jobTypeGroup"><div class="radio-item active" onclick="setRadio(this,'jobTypeGroup')">日常实习</div><div class="radio-item" onclick="setRadio(this,'jobTypeGroup')">暑期实习</div><div class="radio-item" onclick="setRadio(this,'jobTypeGroup')">秋招应届生</div><div class="radio-item" onclick="setRadio(this,'jobTypeGroup')">社招</div></div></div>
+      <div class="setting-group"><div class="sg-title">目标公司层级</div><div class="setting-item"><span class="si-label">可多选</span></div><div style="padding:8px 16px 14px;display:flex;flex-wrap:wrap;gap:8px;" class="checkbox-group" id="companyTierGroup"><div class="checkbox-item active" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>世界500强</div><div class="checkbox-item active" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>中国500强</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>互联网大厂</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>独角兽</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>央企/国企</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>上市公司</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>外企</div><div class="checkbox-item" onclick="toggleCheck(this)"><span class="ck">&#10003;</span>创业公司</div></div></div>
+      <div class="setting-group"><div class="sg-title">目标岗位</div><div style="padding:8px 16px 14px;" class="tag-select" id="jobTagsGroup"><div class="ts-tag" onclick="toggleTag(this)">运营</div><div class="ts-tag" onclick="toggleTag(this)">市场</div><div class="ts-tag" onclick="toggleTag(this)">产品</div><div class="ts-tag" onclick="toggleTag(this)">数据分析</div><div class="ts-tag" onclick="toggleTag(this)">商务拓展</div><div class="ts-tag" onclick="toggleTag(this)">销售</div><div class="ts-tag" onclick="toggleTag(this)">品牌</div><div class="ts-tag" onclick="toggleTag(this)">电商</div><div class="tag-add" onclick="addCustomTag(this,'jobTagsGroup')">+ 自定义</div></div></div>
+      <div class="setting-group"><div class="sg-title">目标行业</div><div style="padding:8px 16px 14px;" class="tag-select" id="indTagsGroup"><div class="ts-tag" onclick="toggleTag(this)">互联网/科技</div><div class="ts-tag" onclick="toggleTag(this)">金融</div><div class="ts-tag" onclick="toggleTag(this)">消费/零售</div><div class="ts-tag" onclick="toggleTag(this)">汽车</div><div class="ts-tag" onclick="toggleTag(this)">新能源</div><div class="ts-tag" onclick="toggleTag(this)">通信</div><div class="ts-tag" onclick="toggleTag(this)">物流</div><div class="ts-tag" onclick="toggleTag(this)">医药</div><div class="tag-add" onclick="addCustomTag(this,'indTagsGroup')">+ 自定义</div></div></div>
+      <div class="setting-group"><div class="sg-title">目标城市</div><div style="padding:8px 16px 14px;" class="tag-select" id="cityTagsGroup"><div class="ts-tag" onclick="toggleTag(this)">北京</div><div class="ts-tag" onclick="toggleTag(this)">上海</div><div class="ts-tag" onclick="toggleTag(this)">深圳</div><div class="ts-tag" onclick="toggleTag(this)">广州</div><div class="ts-tag" onclick="toggleTag(this)">杭州</div><div class="ts-tag" onclick="toggleTag(this)">成都</div><div class="ts-tag" onclick="toggleTag(this)">南京</div><div class="ts-tag" onclick="toggleTag(this)">武汉</div><div class="tag-add" onclick="addCustomTag(this,'cityTagsGroup')">+ 自定义</div></div></div>
+      <div class="setting-group"><div class="sg-title">专业偏好</div><div style="padding:8px 16px 14px;" class="radio-group" id="majorPrefGroup"><div class="radio-item active" onclick="setRadio(this,'majorPrefGroup')">不限专业</div><div class="radio-item" onclick="setRadio(this,'majorPrefGroup')">商科优先</div><div class="radio-item" onclick="setRadio(this,'majorPrefGroup')">理科优先</div><div class="radio-item" onclick="setRadio(this,'majorPrefGroup')">工科优先</div></div></div>
+      <div class="setting-group"><div class="sg-title">推送设置</div><div class="setting-item"><span class="si-label">开启推送通知</span><div class="toggle on" onclick="togglePush(this)"><div class="knob"></div></div></div><div class="setting-item"><span class="si-label">推送时间</span><div class="si-control"><input type="time" value="09:00" style="border:1px solid #e0e0e0;border-radius:8px;padding:4px 8px;font-size:13px;outline:none;" id="pushTime"></div></div></div>
+      <button class="save-btn" onclick="saveSettings()">保存配置</button>
+      <div style="height:40px;"></div>
+    </div>
+  </div>
+  <div class="tab-bar" id="tabBar">
+    <div class="tab-item active" onclick="switchTab(0)" data-tab="0"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>推荐</span></div>
+    <div class="tab-item" onclick="switchTab(1)" data-tab="1"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>岗位</span></div>
+    <div class="tab-item" onclick="switchTab(2)" data-tab="2"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><span>资讯</span></div>
+    <div class="tab-item" onclick="switchTab(3)" data-tab="3"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>打卡</span></div>
+    <div class="tab-item" onclick="switchTab(4)" data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span>我的</span></div>
+    <div class="tab-item" onclick="showSettings()" data-tab="5"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>配置</span></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-overlay" id="modal"><div class="modal-box"><h3 id="modalTitle"></h3><p id="modalMsg"></p><div class="modal-btns"><button class="modal-cancel" onclick="closeModal()">取消</button><button class="modal-confirm" onclick="confirmModal()">确认</button></div></div></div>
+<script>
+var allJobs = [
+  {
+    "company": "中国工商银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行管培生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国建设银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "金融科技岗",
+    "city": "北京",
+    "major": "计算机类",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国农业银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行信息技术岗",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2026秋招",
+    "period": "7月5日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "全球管培生",
+    "city": "北京",
+    "major": "金融/经济/外语类",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "交通银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行管培生",
+    "city": "上海",
+    "major": "金融/经济/管理类",
+    "type": "2026秋招",
+    "period": "7月10日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "招商银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "FinTech精英训练营",
+    "city": "深圳",
+    "major": "计算机/金融科技",
+    "type": "2026秋招",
+    "period": "6月15日-9月30日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中信银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "信银国际管培生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "浦发银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行数据分析师",
+    "city": "上海",
+    "major": "数学/统计/计算机",
+    "type": "2027春招",
+    "period": "7月1日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "民生银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行管培生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027春招",
+    "period": "7月20日-10月31日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "光大银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "技术岗",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027春招",
+    "period": "7月10日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "汇丰银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "全球管培生计划",
+    "city": "上海",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "渣打银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "国际管培生",
+    "city": "上海",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "花旗银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "分析师项目",
+    "city": "上海",
+    "major": "金融/经济/数学",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "高盛",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投行分析师",
+    "city": "北京",
+    "major": "金融/经济/数学",
+    "type": "2027秋招",
+    "period": "9月1日-11月30日",
+    "match": 96,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "摩根士丹利",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投资银行分析师",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "9月1日-12月1日",
+    "match": 95,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "摩根大通",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "技术与量化分析师",
+    "city": "上海",
+    "major": "计算机/数学/物理",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 94,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "巴克莱银行",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "全球管培生",
+    "city": "上海",
+    "major": "金融/经济/数学",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "香港金融管理局",
+    "badge": "政府机构",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "助理经理（银行业）",
+    "city": "香港",
+    "major": "金融/经济/法律类",
+    "type": "2027秋招",
+    "period": "8月15日-10月31日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中信证券",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投行部分析师",
+    "city": "北京",
+    "major": "金融/经济/法律类",
+    "type": "2026秋招",
+    "period": "7月1日-10月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中金公司",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投行部管培生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2026秋招",
+    "period": "7月15日-10月31日",
+    "match": 95,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华泰证券",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "量化研究员",
+    "city": "南京",
+    "major": "数学/统计/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国泰君安证券",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "研究所分析师",
+    "city": "上海",
+    "major": "金融/经济/理科类",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "广发证券",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投行部项目助理",
+    "city": "广州",
+    "major": "金融/经济/法律类",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "易方达基金",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "行业研究员",
+    "city": "广州",
+    "major": "金融/经济/理科类",
+    "type": "2027秋招",
+    "period": "8月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华夏基金",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "量化投资研究员",
+    "city": "北京",
+    "major": "数学/统计/计算机",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "南方基金",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "基金经理助理",
+    "city": "深圳",
+    "major": "金融/经济/数学",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "嘉实基金",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "固收研究员",
+    "city": "北京",
+    "major": "金融/经济/统计类",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国人寿",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "精算岗",
+    "city": "北京",
+    "major": "数学/统计/精算",
+    "type": "2026秋招",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国平安",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "金融科技工程师",
+    "city": "深圳",
+    "major": "计算机/人工智能",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国人保",
+    "badge": "央企",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "风险管理岗",
+    "city": "北京",
+    "major": "金融/统计/数学",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "太平洋保险",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "精算管培生",
+    "city": "上海",
+    "major": "数学/统计/精算",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "新华保险",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投资管理培训生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "友邦保险",
+    "badge": "世界500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "管培生计划",
+    "city": "上海",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "领舟资本",
+    "badge": "行业新锐",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "投资分析师",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月1日-9月30日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "招商证券",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "机构业务岗",
+    "city": "深圳",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国信证券",
+    "badge": "行业龙头",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "财富管理管培生",
+    "city": "深圳",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月25日-10月25日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "普华永道",
+    "badge": "世界500强",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "审计及鉴证业务助理",
+    "city": "上海",
+    "major": "会计/财务/金融",
+    "type": "2026秋招",
+    "period": "8月1日-11月30日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "德勤",
+    "badge": "世界500强",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "咨询顾问",
+    "city": "北京",
+    "major": "管理/经济/信息管理",
+    "type": "2026秋招",
+    "period": "8月1日-11月30日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "安永",
+    "badge": "世界500强",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "税务服务助理",
+    "city": "深圳",
+    "major": "会计/税务/法学",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "毕马威",
+    "badge": "世界500强",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "管理咨询顾问",
+    "city": "北京",
+    "major": "管理/经济/工科类",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "麦肯锡",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "商业分析师",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "9月1日-12月1日",
+    "match": 97,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "波士顿咨询",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "咨询顾问",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "9月1日-12月15日",
+    "match": 96,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "贝恩咨询",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "助理顾问",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "9月1日-12月1日",
+    "match": 95,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "金杜律师事务所",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "律师助理",
+    "city": "北京",
+    "major": "法学类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "君合律师事务所",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "涉外法律顾问",
+    "city": "上海",
+    "major": "法学/外语类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "致同会计师事务所",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "审计助理",
+    "city": "北京",
+    "major": "会计/财务/审计",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "方达律师事务所",
+    "badge": "行业龙头",
+    "industry": "会计师事务所-咨询公司-法律",
+    "job": "公司业务律师助理",
+    "city": "上海",
+    "major": "法学类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "腾讯",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后台开发工程师",
+    "city": "深圳",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "6月15日-10月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "腾讯",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "产品经理",
+    "city": "深圳",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "6月15日-10月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "腾讯",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "游戏客户端开发工程师",
+    "city": "上海",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "6月15日-10月15日",
+    "match": 89,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "阿里巴巴",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "算法工程师（大模型方向）",
+    "city": "杭州",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "6月20日-10月20日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "阿里巴巴",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "前端开发工程师",
+    "city": "杭州",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "6月20日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "阿里巴巴",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "运营管培生",
+    "city": "杭州",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "6月20日-10月20日",
+    "match": 85,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "6月10日-10月31日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "数据分析师",
+    "city": "上海",
+    "major": "数学/统计/计算机",
+    "type": "2026秋招",
+    "period": "6月10日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "内容运营专员",
+    "city": "北京",
+    "major": "新闻传播/文科类",
+    "type": "暑期实习",
+    "period": "6月10日-10月31日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "百度",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "AI算法研究员",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "6月20日-10月15日",
+    "match": 94,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "百度",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "自动驾驶感知算法工程师",
+    "city": "北京",
+    "major": "计算机/自动化",
+    "type": "2027秋招",
+    "period": "6月20日-10月15日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "百度",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "自然语言处理工程师",
+    "city": "北京",
+    "major": "计算机/语言学",
+    "type": "暑期实习",
+    "period": "6月20日-10月15日",
+    "match": 90,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "美团",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "6月25日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "美团",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "运营管培生",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "6月25日-10月20日",
+    "match": 87,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "京东",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "京东",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "供应链管培生",
+    "city": "北京",
+    "major": "物流/管理/工科类",
+    "type": "暑期实习",
+    "period": "7月1日-10月15日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "拼多多",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "上海",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "拼多多",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "数据分析岗",
+    "city": "上海",
+    "major": "数学/统计/计算机",
+    "type": "暑期实习",
+    "period": "7月1日-10月31日",
+    "match": 88,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "网易",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "游戏策划",
+    "city": "广州",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "网易",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "前端开发工程师",
+    "city": "杭州",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "7月1日-10月15日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "快手",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "推荐算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月15日-10月31日",
+    "match": 91,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "小红书",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "社区运营专员",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "7月1日-10月20日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "B站",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "视频算法工程师",
+    "city": "上海",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月10日-10月20日",
+    "match": 88,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "携程",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "上海",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "滴滴",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "机器学习工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月1日-10月15日",
+    "match": 89,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华为",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "ICT解决方案销售",
+    "city": "深圳",
+    "major": "工科/管理类",
+    "type": "2027秋招",
+    "period": "6月20日-10月20日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华为",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "无线通信算法工程师",
+    "city": "上海",
+    "major": "通信/电子/计算机",
+    "type": "2027秋招",
+    "period": "6月20日-10月20日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华为",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "芯片设计工程师",
+    "city": "深圳",
+    "major": "微电子/集成电路",
+    "type": "2026秋招",
+    "period": "6月20日-10月20日",
+    "match": 94,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中兴通讯",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "基带算法工程师",
+    "city": "深圳",
+    "major": "通信/电子工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国移动",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "云计算研发工程师",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国移动",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "管培生",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2026秋招",
+    "period": "7月15日-10月31日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国联通",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "大数据研发工程师",
+    "city": "北京",
+    "major": "计算机/大数据",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电信",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "AI研发工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电信天翼云",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "云产品经理",
+    "city": "北京",
+    "major": "计算机/管理类",
+    "type": "2027秋招",
+    "period": "7月10日-10月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电信天翼云",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "云架构师",
+    "city": "广州",
+    "major": "计算机/云计算",
+    "type": "2027秋招",
+    "period": "7月10日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "大唐移动",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "5G/6G协议栈开发工程师",
+    "city": "北京",
+    "major": "通信/电子工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "米哈游",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "游戏引擎开发工程师",
+    "city": "上海",
+    "major": "计算机/图形学",
+    "type": "2027秋招",
+    "period": "6月15日-9月30日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "米哈游",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "技术美术（TA）",
+    "city": "上海",
+    "major": "计算机/美术类",
+    "type": "2027秋招",
+    "period": "6月15日-9月30日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "米哈游",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "市场营销策划",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "6月15日-9月30日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "商汤科技",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "计算机视觉研究员",
+    "city": "上海",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "旷视科技",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "深度学习算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "科大讯飞",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "语音识别算法工程师",
+    "city": "合肥",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "大疆创新",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "嵌入式开发工程师",
+    "city": "深圳",
+    "major": "计算机/电子工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "大疆创新",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "视觉算法工程师",
+    "city": "深圳",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "海康威视",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "图像算法工程师",
+    "city": "杭州",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月10日-10月20日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "SHEIN",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "广州",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "7月1日-10月31日",
+    "match": 87,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "小米集团",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "系统开发工程师",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "OPPO",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "影像算法工程师",
+    "city": "深圳",
+    "major": "计算机/信号处理",
+    "type": "暑期实习",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "VIVO",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "安卓开发工程师",
+    "city": "东莞",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "五院通信导航部",
+    "badge": "央企",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "卫星导航算法工程师",
+    "city": "北京",
+    "major": "通信/导航/计算机",
+    "type": "2026秋招",
+    "period": "7月10日-10月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "地平线",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "自动驾驶芯片研发工程师",
+    "city": "北京",
+    "major": "计算机/微电子",
+    "type": "2027秋招",
+    "period": "7月1日-10月20日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "360集团",
+    "badge": "中国500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "安全研究员",
+    "city": "北京",
+    "major": "计算机/网络安全",
+    "type": "暑期实习",
+    "period": "7月15日-10月31日",
+    "match": 87,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "联发科",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "芯片验证工程师",
+    "city": "上海",
+    "major": "微电子/集成电路",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "外交部",
+    "badge": "国家机关",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "地区业务司公务员",
+    "city": "北京",
+    "major": "外交/国际关系/法学",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "商务部",
+    "badge": "国家机关",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "国际贸易谈判专员",
+    "city": "北京",
+    "major": "经济/法学/外语类",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "财政部",
+    "badge": "国家机关",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "财政政策研究岗",
+    "city": "北京",
+    "major": "经济学/财政学",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "海关总署",
+    "badge": "国家机关",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "海关监管岗",
+    "city": "北京",
+    "major": "法学/管理/工科类",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家税务总局",
+    "badge": "国家机关",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "税收征管岗",
+    "city": "北京",
+    "major": "财税/法学/会计",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "雄安新区管委会",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "规划建设管理岗",
+    "city": "雄安",
+    "major": "城市规划/土木工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "雄安新区管委会",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "数字经济研究员",
+    "city": "雄安",
+    "major": "经济学/计算机类",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京市选调生",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "定向选调生",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "10月1日-12月15日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "上海市选调生",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "定向选调生",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "10月1日-12月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "广东省选调生",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "定向选调生",
+    "city": "广州",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "11月1日-1月15日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "浙江省选调生",
+    "badge": "政府机构",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "定向选调生",
+    "city": "杭州",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "10月15日-12月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "济南邮政",
+    "badge": "央企",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "综合管理岗",
+    "city": "济南",
+    "major": "管理/经济/文科类",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国科学院计算技术研究所",
+    "badge": "科研院所",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "助理研究员",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国科学院数学与系统科学研究院",
+    "badge": "科研院所",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "研究实习员",
+    "city": "北京",
+    "major": "数学/统计类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国社会科学院",
+    "badge": "科研院所",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "经济学助理研究员",
+    "city": "北京",
+    "major": "经济学/统计学",
+    "type": "2027秋招",
+    "period": "9月1日-12月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国航天科技集团",
+    "badge": "央企",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "航天器设计工程师",
+    "city": "北京",
+    "major": "航空航天/机械工程",
+    "type": "2026秋招",
+    "period": "7月1日-10月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国航天科工集团",
+    "badge": "央企",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "导弹总体设计工程师",
+    "city": "北京",
+    "major": "航空航天/工科类",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电科电子科学研究院",
+    "badge": "央企",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "电子信息研发工程师",
+    "city": "北京",
+    "major": "电子/通信/计算机",
+    "type": "2027秋招",
+    "period": "7月10日-10月31日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国工程物理研究院",
+    "badge": "科研院所",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "物理研究实习员",
+    "city": "绵阳",
+    "major": "物理/核科学",
+    "type": "2027秋招",
+    "period": "9月1日-12月31日",
+    "match": 94,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京信息科技大学",
+    "badge": "事业单位",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "教务处管理岗",
+    "city": "北京",
+    "major": "管理/教育类",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京舞蹈学院",
+    "badge": "事业单位",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "行政管理岗",
+    "city": "北京",
+    "major": "管理/文科类",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 78,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "清华大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "教务管理岗",
+    "city": "北京",
+    "major": "教育管理/文科类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "科研助理",
+    "city": "北京",
+    "major": "理科/工科类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "复旦大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "信息化建设岗",
+    "city": "上海",
+    "major": "计算机/信息管理",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "上海交通大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "行政管理岗",
+    "city": "上海",
+    "major": "管理/文科类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "浙江大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "学生工作管理岗",
+    "city": "杭州",
+    "major": "教育/心理/管理类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "南京大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "国际合作处管理岗",
+    "city": "南京",
+    "major": "外语/管理类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国科学院大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "实验室管理员",
+    "city": "北京",
+    "major": "理科/管理类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国防科技大学",
+    "badge": "军校",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "计算机科研助理",
+    "city": "长沙",
+    "major": "计算机/网络安全",
+    "type": "2027秋招",
+    "period": "9月1日-11月30日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京师范大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "教育学研究员",
+    "city": "北京",
+    "major": "教育学/心理学",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "武汉大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "图书情报管理岗",
+    "city": "武汉",
+    "major": "图书情报/信息管理",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华中科技大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "实验室技术员",
+    "city": "武汉",
+    "major": "工科/理科类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "西安交通大学",
+    "badge": "双一流",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "人事处管理岗",
+    "city": "西安",
+    "major": "管理/文科类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "比亚迪",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "新能源汽车研发工程师",
+    "city": "深圳",
+    "major": "车辆工程/电气工程",
+    "type": "2027秋招",
+    "period": "6月20日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "比亚迪",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "电池研发工程师",
+    "city": "深圳",
+    "major": "材料/化学/电化学",
+    "type": "2026秋招",
+    "period": "6月20日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "吉利汽车",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "智能驾驶算法工程师",
+    "city": "杭州",
+    "major": "计算机/自动化",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蔚来汽车",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "自动驾驶系统工程师",
+    "city": "上海",
+    "major": "计算机/自动化",
+    "type": "2027春招",
+    "period": "7月15日-10月31日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "理想汽车",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "增程器研发工程师",
+    "city": "北京",
+    "major": "车辆工程/机械工程",
+    "type": "2027春招",
+    "period": "7月1日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "小鹏集团",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "自动驾驶算法工程师",
+    "city": "广州",
+    "major": "计算机/人工智能",
+    "type": "2027春招",
+    "period": "6月20日-10月15日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "小鹏集团",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "嵌入式开发工程师",
+    "city": "广州",
+    "major": "计算机/电子工程",
+    "type": "2027秋招",
+    "period": "6月20日-10月15日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宁德时代",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "电芯研发工程师",
+    "city": "宁德",
+    "major": "材料/化学/电化学",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宁德时代",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "BMS系统开发工程师",
+    "city": "宁德",
+    "major": "电气/计算机",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "格力电器",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "变频技术工程师",
+    "city": "珠海",
+    "major": "电气工程/自动化",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "海尔智家",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "智能制造工程师",
+    "city": "青岛",
+    "major": "机械/自动化/工业工程",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "美的集团",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "嵌入式软件工程师",
+    "city": "佛山",
+    "major": "计算机/电子工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "美的集团",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "管理培训生",
+    "city": "佛山",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "三一重工",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "液压系统工程师",
+    "city": "长沙",
+    "major": "机械/液压工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "三一重工",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "智能制造数字化工程师",
+    "city": "长沙",
+    "major": "计算机/工业工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中车集团",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "轨道交通信号工程师",
+    "city": "株洲",
+    "major": "电气/自动化/通信",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中车集团",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "列车控制系统工程师",
+    "city": "北京",
+    "major": "计算机/自动化",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "元戎启行",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "自动驾驶规划算法工程师",
+    "city": "深圳",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "元戎启行",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "感知算法工程师",
+    "city": "深圳",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "泰凌微电子",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "芯片设计工程师",
+    "city": "上海",
+    "major": "微电子/集成电路",
+    "type": "2027秋招",
+    "period": "7月10日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "泰凌微电子",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "嵌入式固件工程师",
+    "city": "上海",
+    "major": "计算机/电子工程",
+    "type": "2027春招",
+    "period": "7月10日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "顺络电子",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "电子元器件研发工程师",
+    "city": "深圳",
+    "major": "电子/材料工程",
+    "type": "2027春招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "富士康",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "工业互联网工程师",
+    "city": "深圳",
+    "major": "计算机/工业工程",
+    "type": "2027春招",
+    "period": "7月1日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "立讯精密",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "声学研发工程师",
+    "city": "苏州",
+    "major": "声学/电子工程",
+    "type": "2027春招",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "歌尔股份",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "VR/AR硬件工程师",
+    "city": "青岛",
+    "major": "电子/光学工程",
+    "type": "2027春招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "TCL科技",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "半导体显示工程师",
+    "city": "深圳",
+    "major": "材料/光电工程",
+    "type": "2027春招",
+    "period": "7月10日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "京东方",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "OLED工艺工程师",
+    "city": "北京",
+    "major": "材料/化学/物理",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中芯国际",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "工艺整合工程师",
+    "city": "上海",
+    "major": "微电子/材料科学",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "韦尔股份",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "图像传感器研发工程师",
+    "city": "上海",
+    "major": "微电子/集成电路",
+    "type": "2027春招",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "长城汽车",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "动力总成研发工程师",
+    "city": "保定",
+    "major": "车辆工程/机械工程",
+    "type": "2027春招",
+    "period": "7月10日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "上汽集团",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "软件定义汽车工程师",
+    "city": "上海",
+    "major": "计算机/车辆工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "一汽集团",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "智能网联研发工程师",
+    "city": "长春",
+    "major": "计算机/自动化",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "东风汽车",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "新能源电驱工程师",
+    "city": "武汉",
+    "major": "电气工程/自动化",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "汇川技术",
+    "badge": "行业龙头",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "伺服系统工程师",
+    "city": "苏州",
+    "major": "电气/自动化",
+    "type": "2027春招",
+    "period": "7月15日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "紫光集团",
+    "badge": "中国500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "芯片架构师",
+    "city": "北京",
+    "major": "微电子/计算机",
+    "type": "2027秋招",
+    "period": "7月10日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家电网",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "电力调度自动化工程师",
+    "city": "北京",
+    "major": "电气工程/自动化",
+    "type": "2026秋招",
+    "period": "7月1日-11月15日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家电网",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "信息通信工程师",
+    "city": "北京",
+    "major": "计算机/通信工程",
+    "type": "2026秋招",
+    "period": "7月1日-11月15日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "南方电网",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "电网规划工程师",
+    "city": "广州",
+    "major": "电气工程/电力系统",
+    "type": "2027秋招",
+    "period": "7月15日-11月30日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "南方电网",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "数字化管理岗",
+    "city": "广州",
+    "major": "计算机/管理类",
+    "type": "2026秋招",
+    "period": "7月15日-11月30日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国石油天然气集团",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "油气田开发工程师",
+    "city": "北京",
+    "major": "石油工程/地质类",
+    "type": "2026秋招",
+    "period": "7月20日-10月31日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国石油天然气集团",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "信息管理岗",
+    "city": "北京",
+    "major": "计算机/信息管理",
+    "type": "2026秋招",
+    "period": "7月20日-10月31日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国石化",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "炼化工艺工程师",
+    "city": "北京",
+    "major": "化学工程/石油化工",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国石化",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "智慧油田数据分析师",
+    "city": "北京",
+    "major": "计算机/数据科学",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国海洋石油",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "海洋工程设计师",
+    "city": "深圳",
+    "major": "船舶/海洋工程",
+    "type": "2026秋招",
+    "period": "7月25日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国核工业集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "核工程与核技术工程师",
+    "city": "北京",
+    "major": "核工程/物理类",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国广核集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "核电运行工程师",
+    "city": "深圳",
+    "major": "核工程/电气工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国广核集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "信息安全管理岗",
+    "city": "深圳",
+    "major": "计算机/网络安全",
+    "type": "2026秋招",
+    "period": "7月20日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "福建省能源石化集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "石化工艺工程师",
+    "city": "福州",
+    "major": "化学工程/石油化工",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "福建省能源石化集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "电力系统规划岗",
+    "city": "福州",
+    "major": "电气工程/电力系统",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宝钢股份",
+    "badge": "中国500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "材料研发工程师",
+    "city": "上海",
+    "major": "材料科学/冶金工程",
+    "type": "2027春招",
+    "period": "7月15日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国五矿集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "矿业工程师",
+    "city": "北京",
+    "major": "采矿/地质工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家能源投资集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "煤炭清洁利用工程师",
+    "city": "北京",
+    "major": "化学工程/环境工程",
+    "type": "2026秋招",
+    "period": "7月15日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国华能集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "新能源发电工程师",
+    "city": "北京",
+    "major": "电气/新能源工程",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国大唐集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "风电场运维工程师",
+    "city": "北京",
+    "major": "电气/自动化",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国华电集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "热控自动化工程师",
+    "city": "北京",
+    "major": "自动化/热能动力",
+    "type": "2026秋招",
+    "period": "7月25日-10月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电建集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "水利水电工程师",
+    "city": "北京",
+    "major": "水利/土木工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家电投集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "光伏技术研发工程师",
+    "city": "北京",
+    "major": "新能源/材料科学",
+    "type": "2026秋招",
+    "period": "7月15日-10月15日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中煤能源",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "智能采矿工程师",
+    "city": "北京",
+    "major": "采矿/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国铝业",
+    "badge": "世界500强",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "轻金属研发工程师",
+    "city": "北京",
+    "major": "材料/冶金工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "金风科技",
+    "badge": "行业龙头",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "风电控制算法工程师",
+    "city": "北京",
+    "major": "电气/自动化",
+    "type": "2027春招",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "隆基绿能",
+    "badge": "行业龙头",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "光伏电池研发工程师",
+    "city": "西安",
+    "major": "材料/光伏工程",
+    "type": "2027春招",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国建筑集团",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "结构设计工程师",
+    "city": "北京",
+    "major": "土木/结构工程",
+    "type": "2027秋招",
+    "period": "7月1日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国建筑集团",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "BIM技术工程师",
+    "city": "北京",
+    "major": "土木/计算机",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国中铁",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "桥梁设计工程师",
+    "city": "北京",
+    "major": "土木/桥梁工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国中铁",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "隧道施工管理工程师",
+    "city": "成都",
+    "major": "土木/隧道工程",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国交建",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "港口航道工程师",
+    "city": "北京",
+    "major": "港口/海岸工程",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国铁建",
+    "badge": "世界500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "铁路信号工程师",
+    "city": "北京",
+    "major": "通信/信号工程",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "万科集团",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "管培生（商业管理方向）",
+    "city": "深圳",
+    "major": "管理/经济/工科类",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "万科集团",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "数字化产品经理",
+    "city": "深圳",
+    "major": "计算机/管理类",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "保利发展",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "建筑设计管培生",
+    "city": "广州",
+    "major": "建筑学/城市规划",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "碧桂园",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "智慧建造工程师",
+    "city": "佛山",
+    "major": "土木/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华润置地",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "投资拓展管培生",
+    "city": "深圳",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月15日-10月15日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "龙湖集团",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "仕官生（管培生）",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "顺丰速运",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "物流规划工程师",
+    "city": "深圳",
+    "major": "物流/工业工程",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "顺丰速运",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "无人机研发工程师",
+    "city": "深圳",
+    "major": "航空航天/计算机",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "京东物流",
+    "badge": "中国500强",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "智能仓储算法工程师",
+    "city": "北京",
+    "major": "计算机/自动化",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国远洋海运",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "航运管理培训生",
+    "city": "上海",
+    "major": "航运/物流/管理类",
+    "type": "2027春招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国东方航空",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "飞行签派员",
+    "city": "上海",
+    "major": "航空/交通运输",
+    "type": "2027春招",
+    "period": "8月1日-11月30日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国南方航空",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "市场营销岗",
+    "city": "广州",
+    "major": "管理/新闻传播类",
+    "type": "2027春招",
+    "period": "7月20日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国国航",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "机务维修工程师",
+    "city": "北京",
+    "major": "航空/机械工程",
+    "type": "2027春招",
+    "period": "8月1日-11月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "招商蛇口",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "产业地产管培生",
+    "city": "深圳",
+    "major": "管理/城市规划",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "菜鸟网络",
+    "badge": "独角兽",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "供应链算法工程师",
+    "city": "杭州",
+    "major": "计算机/运筹学",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中建科技",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "装配式建筑研发工程师",
+    "city": "深圳",
+    "major": "土木/建筑材料",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "申通地铁",
+    "badge": "国企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "地铁运营管理岗",
+    "city": "上海",
+    "major": "交通运输/管理类",
+    "type": "2027春招",
+    "period": "8月1日-11月15日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "欧莱雅中国",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "管培生（市场营销方向）",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "欧莱雅中国",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "电商运营专员",
+    "city": "上海",
+    "major": "营销/电子商务",
+    "type": "日常实习",
+    "period": "8月1日-11月30日",
+    "match": 88,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宝洁",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "品牌管理管培生",
+    "city": "广州",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 93,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宝洁",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "供应链管理培训生",
+    "city": "广州",
+    "major": "物流/供应链/工科类",
+    "type": "日常实习",
+    "period": "8月1日-11月15日",
+    "match": 90,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "联合利华",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "管培生（消费者洞察）",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "8月15日-11月30日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "联合利华",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "研发工程师",
+    "city": "上海",
+    "major": "化学/材料/食品科学",
+    "type": "日常实习",
+    "period": "8月15日-11月30日",
+    "match": 88,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "雀巢",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "管培生（销售方向）",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "日常实习",
+    "period": "8月1日-11月15日",
+    "match": 87,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "可口可乐",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "市场品牌管理培训生",
+    "city": "上海",
+    "major": "营销/管理类",
+    "type": "日常实习",
+    "period": "8月1日-11月30日",
+    "match": 86,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "百事公司",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "供应链管培生",
+    "city": "上海",
+    "major": "供应链/工科类",
+    "type": "日常实习",
+    "period": "8月15日-11月30日",
+    "match": 85,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "达能",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "电商运营管培生",
+    "city": "上海",
+    "major": "营销/电子商务",
+    "type": "日常实习",
+    "period": "9月1日-12月15日",
+    "match": 86,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "雅诗兰黛",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "市场营销管培生",
+    "city": "上海",
+    "major": "营销/管理类",
+    "type": "日常实习",
+    "period": "8月15日-11月30日",
+    "match": 89,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "LVMH",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "零售管理管培生",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "日常实习",
+    "period": "9月1日-12月31日",
+    "match": 90,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "安踏集团",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "品牌营销管培生",
+    "city": "厦门",
+    "major": "营销/管理类",
+    "type": "日常实习",
+    "period": "7月15日-10月20日",
+    "match": 85,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "李宁",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "产品设计师",
+    "city": "北京",
+    "major": "设计/美术类",
+    "type": "日常实习",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "伊利集团",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "研发工程师",
+    "city": "呼和浩特",
+    "major": "食品科学/生物工程",
+    "type": "日常实习",
+    "period": "7月15日-10月15日",
+    "match": 82,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蒙牛乳业",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "数字化运营专员",
+    "city": "北京",
+    "major": "计算机/市场营销",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "网易严选",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "商品运营专员",
+    "city": "杭州",
+    "major": "管理/营销类",
+    "type": "日常实习",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "优衣库",
+    "badge": "世界500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "管理培训生（UMC）",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "日常实习",
+    "period": "8月1日-11月15日",
+    "match": 85,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "迪卡侬",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "零售运动领队管培生",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "日常实习",
+    "period": "8月1日-11月30日",
+    "match": 84,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "瑞幸咖啡",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "门店运营管培生",
+    "city": "北京",
+    "major": "管理/服务类",
+    "type": "日常实习",
+    "period": "7月20日-10月20日",
+    "match": 80,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "泡泡玛特",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "IP运营专员",
+    "city": "北京",
+    "major": "设计/营销类",
+    "type": "日常实习",
+    "period": "7月15日-10月20日",
+    "match": 83,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "得物",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "商品鉴别研究员",
+    "city": "上海",
+    "major": "材料/奢侈品管理",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "名创优品",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "供应链管理培训生",
+    "city": "广州",
+    "major": "物流/供应链/管理类",
+    "type": "日常实习",
+    "period": "7月20日-10月31日",
+    "match": 81,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "喜茶",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "品牌营销专员",
+    "city": "深圳",
+    "major": "营销/设计类",
+    "type": "日常实习",
+    "period": "7月15日-10月15日",
+    "match": 82,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "恒瑞医药",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "临床研究监查员",
+    "city": "上海",
+    "major": "医学/药学/生物",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "恒瑞医药",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "药物研发工程师",
+    "city": "连云港",
+    "major": "药学/化学/生物",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "复星医药",
+    "badge": "中国500强",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "医药投资分析师",
+    "city": "上海",
+    "major": "金融/医药/生物",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "复星医药",
+    "badge": "中国500强",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "生物信息研究员",
+    "city": "上海",
+    "major": "生物信息/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国医药集团",
+    "badge": "央企",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "药品质量管理岗",
+    "city": "北京",
+    "major": "药学/化学/生物",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "药明康德",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "化学合成研究员",
+    "city": "上海",
+    "major": "化学/药学",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "药明康德",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "生物制药研发工程师",
+    "city": "上海",
+    "major": "生物/药学",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "迈瑞医疗",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "医疗器械研发工程师",
+    "city": "深圳",
+    "major": "生物医学工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "迈瑞医疗",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "算法工程师（影像方向）",
+    "city": "深圳",
+    "major": "计算机/人工智能",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 91,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "百济神州",
+    "badge": "独角兽",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "肿瘤药物研发科学家",
+    "city": "北京",
+    "major": "生物/药学/医学",
+    "type": "2027秋招",
+    "period": "7月20日-11月15日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "石药集团",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "制剂研发工程师",
+    "city": "石家庄",
+    "major": "药学/化学工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华东医药",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "医学联络官",
+    "city": "杭州",
+    "major": "医学/药学/生物",
+    "type": "2027秋招",
+    "period": "7月25日-10月25日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国农业科学院",
+    "badge": "科研院所",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "作物遗传育种研究员",
+    "city": "北京",
+    "major": "农学/生物/遗传学",
+    "type": "2027秋招",
+    "period": "9月1日-12月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国农业科学院",
+    "badge": "科研院所",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "农业信息化研究员",
+    "city": "北京",
+    "major": "计算机/农学",
+    "type": "2027秋招",
+    "period": "9月1日-12月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "牧原集团",
+    "badge": "中国500强",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "智能化养殖工程师",
+    "city": "南阳",
+    "major": "畜牧/自动化",
+    "type": "2027春招",
+    "period": "7月15日-10月15日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "万华化学",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "化工工艺工程师",
+    "city": "烟台",
+    "major": "化学工程/材料科学",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "万华化学",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "聚合物研发工程师",
+    "city": "烟台",
+    "major": "高分子/化学",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国中化",
+    "badge": "央企",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "化工新材料研发",
+    "city": "北京",
+    "major": "化学/材料科学",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "云南白药",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "中药研发工程师",
+    "city": "昆明",
+    "major": "中药学/药学",
+    "type": "2027春招",
+    "period": "7月20日-10月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华大基因",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "基因组学研究员",
+    "city": "深圳",
+    "major": "生物/遗传学/计算机",
+    "type": "2027秋招",
+    "period": "7月10日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华大基因",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "生物信息分析师",
+    "city": "深圳",
+    "major": "生物信息/统计/计算机",
+    "type": "2027秋招",
+    "period": "7月10日-10月20日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "同仁堂",
+    "badge": "央企",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "中医药产品经理",
+    "city": "北京",
+    "major": "中医药/管理类",
+    "type": "2027春招",
+    "period": "7月25日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "信达生物",
+    "badge": "独角兽",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "抗体药物研发工程师",
+    "city": "苏州",
+    "major": "生物/药学/免疫学",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "科兴生物",
+    "badge": "行业龙头",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "疫苗研发工程师",
+    "city": "北京",
+    "major": "生物/药学/医学",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中粮集团",
+    "badge": "央企",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "食品研发工程师",
+    "city": "北京",
+    "major": "食品科学/生物工程",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "央视",
+    "badge": "事业单位",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "新闻采编记者",
+    "city": "北京",
+    "major": "新闻传播/文科类",
+    "type": "日常实习",
+    "period": "10月1日-12月31日",
+    "match": 90,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "新华社",
+    "badge": "国家机关",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "全媒体记者",
+    "city": "北京",
+    "major": "新闻传播/文科类",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "人民日报",
+    "badge": "国家机关",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "新媒体编辑",
+    "city": "北京",
+    "major": "新闻传播/文科类",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "湖南广电",
+    "badge": "事业单位",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "节目策划编导",
+    "city": "长沙",
+    "major": "新闻传播/影视类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "浙江广电",
+    "badge": "事业单位",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "视频制作编辑",
+    "city": "杭州",
+    "major": "影视/新闻传播类",
+    "type": "2027秋招",
+    "period": "9月15日-12月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动（抖音）",
+    "badge": "世界500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "内容审核运营专员",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2027秋招",
+    "period": "6月10日-10月31日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动（抖音）",
+    "badge": "世界500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "创作者生态运营",
+    "city": "上海",
+    "major": "新闻传播/文科类",
+    "type": "暑期实习",
+    "period": "6月10日-10月31日",
+    "match": 85,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蓝色光标",
+    "badge": "中国500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "公关策划专员",
+    "city": "北京",
+    "major": "新闻传播/公关类",
+    "type": "日常实习",
+    "period": "7月15日-10月20日",
+    "match": 83,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "奥美广告",
+    "badge": "行业龙头",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "创意文案策划",
+    "city": "上海",
+    "major": "广告/文学/设计类",
+    "type": "日常实习",
+    "period": "8月1日-11月15日",
+    "match": 86,
+    "action": "投递实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "爱奇艺",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "推荐算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "芒果TV",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "影视内容策划",
+    "city": "长沙",
+    "major": "影视/文学/管理类",
+    "type": "暑期实习",
+    "period": "7月20日-10月20日",
+    "match": 84,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "腾讯视频",
+    "badge": "世界500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "内容运营经理",
+    "city": "深圳",
+    "major": "新闻传播/管理类",
+    "type": "2027秋招",
+    "period": "7月1日-10月15日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "喜马拉雅FM",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "音频内容编辑",
+    "city": "上海",
+    "major": "新闻传播/文学类",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 82,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "万豪国际",
+    "badge": "世界500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "管理培训生",
+    "city": "上海",
+    "major": "酒店管理/旅游管理",
+    "type": "2027春招",
+    "period": "8月1日-11月30日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "洲际酒店集团",
+    "badge": "世界500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "市场传讯管培生",
+    "city": "北京",
+    "major": "酒店管理/营销类",
+    "type": "2027春招",
+    "period": "8月15日-11月15日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "海底捞",
+    "badge": "中国500强",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "管培生（运营方向）",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2027春招",
+    "period": "7月1日-10月20日",
+    "match": 78,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "泡泡玛特",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "IP运营专员",
+    "city": "北京",
+    "major": "设计/营销类",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电影集团",
+    "badge": "央企",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "影视项目策划",
+    "city": "北京",
+    "major": "影视/文学/管理类",
+    "type": "2027秋招",
+    "period": "9月1日-12月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "央视国际网络",
+    "badge": "事业单位",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "新媒体技术工程师",
+    "city": "北京",
+    "major": "计算机/新闻传播",
+    "type": "2027秋招",
+    "period": "9月1日-12月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "新华网",
+    "badge": "国家机关",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "数据新闻记者",
+    "city": "北京",
+    "major": "新闻/数据科学",
+    "type": "2027秋招",
+    "period": "10月1日-12月31日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "抖音电商",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "直播运营专员",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "6月15日-10月31日",
+    "match": 83,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华润集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "管培生",
+    "city": "深圳",
+    "major": "不限专业",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "华润集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "金融管培生",
+    "city": "深圳",
+    "major": "金融/经济/管理类",
+    "type": "2026秋招",
+    "period": "7月1日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中信集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "管培生",
+    "city": "北京",
+    "major": "不限专业",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "招商局集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "管培生",
+    "city": "深圳",
+    "major": "管理/金融/工科类",
+    "type": "2026秋招",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中化集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "战略投资管培生",
+    "city": "北京",
+    "major": "金融/化工/管理类",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中粮集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "品牌管理培训生",
+    "city": "北京",
+    "major": "营销/管理/食品类",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国通用技术集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "机床研发工程师",
+    "city": "北京",
+    "major": "机械/自动化",
+    "type": "2027秋招",
+    "period": "7月20日-10月15日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国光大集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "环保技术研发岗",
+    "city": "北京",
+    "major": "环境工程/化学",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家开发投资集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "能源投资分析师",
+    "city": "北京",
+    "major": "金融/能源/经济",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国诚通控股",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "资本运营管培生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月25日-10月25日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国国新控股",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "基金管理培训生",
+    "city": "北京",
+    "major": "金融/经济/管理类",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电子科技集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "网络安全工程师",
+    "city": "北京",
+    "major": "计算机/网络安全",
+    "type": "2026秋招",
+    "period": "7月15日-10月20日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国航空工业集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "飞行器设计工程师",
+    "city": "北京",
+    "major": "航空航天/机械工程",
+    "type": "2026秋招",
+    "period": "7月20日-10月20日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国船舶集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "船舶电气工程师",
+    "city": "上海",
+    "major": "电气/自动化",
+    "type": "2026秋招",
+    "period": "7月20日-10月15日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国电子信息产业集团",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "显示技术研发工程师",
+    "city": "北京",
+    "major": "电子/光电工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "深圳证券交易所",
+    "badge": "事业单位",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "证券交易监管岗",
+    "city": "深圳",
+    "major": "金融/经济/法律类",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "上海证券交易所",
+    "badge": "事业单位",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "市场监管研究员",
+    "city": "上海",
+    "major": "金融/经济/统计类",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蚂蚁集团",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "风控算法工程师",
+    "city": "杭州",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月1日-10月20日",
+    "match": 90,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "微众银行",
+    "badge": "独角兽",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "区块链研发工程师",
+    "city": "深圳",
+    "major": "计算机/区块链",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "网商银行",
+    "badge": "独角兽",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "大数据风控分析师",
+    "city": "杭州",
+    "major": "数学/统计/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "TikTok",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "推荐算法工程师（海外）",
+    "city": "上海",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月1日-10月31日",
+    "match": 92,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "SAP",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "解决方案顾问",
+    "city": "上海",
+    "major": "计算机/管理类",
+    "type": "2027秋招",
+    "period": "8月1日-11月15日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "甲骨文",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "数据库研发工程师",
+    "city": "北京",
+    "major": "计算机/数据库",
+    "type": "2027秋招",
+    "period": "8月1日-11月30日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "三星电子",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "半导体工艺工程师",
+    "city": "西安",
+    "major": "微电子/材料科学",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "SK海力士",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "存储芯片研发工程师",
+    "city": "上海",
+    "major": "微电子/集成电路",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 89,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "台积电",
+    "badge": "世界500强",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "制程工程师",
+    "city": "上海",
+    "major": "微电子/材料科学",
+    "type": "2027秋招",
+    "period": "7月15日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国烟草总公司",
+    "badge": "央企",
+    "industry": "综合性企业集团",
+    "job": "烟草质量检测研究员",
+    "city": "北京",
+    "major": "化学/食品科学",
+    "type": "2026秋招",
+    "period": "8月1日-11月30日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "国家电力投资集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "氢能研发工程师",
+    "city": "北京",
+    "major": "化学/新能源",
+    "type": "2027秋招",
+    "period": "7月25日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中车株洲电力机车",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "列车牵引系统工程师",
+    "city": "株洲",
+    "major": "电气工程/自动化",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国商飞",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "飞机结构设计工程师",
+    "city": "上海",
+    "major": "航空航天/机械工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 92,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国商飞",
+    "badge": "央企",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "航电系统工程师",
+    "city": "上海",
+    "major": "电气/计算机",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 90,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "保利地产",
+    "badge": "央企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "建筑设计管培生",
+    "city": "广州",
+    "major": "建筑学/土木工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "合生元",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "营养品研发工程师",
+    "city": "广州",
+    "major": "食品/营养学",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "农夫山泉",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "品牌营销管培生",
+    "city": "杭州",
+    "major": "营销/管理类",
+    "type": "2027秋招",
+    "period": "7月20日-10月15日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "字节跳动（抖音电商）",
+    "badge": "世界500强",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "电商产品经理",
+    "city": "上海",
+    "major": "不限专业",
+    "type": "暑期实习",
+    "period": "6月15日-10月31日",
+    "match": 88,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "京东健康",
+    "badge": "独角兽",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "互联网医院产品经理",
+    "city": "北京",
+    "major": "医疗/计算机/管理类",
+    "type": "2027秋招",
+    "period": "7月10日-10月15日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "阿里健康",
+    "badge": "独角兽",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "医药电商运营专员",
+    "city": "杭州",
+    "major": "医药/营销类",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "平安好医生",
+    "badge": "独角兽",
+    "industry": "化工-生物-制药-医疗-农林-畜牧",
+    "job": "AI医疗产品经理",
+    "city": "上海",
+    "major": "计算机/医学",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蓝月亮",
+    "badge": "中国500强",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "市场策划管培生",
+    "city": "广州",
+    "major": "营销/管理类",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "元气森林",
+    "badge": "独角兽",
+    "industry": "消费品-零售-服装-家具-贸易",
+    "job": "新品研发工程师",
+    "city": "北京",
+    "major": "食品科学/生物工程",
+    "type": "2027秋招",
+    "period": "7月15日-10月15日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "广州地铁",
+    "badge": "国企",
+    "industry": "建筑-房地产-交通-物流",
+    "job": "机电工程师",
+    "city": "广州",
+    "major": "电气/机械工程",
+    "type": "2027春招",
+    "period": "8月1日-11月15日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国邮政储蓄银行",
+    "badge": "央企",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "总行信息技术岗",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "2027春招",
+    "period": "7月15日-10月31日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "兴业银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "绿色金融研究员",
+    "city": "福州",
+    "major": "金融/环境/经济",
+    "type": "2027春招",
+    "period": "7月20日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "北京银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "数据治理专员",
+    "city": "北京",
+    "major": "计算机/统计类",
+    "type": "2027春招",
+    "period": "7月25日-10月25日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "上海银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "金融科技产品经理",
+    "city": "上海",
+    "major": "计算机/管理类",
+    "type": "2027春招",
+    "period": "7月20日-10月20日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "南京银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "零售银行管培生",
+    "city": "南京",
+    "major": "金融/经济/管理类",
+    "type": "2027春招",
+    "period": "8月1日-10月31日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "宁波银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "金融科技工程师",
+    "city": "宁波",
+    "major": "计算机/软件工程",
+    "type": "2027春招",
+    "period": "8月1日-10月31日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "杭州银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "零售业务培训生",
+    "city": "杭州",
+    "major": "金融/经济/管理类",
+    "type": "2027春招",
+    "period": "8月15日-11月15日",
+    "match": 81,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "成都银行",
+    "badge": "中国500强",
+    "industry": "银行-证券-基金-保险-期货",
+    "job": "对公业务培训生",
+    "city": "成都",
+    "major": "金融/经济/管理类",
+    "type": "2027春招",
+    "period": "8月15日-11月30日",
+    "match": 80,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "滴滴自动驾驶",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "激光感知算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月1日-10月15日",
+    "match": 90,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "Momenta",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "自动驾驶规划算法",
+    "city": "苏州",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 89,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "文远知行",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "L4级自动驾驶工程师",
+    "city": "广州",
+    "major": "计算机/自动化",
+    "type": "暑期实习",
+    "period": "7月10日-10月20日",
+    "match": 88,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "黑芝麻智能",
+    "badge": "独角兽",
+    "industry": "制造业-汽车-电子-电器-机械",
+    "job": "自动驾驶芯片设计",
+    "city": "武汉",
+    "major": "微电子/计算机",
+    "type": "暑期实习",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "蔚来能源",
+    "badge": "独角兽",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "换电站技术研发工程师",
+    "city": "上海",
+    "major": "电气/自动化",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "阳光电源",
+    "badge": "行业龙头",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "光伏逆变器研发工程师",
+    "city": "合肥",
+    "major": "电气/电力电子",
+    "type": "2027秋招",
+    "period": "7月15日-10月20日",
+    "match": 88,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "远景科技集团",
+    "badge": "独角兽",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "储能系统工程师",
+    "city": "上海",
+    "major": "电气/新能源",
+    "type": "2027秋招",
+    "period": "7月20日-10月31日",
+    "match": 87,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "天合光能",
+    "badge": "行业龙头",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "光伏组件研发工程师",
+    "city": "常州",
+    "major": "材料/光电工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "中国能建",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "新能源规划设计工程师",
+    "city": "北京",
+    "major": "电力/新能源",
+    "type": "2026秋招",
+    "period": "7月25日-10月20日",
+    "match": 83,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "深圳能源集团",
+    "badge": "央企",
+    "industry": "石油-钢铁-电力-能源-煤矿",
+    "job": "清洁能源研发工程师",
+    "city": "深圳",
+    "major": "电气/新能源",
+    "type": "2027秋招",
+    "period": "7月20日-10月15日",
+    "match": 82,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "BOSS直聘",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "后端开发工程师",
+    "city": "北京",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "得物App",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "前端开发工程师",
+    "city": "上海",
+    "major": "计算机/软件工程",
+    "type": "2027秋招",
+    "period": "7月20日-10月20日",
+    "match": 85,
+    "action": "立即投递",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "知乎",
+    "badge": "独角兽",
+    "industry": "互联网-电子商务-计算机软件-通信",
+    "job": "推荐算法工程师",
+    "city": "北京",
+    "major": "计算机/人工智能",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 86,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "虎牙直播",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "流媒体技术工程师",
+    "city": "广州",
+    "major": "计算机/流媒体",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 84,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "斗鱼直播",
+    "badge": "独角兽",
+    "industry": "媒体广告-公关文化影视-餐饮-酒店",
+    "job": "前端开发工程师",
+    "city": "武汉",
+    "major": "计算机/软件工程",
+    "type": "暑期实习",
+    "period": "7月20日-10月15日",
+    "match": 83,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  },
+  {
+    "company": "猿辅导",
+    "badge": "独角兽",
+    "industry": "国家机关-高校-研究所-事业单位-教育",
+    "job": "AI教研工程师",
+    "city": "北京",
+    "major": "计算机/教育类",
+    "type": "暑期实习",
+    "period": "7月15日-10月20日",
+    "match": 85,
+    "action": "申请实习",
+    "actionType": "apply",
+    "url": "",
+    "source": "校招官网"
+  }
+];
+var allNews=[
+  {
+    "cat": "扩招",
+    "company": "字节跳动",
+    "badge": "世界500强",
+    "title": "字节跳动2025下半年大模型团队大规模扩招，AI方向岗位增加300%",
+    "content": "字节跳动旗下豆包大模型团队启动下半年大规模招聘计划，覆盖算法工程师、NLP研究员、推理优化工程师等核心岗位。据悉，本轮扩招涉及北京、上海、深圳三地研发中心，新增岗位超过1200个，重点面向有Transformer架构经验的中高级人才。",
+    "impact": "大模型赛道持续火热，建议求职者重点补充LLM微调、推理加速、多模态方向的项目经验，面试时展示对开源模型（如LLaMA、Qwen）的深入理解。",
+    "source": "36氪",
+    "time": "1小时前"
+  },
+  {
+    "cat": "校招",
+    "company": "美团",
+    "badge": "世界500强",
+    "title": "美团2026届秋季校园招聘正式启动，技术类岗位占比超七成",
+    "content": "美团正式发布2026届秋招计划，开放岗位超过5000个，其中后端开发、算法、数据工程等技术类岗位占比超过70%。此次校招覆盖北京、上海、成都、广州等多个城市，新增自动驾驶配送、无人机调度等前沿业务方向的校招名额。",
+    "impact": "秋招提前批窗口期已到，建议应届生尽早投递。美团技术面试注重算法基础和系统设计能力，建议提前刷LeetCode中等难度以上题目，并准备分布式系统相关知识点。",
+    "source": "美团招聘官方公众号",
+    "time": "2小时前"
+  },
+  {
+    "cat": "校招",
+    "company": "腾讯",
+    "badge": "世界500强",
+    "title": "腾讯启动2026届校招'青云计划'，AI Lab专项招聘50人",
+    "content": "腾讯宣布2026届校园招聘推出'青云计划'高端人才专项，由AI Lab牵头，计划在全球范围内招聘50名顶尖AI研究人才。入选者将获得百万级年薪、独立研究课题及直通T3/T4级别的快速晋升通道，研究方向涵盖大语言模型、计算机视觉、强化学习。",
+    "impact": "顶尖AI校招专项竞争激烈，建议有志于AI研究的同学尽早发表高质量论文（ACL/NeurIPS/CVPR等），并在GitHub维护有影响力的开源项目。",
+    "source": "腾讯招聘",
+    "time": "3小时前"
+  },
+  {
+    "cat": "新业务",
+    "company": "阿里巴巴",
+    "badge": "世界500强",
+    "title": "阿里云发布通义千问新一代企业级大模型，加速政企市场渗透",
+    "content": "阿里云正式发布通义千问企业级大模型2.5版本，在代码生成、多语言理解、金融合规等垂直领域表现大幅提升。同时推出'模型即服务'平台，支持企业一键部署私有化大模型，并与多家国有银行、三甲医院达成战略合作协议。",
+    "impact": "云+AI融合是互联网大厂核心战略，建议求职者关注云计算与大模型的结合方向，学习Kubernetes部署、模型服务化（如vLLM/Triton）等实操技能。",
+    "source": "阿里云官方",
+    "time": "5小时前"
+  },
+  {
+    "cat": "扩招",
+    "company": "拼多多",
+    "badge": "世界500强",
+    "title": "拼多多Temu海外业务极速扩张，全球运营团队岗位翻倍增长",
+    "content": "拼多多旗下跨境电商平台Temu业务版图已覆盖全球超过60个国家和地区，公司宣布全球运营、供应链管理、海外市场拓展团队规模将在今年内翻倍。新增岗位包括海外品类运营、跨境物流调度、多语言客服管理、海外合规法务等，工作地点涵盖深圳、广州及海外多个城市。",
+    "impact": "跨境电商是当前互联网行业增长最快的赛道之一，建议求职者关注跨境支付、海外合规、本地化运营等方向，英语能力将成为重要加分项。",
+    "source": "晚点LatePost",
+    "time": "8小时前"
+  },
+  {
+    "cat": "新业务",
+    "company": "华为",
+    "badge": "世界500强",
+    "title": "华为发布盘古大模型3.0，全面进军工业AI检测领域",
+    "content": "华为云正式发布盘古大模型3.0版本，首次将大模型能力深度应用于工业质检、智能制造缺陷检测场景。新模型在电子元件检测、汽车零部件瑕疵识别等场景的准确率达到99.2%，已与宁德时代、比亚迪等制造企业签署落地合作协议。",
+    "impact": "工业AI是大模型落地的重要方向，具备计算机视觉+工业制造知识的复合型人才将非常抢手，建议关注缺陷检测、产线自动化等细分领域。",
+    "source": "华为云官方",
+    "time": "10小时前"
+  },
+  {
+    "cat": "政策",
+    "company": "比亚迪",
+    "badge": "中国500强",
+    "title": "国家发改委发布新能源汽车产业新政策，比亚迪获首批智能制造示范认定",
+    "content": "国家发改委联合工信部发布《新能源汽车产业高质量发展指导意见》，提出到2027年新能源汽车年产销突破1500万辆目标。比亚迪作为首批获得国家级智能制造示范企业认定的车企，将在电池回收利用、智能网联汽车标准制定中承担核心角色。",
+    "impact": "新能源汽车政策红利持续释放，车企及上下游产业链将迎来大量招聘需求。建议求职者关注电池技术、智能驾驶、车联网通信等方向。",
+    "source": "国家发改委官网",
+    "time": "12小时前"
+  },
+  {
+    "cat": "扩招",
+    "company": "小红书",
+    "badge": null,
+    "title": "小红书商业化团队急速扩充，广告与电商业务岗位增幅超200%",
+    "content": "小红书宣布商业化团队全面升级，广告销售、品牌营销策划、电商运营三大方向岗位需求激增。公司计划在年内将商业化团队规模扩大至3000人以上，重点招聘具有品牌方资源或4A公司背景的资深营销人才，以及熟悉内容电商转化链路的运营专家。",
+    "impact": "内容平台的商业化变现是行业焦点，建议有志于互联网商业化方向的同学补充广告投放（如巨量引擎、磁力引擎）实操经验和数据归因分析能力。",
+    "source": "界面新闻",
+    "time": "14小时前"
+  },
+  {
+    "cat": "校招",
+    "company": "B站",
+    "badge": null,
+    "title": "B站2026届校招开放AIGC内容方向专项岗位，聚焦AI视频生成技术",
+    "content": "哔哩哔哩2026届秋季校招新增AIGC内容技术专项，开放AI视频生成算法工程师、虚拟数字人技术研究员、智能剪辑系统开发工程师等岗位。该专项与B站创作者生态深度结合，入选者将参与AI辅助创作工具的研发，直接服务千万级内容创作者。",
+    "impact": "AIGC+内容平台是前沿方向，建议求职者关注视频生成模型（如Sora、Runway）、数字人驱动技术等方向，并在项目中展示多模态AI能力。",
+    "source": "B站校园招聘",
+    "time": "16小时前"
+  },
+  {
+    "cat": "校招",
+    "company": "京东",
+    "badge": "世界500强",
+    "title": "京东物流2026校招推出'供应链天才'计划，培养智能物流技术领军人才",
+    "content": "京东物流正式启动2026届'供应链天才'高端校招计划，面向全球顶尖高校招聘智能仓储、无人配送、供应链优化算法方向的核心人才。入选者将进入为期18个月的轮岗培养体系，由京东物流CTO亲自带教，参与亚洲一号无人仓核心技术攻关。",
+    "impact": "智能物流是电商下半场竞争的核心，建议求职者关注运筹优化、路径规划、仓储调度算法，以及AGV/AMR机器人控制等方向的技术积累。",
+    "source": "京东物流招聘",
+    "time": "1天前"
+  },
+  {
+    "cat": "新业务",
+    "company": "顺丰",
+    "badge": "世界500强",
+    "title": "顺丰航空开通第10条国际货运航线，加速东南亚跨境电商物流布局",
+    "content": "顺丰航空正式开通深圳至越南胡志明市的定期全货运航线，这是顺丰航空今年开通的第10条国际航线。截至目前，顺丰已建成覆盖东南亚主要国家的航空物流网络，日均处理跨境电商包裹量突破500万件，与Shopee、Lazada等平台达成深度合作。",
+    "impact": "国际物流与跨境电商紧密关联，顺丰等物流巨头的海外扩张将催生大量供应链管理和国际贸易人才需求。",
+    "source": "顺丰集团官方",
+    "time": "1天前"
+  },
+  {
+    "cat": "趋势",
+    "company": "招商银行",
+    "badge": "世界500强",
+    "title": "招商银行年报披露：金融科技投入占比持续提升至营收6.8%",
+    "content": "招商银行发布2025年度报告，全年金融科技投入达到187亿元，占营业收入的6.8%，连续五年保持增长。重点投入方向包括AI智能风控、数字化财富管理、区块链跨境支付等。报告显示，招行技术团队已超万人规模，2026年计划继续扩招大模型和AI工程方向人才。",
+    "impact": "银行数字化转型加速，传统金融机构对技术人才的需求持续增长。建议关注智能风控、量化交易、区块链等金融科技方向，同时补充金融行业基础知识。",
+    "source": "招商银行年报",
+    "time": "1天前"
+  },
+  {
+    "cat": "校招",
+    "company": "工商银行",
+    "badge": "世界500强",
+    "title": "工商银行2026届校招规模创历史新高，数字化人才专项招聘3000人",
+    "content": "中国工商银行宣布2026届校园招聘总规模突破2万人，其中数字化人才专项计划招聘3000人，覆盖金融科技、数据分析、网络安全、AI工程等方向。工行还首次开放'金融大模型研究员'校招岗位，由工行金融科技研究院直接招聘培养。",
+    "impact": "国有大行校招规模庞大，竞争相对互联网大厂略低，是稳妥选择。建议关注银行科技岗的笔试题型（行测+专业知识），提前准备数据结构和数据库相关面试题。",
+    "source": "工商银行招聘官网",
+    "time": "1天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "中国平安",
+    "badge": "世界500强",
+    "title": "中国平安AI医疗团队大规模扩招，招聘医学影像AI算法专家百余人",
+    "content": "中国平安旗下平安好医生宣布AI医疗团队大幅扩招，计划在全国范围内招聘100名以上医学影像AI算法专家。重点招聘方向包括CT/MRI影像智能分析、病理切片AI辅助诊断、药物分子设计等。此次扩招是平安'医疗科技2030'战略的重要组成部分。",
+    "impact": "AI+医疗健康是高壁垒、高回报的交叉领域，建议具有医学或生物背景的同学积极转型AI方向，复合型人才在医疗AI领域极具竞争力。",
+    "source": "平安集团官方",
+    "time": "1天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "网易",
+    "badge": "世界500强",
+    "title": "网易游戏《燕云十六声》上线爆火，团队紧急扩招200人应对产能需求",
+    "content": "网易旗下开放世界武侠游戏《燕云十六声》正式上线首月注册用户突破3000万，服务器多次扩容。为应对后续内容更新和DLC开发需求，网易游戏宣布紧急扩招200人，涵盖游戏策划、3D美术、Unity/UE引擎开发、服务端架构等核心岗位。",
+    "impact": "游戏行业回暖信号明显，头部游戏大厂用人需求旺盛。建议游戏方向求职者完善个人作品集，重点展示Shader开发、关卡设计或系统策划方面的实战能力。",
+    "source": "网易招聘",
+    "time": "1天前"
+  },
+  {
+    "cat": "趋势",
+    "company": "快手",
+    "badge": "中国500强",
+    "title": "快手AI数字人直播业务日均GMV突破5000万，行业报告称将重塑电商格局",
+    "content": "快手电商发布AI数字人直播业务最新数据，日均GMV已突破5000万元，覆盖服饰、美妆、食品等核心品类。第三方行业报告指出，AI数字人直播模式正在重塑中小商家的电商经营方式，预计2026年市场规模将达到200亿元，催生大量AI训练师、数字人内容运营等新岗位。",
+    "impact": "AI数字人是电商行业的新风口，相关技术岗位（如TTS/语音合成、实时渲染、虚拟人驱动）和运营岗位需求将快速增长。",
+    "source": "快手电商",
+    "time": "2天前"
+  },
+  {
+    "cat": "校招",
+    "company": "新东方",
+    "badge": "中国500强",
+    "title": "新东方2026校招启动'未来教育家'计划，教育科技岗位需求增长明显",
+    "content": "新东方教育科技集团发布2026届'未来教育家'校招计划，开放教师培训、课程产品研发、教育AI产品经理、在线学习平台开发等超过2000个岗位。其中教育科技方向岗位同比增长35%，涵盖自适应学习算法、AI作文批改、智能题库推荐等前沿领域。",
+    "impact": "教育行业在'双减'后加速数字化转型，教育科技方向值得重点关注。建议教育学背景的同学补充Python和数据分析技能，技术背景的同学了解教育行业痛点。",
+    "source": "新东方招聘",
+    "time": "2天前"
+  },
+  {
+    "cat": "政策",
+    "company": "滴滴",
+    "badge": null,
+    "title": "交通运输部发布自动驾驶商业化运营新规，滴滴自动驾驶获批扩大测试范围",
+    "content": "交通运输部正式发布《自动驾驶汽车商业化运营管理办法（试行）》，明确L4级自动驾驶车辆可在指定区域内开展全无人商业运营。滴滴自动驾驶获得北京、上海、广州三地扩大测试许可，计划在2026年底前实现超过500辆无人车的常态化运营。",
+    "impact": "自动驾驶政策松绑将推动行业进入商业化快车道，相关岗位需求将显著增加。建议关注感知算法、规划控制、SLAM、高精地图等自动驾驶核心技术方向。",
+    "source": "交通运输部官网",
+    "time": "2天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "携程",
+    "badge": "世界500强",
+    "title": "携程国际化业务高歌猛进，海外多语言技术团队招聘规模扩大三倍",
+    "content": "携程集团国际业务持续高速增长，海外OTA平台Trip.com月活用户突破1.5亿。为支撑全球化战略，携程宣布将海外多语言技术团队规模扩大至现有三倍，重点招聘日语、韩语、东南亚小语种方向的产品经理和本地化运营专家，以及具备全球支付系统架构经验的高级工程师。",
+    "impact": "旅游行业复苏强劲，国际化是携程核心增长引擎。多语言能力和国际视野将成为差异化竞争优势，建议外语专业同学关注互联网出海方向的产品运营岗位。",
+    "source": "携程集团",
+    "time": "2天前"
+  },
+  {
+    "cat": "校招",
+    "company": "大疆",
+    "badge": null,
+    "title": "大疆2026届校招聚焦无人机与机器人方向，嵌入式开发岗位需求旺盛",
+    "content": "大疆创新发布2026届校园招聘计划，重点招聘嵌入式软件工程师、飞控算法工程师、机器人视觉导航研究员、电机驱动硬件工程师等岗位。本轮校招尤其看重具有RoboMaster参赛经验或机器人实验室背景的候选人，部分岗位年薪起薪超过40万元。",
+    "impact": "大疆在无人机和机器人领域持续领先，嵌入式和机器人方向是硬件+软件的黄金交叉点。建议相关方向同学夯实C/C++基础，积累RTOS和Linux驱动开发经验。",
+    "source": "大疆招聘",
+    "time": "3天前"
+  },
+  {
+    "cat": "校招",
+    "company": "蔚来",
+    "badge": "中国500强",
+    "title": "蔚来汽车2026校招发布'智能驾驶星'计划，校招生最高可享期权激励",
+    "content": "蔚来汽车宣布2026届校园招聘推出'智能驾驶星'高端人才计划，面向全球Top50高校招聘自动驾驶感知、规划决策、仿真平台开发等方向的应届毕业生。入选者除基础年薪外，还可获得最高价值30万元的期权激励包，以及蔚来旗舰车型ET9的一年免费使用权。",
+    "impact": "造车新势力在智能驾驶领域持续重金投入，对应届生的吸引力不断增强。建议求职者补充自动驾驶系统架构知识，了解BEV感知、端到端驾驶等前沿技术。",
+    "source": "蔚来汽车招聘",
+    "time": "3天前"
+  },
+  {
+    "cat": "新业务",
+    "company": "理想汽车",
+    "badge": "中国500强",
+    "title": "理想汽车发布端到端智能驾驶3.0系统，自研算力平台全面量产上车",
+    "content": "理想汽车正式发布自研端到端智能驾驶系统AD Max 3.0，该系统基于理想自研的'太极'智驾芯片，可实现城市NOA、自动泊车、无图导航等全场景智驾功能。首批搭载车型已实现量产交付，公司透露正在筹建第二智驾研发中心，选址武汉光谷。",
+    "impact": "端到端智驾成为行业共识，车企对AI芯片设计和自动驾驶系统工程人才的需求持续旺盛。建议关注端到端训练框架、车规级芯片设计等方向。",
+    "source": "理想汽车官方",
+    "time": "3天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "米哈游",
+    "badge": null,
+    "title": "米哈游全球化研发中心落地新加坡，海外技术团队大举招聘",
+    "content": "米哈游宣布在新加坡设立全球化研发中心，计划在未来两年内组建超过500人的海外研发团队。新中心将承担《原神》《崩坏：星穹铁道》等产品的全球服务器架构优化、多语言本地化技术研发及AI辅助美术生成工具开发。招聘涵盖全栈工程师、图形学研究员、TA（技术美术）等岗位。",
+    "impact": "游戏出海催生大量海外岗位机会，技术美术（TA）是当前游戏行业最紧缺的岗位之一。建议有美术+编程双重能力的同学重点准备TA方向的作品集。",
+    "source": "米哈游招聘",
+    "time": "3天前"
+  },
+  {
+    "cat": "校招",
+    "company": "SHEIN",
+    "badge": null,
+    "title": "SHEIN 2026校招面向全球开放1500个岗位，供应链数字化方向占比最高",
+    "content": "跨境电商巨头SHEIN启动2026届全球校园招聘，开放超过1500个岗位，工作地点涵盖广州、深圳、新加坡、洛杉矶。其中供应链数字化工程师、智能仓储系统开发、需求预测算法工程师等方向占比最高，超过40%。公司还推出'全球管培生计划'，面向Top100高校招聘管理方向人才。",
+    "impact": "SHEIN的供应链数字化能力是其核心竞争力，相关岗位具有较高技术含量和成长空间。建议补充供应链管理理论知识和运筹优化算法基础。",
+    "source": "SHEIN招聘官网",
+    "time": "4天前"
+  },
+  {
+    "cat": "政策",
+    "company": "中国移动",
+    "badge": "世界500强",
+    "title": "工信部发布6G技术发展路线图，中国移动牵头多项关键技术攻关项目",
+    "content": "工信部正式发布《6G技术研发与应用发展路线图（2025-2030）》，明确6G关键技术研发时间表。中国移动作为牵头单位，负责太赫兹通信、通感一体化、星地融合网络等核心攻关项目。公司宣布将组建千人级6G研发团队，并面向社会开放联合实验室合作计划。",
+    "impact": "6G研发已进入实质性推进阶段，通信行业将迎来新一轮技术人才争夺。建议通信/电子专业同学关注太赫兹、ISAC（通感一体化）等前沿方向，积累信号处理和协议开发经验。",
+    "source": "工信部官网",
+    "time": "4天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "宁德时代",
+    "badge": "中国500强",
+    "title": "宁德时代研发投入再创新高，固态电池团队全球范围扩招500人",
+    "content": "动力电池巨头宁德时代2025年研发投入达到260亿元，同比增长25%。公司宣布固态电池研发团队将在全球范围内扩招500名研究人员，重点招聘电化学材料科学家、电池安全仿真工程师、先进封装工艺专家等岗位。宁德时代位于德国图林根州的欧洲研发中心也同步开放大量职位。",
+    "impact": "固态电池是新能源产业的下一代核心技术，相关研发岗位待遇优厚。建议材料/化学专业同学关注电池领域，技术背景同学了解电池管理系统（BMS）开发。",
+    "source": "宁德时代官方",
+    "time": "4天前"
+  },
+  {
+    "cat": "校招",
+    "company": "科大讯飞",
+    "badge": "中国500强",
+    "title": "科大讯飞2026校招推出'星火计划'，语音与自然语言处理方向岗位大增",
+    "content": "科大讯飞宣布2026届秋招推出'星火计划'高端人才专项，重点招聘语音识别算法工程师、语音合成研究员、自然语言理解专家、多语种AI研究员等岗位。本轮校招规模较去年增长50%，西安、合肥、北京三地同步招聘，入选'星火计划'的同学将获得讯飞研究院的直通培养机会。",
+    "impact": "语音交互是AI应用落地的重要入口，科大讯飞在中文语音领域持续领先。建议有信号处理、声学背景的同学重点关注语音AI方向，积累端侧部署和低功耗优化经验。",
+    "source": "科大讯飞招聘",
+    "time": "5天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "安踏",
+    "badge": "中国500强",
+    "title": "安踏数字化战略全面提速，供应链与零售科技团队大规模扩招",
+    "content": "安踏集团宣布全面推进数字化转型战略，计划在年内将科技团队规模扩大至2000人。重点招聘方向包括智慧供应链系统开发、门店数字化管理平台架构、消费者数据分析与精准营销系统等。安踏还将设立'运动科技实验室'，研发运动表现大数据分析、智能穿戴设备联动等创新产品。",
+    "impact": "传统消费品牌数字化转型带来大量科技岗位，且竞争相对互联网公司较温和。建议关注零售行业数字化解决方案，了解ERP、CRM、POS等系统的架构设计。",
+    "source": "安踏集团官方",
+    "time": "5天前"
+  },
+  {
+    "cat": "扩招",
+    "company": "药明康德",
+    "badge": "中国500强",
+    "title": "药明康德AI药物研发平台产能扩充，计算化学与生物信息学岗位需求激增",
+    "content": "药明康德宣布旗下AI药物发现平台 capacity 全面扩容，计划招聘超过200名计算化学家、生物信息学工程师和AI辅助药物设计研究员。新岗位将服务于全球Top20制药公司的创新药研发项目，重点运用深度学习进行分子生成、靶点预测、临床试验数据分析等前沿研究。",
+    "impact": "AI制药是医药行业最具前景的方向之一，计算+生物的复合型人才极其稀缺。建议有生物/药学背景的同学学习深度学习框架，有AI背景的同学了解药物发现基础知识。",
+    "source": "药明康德官方",
+    "time": "5天前"
+  }
+]
+;
+var currentTab=0,currentIndustry='\u5168\u90e8',currentTimeFilter='all',currentNewsCat='\u5168\u90e8';
+var jobsPageNum=1,jobsPerPage=20,bookmarks={};
+var streak=parseInt(localStorage.getItem('od_streak')||'0');
+var checkedTasks=JSON.parse(localStorage.getItem('od_tasks')||'[]');
+var modalCallback=null;
+(function(){var n=new Date(),h=n.getHours(),g=h<6?'\u591c\u6df1\u4e86':h<12?'\u4e0a\u5348\u597d':h<18?'\u4e0b\u5348\u597d':'\u665a\u4e0a\u597d';
+document.getElementById('greeting').textContent=g+'\uff0c\u6c42\u804c\u4eba';
+var d=['\u65e5','\u4e00','\u4e8c','\u4e09','\u56db','\u4e94','\u516d'];
+document.getElementById('dateStr').textContent=n.getFullYear()+'\u5e74'+(n.getMonth()+1)+'\u6708'+n.getDate()+'\u65e5 \u661f\u671f'+d[n.getDay()];
+renderHomeJobs();renderHomeNews();renderJobsList();renderNewsList();renderCheckinTasks();
+document.getElementById('streakNum').textContent=streak;})();
+function switchTab(i){if(i===5){showSettings();return;}document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.getElementById('page'+i).classList.add('active');document.querySelectorAll('.tab-item').forEach(function(t){t.classList.remove('active');});var t=document.querySelector('.tab-item[data-tab="'+i+'"]');if(t)t.classList.add('active');currentTab=i;document.getElementById('tabBar').style.display='flex';var p=document.getElementById('page'+i);if(p)p.scrollTop=0;}
+function renderHomeJobs(){var j=allJobs.filter(function(j){return j.period==='\u4eca\u65e5\u65b0\u589e';}).slice(0,5);var h='';j.forEach(function(j){h+=buildJobCard(j);});document.getElementById('homeJobs').innerHTML=h;}
+function renderHomeNews(){var h='',c={'\u6269\u62db':'#ff6b6b','\u6821\u62db':'#4ecdc4','\u65b0\u4e1a\u52a1':'#4F6BF6','\u653f\u7b56':'#ff9a56','\u8d8b\u52bf':'#7C5CFC'};allNews.slice(0,3).forEach(function(n){var cl=c[n.cat]||'#4F6BF6';h+='<div class="news-mini" onclick="switchTab(2)"><div class="nm-badge" style="background:'+cl+'">'+escH(n.company.substring(0,2))+'</div><div class="nm-text"><h4>'+escH(n.title)+'</h4><p>'+escH(n.source)+' &middot; '+escH(n.time)+'</p></div></div>';});document.getElementById('homeNews').innerHTML=h;}
+function setIndustry(el,ind){currentIndustry=ind;document.querySelectorAll('#industryTabs .filter-tab').forEach(function(t){t.classList.remove('active');});el.classList.add('active');jobsPageNum=1;renderJobsList();}
+function setTimeFilter(el,f){currentTimeFilter=f;document.querySelectorAll('.time-btn').forEach(function(t){t.classList.remove('active');});el.classList.add('active');jobsPageNum=1;renderJobsList();}
+function getFilteredJobs(){var j=allJobs;if(currentIndustry!=='\u5168\u90e8')j=j.filter(function(x){return x.industry===currentIndustry;});if(currentTimeFilter==='\u4eca\u65e5\u65b0\u589e')j=j.filter(function(x){return x.period==='\u4eca\u65e5\u65b0\u589e';});else if(currentTimeFilter==='\u8fd17\u5929')j=j.filter(function(x){return x.period==='\u4eca\u65e5\u65b0\u589e'||x.period==='\u8fd17\u5929';});return j;}
+function renderJobsList(){var j=getFilteredJobs();document.getElementById('jobsCount').textContent=j.length;var e=jobsPageNum*jobsPerPage,s=j.slice(0,e),h='';s.forEach(function(j,i){h+=buildJobCard(j,i);});document.getElementById('jobsList').innerHTML=h;document.getElementById('loadMore').style.display=(e>=j.length)?'none':'block';}
+function loadMoreJobs(){jobsPageNum++;var j=getFilteredJobs(),s=(jobsPageNum-1)*jobsPerPage,e=jobsPageNum*jobsPerPage,sh=j.slice(s,e),h='';sh.forEach(function(j,i){h+=buildJobCard(j,s+i);});document.getElementById('jobsList').innerHTML+=h;document.getElementById('loadMore').style.display=(e>=j.length)?'none':'block';}
+function buildJobCard(j){var bc=(j.badge==='\u4e16\u754c500\u5f3a')?'badge-500':'badge-cn500';var pc=(j.period==='\u4eca\u65e5\u65b0\u589e')?'period-new':(j.period==='\u8fd17\u5929'?'period-week':'');var ac=(j.actionType==='apply')?'btn-apply':(j.actionType==='bookmark'?'btn-bookmark':'btn-save');var bk=j.company+'-'+j.job,ba=bookmarks[bk]?' bm-active':'';var h='<div class="card job-card">';if(pc)h+='<span class="period-tag '+pc+'">'+escH(j.period)+'</span>';h+='<div class="company-row"><span class="company">'+escH(j.company)+'</span>';if(j.badge)h+='<span class="badge '+bc+'">'+escH(j.badge)+'</span>';h+='</div>';h+='<div class="job-title">'+escH(j.job)+'</div>';h+='<div class="info-row"><span class="tag tag-city">'+escH(j.city)+'</span><span class="tag tag-type">'+escH(j.type)+'</span><span class="tag tag-major">'+escH(j.major)+'</span></div>';h+='<div class="match">'+escH(j.match)+'</div>';h+='<div class="bottom-row">';var cs=escH(j.source).replace(/'/g,"\\'");h+='<button class="action-btn '+ac+'" onclick="showJobDetail(\''+escH(j.company).replace(/'/g,"\\'")+'\',\''+escH(j.job).replace(/'/g,"\\'")+'\',\''+escH(j.city).replace(/'/g,"\\'")+'\',\''+escH(j.url||'').replace(/'/g,"\\'")+'\',\''+cs+'\')">'+escH(j.action)+'</button>';h+='<span class="source">'+escH(j.source)+'</span>';h+='<span class="action-btn btn-save'+ba+'" onclick="toggleBookmark(event,\''+bk.replace(/'/g,"\\\\'")+'\',this)" style="font-size:16px;">&#9734;</span>';h+='</div></div>';return h;}
+function toggleBookmark(e,k,el){e.stopPropagation();e.preventDefault();bookmarks[k]=!bookmarks[k];if(bookmarks[k]){el.classList.add('bm-active');el.innerHTML='&#9733;';showToast('\u5df2\u6536\u85cf');}else{el.classList.remove('bm-active');el.innerHTML='&#9734;';showToast('\u5df2\u53d6\u6d88\u6536\u85cf');}}
+function showJobDetail(company,job,city,url,source){var m=document.getElementById('modal');var t=document.getElementById('modalTitle');var msg=document.getElementById('modalMsg');t.textContent=company+' — '+job;var platformLinks={};platformLinks['BOSS直聘']='https://www.zhipin.com/web/geek/search?query='+encodeURIComponent(company);platformLinks['前程无忧']='https://www.51job.com/search/keyword.html?keyword='+encodeURIComponent(company);platformLinks['智联招聘']='https://www.zhaopin.com/search/job?keyword='+encodeURIComponent(company);platformLinks['实习僧']='https://www.shixiseng.com/search?keyword='+encodeURIComponent(company);platformLinks['牛客HR']='https://www.nowcoder.com/search?type=job&query='+encodeURIComponent(company);platformLinks['猎聘']='https://www.liepin.com/search/?keyword='+encodeURIComponent(company);platformLinks['LinkedIn']='https://www.linkedin.com/jobs/search/?keywords='+encodeURIComponent(company);platformLinks['国聘网']='https://www.iguopin.com/search?keyword='+encodeURIComponent(company);
+var h='<div style="font-size:13px;line-height:1.8;text-align:left;margin:10px 0;">';h+='<strong>岗位：</strong>'+escH(job)+'<br>';h+='<strong>城市：</strong>'+escH(city)+'<br>';h+='<strong>来源：</strong>'+escH(source)+'<br><br>';
+if(url){h+='<strong>投递链接：</strong><br><a href="'+escH(url)+'" target="_blank" rel="noopener" style="color:#4F6BF6;word-break:break-all;font-size:12px;">'+escH(url)+'</a><br><br>';}
+h+='<strong>推荐投递渠道：</strong><br>';h+='<div style="margin-top:8px;display:flex;flex-direction:column;gap:6px;">';
+var top=['BOSS直聘','前程无忧','智联招聘','实习僧','猎聘','国聘网'];top.forEach(function(p){if(!url||p!==source){h+='<a href="'+platformLinks[p]+'" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;padding:6px 10px;background:#f5f7ff;border-radius:8px;font-size:12px;color:#4F6BF6;text-decoration:none;">&#128279; '+p+' &rarr;</a>';}});
+h+='</div>';h+='<div style="margin-top:12px;padding:8px;background:#fff8e1;border-radius:8px;font-size:11px;color:#e65100;line-height:1.6;">&#9888; 投递提示：点击上方平台链接，搜索<strong>"'+escH(company)+' '+escH(job)+'"</strong>即可找到对应岗位。BOSS直聘和前程无忧覆盖岗位最全。</div>';
+h+='</div>';msg.innerHTML=h;m.classList.add('show');modalCallback=null;}
+function setNewsCat(el,cat){currentNewsCat=cat;document.querySelectorAll('#newsFilter .filter-tab').forEach(function(t){t.classList.remove('active');});el.classList.add('active');renderNewsList();}
+function renderNewsList(){var ns=currentNewsCat==='\u5168\u90e8'?allNews:allNews.filter(function(n){return n.cat===currentNewsCat;});var h='';ns.forEach(function(n){var bc=(n.badge==='\u4e16\u754c500\u5f3a')?'badge-500':'badge-cn500';var cc={'\u6269\u62db':'cat-expand','\u6821\u62db':'cat-campus','\u65b0\u4e1a\u52a1':'cat-newbiz','\u653f\u7b56':'cat-policy','\u8d8b\u52bf':'cat-trend'}[n.cat]||'';h+='<div class="news-card"><div class="nc-header"><span class="nc-company">'+escH(n.company)+'</span>';if(n.badge)h+='<span class="nc-badge '+bc+'">'+escH(n.badge)+'</span>';h+='<span class="nc-cat '+cc+'">'+escH(n.cat)+'</span></div>';h+='<div class="nc-title">'+escH(n.title)+'</div>';h+='<div class="nc-content">'+escH(n.content)+'</div>';h+='<div class="nc-impact">'+escH(n.impact)+'</div>';h+='<div class="nc-footer"><span>'+escH(n.source)+'</span><span>'+escH(n.time)+'</span></div></div>';});document.getElementById('newsList').innerHTML=h;}
+var ct=[{id:'t1',title:'\u6295\u9012\u7b80\u5386',desc:'\u4eca\u65e5\u81f3\u5c11\u6295\u90123\u4efd\u7b80\u5386',icon:'&#128231;',color:'#4F6BF6',bg:'#f0f2ff'},{id:'t2',title:'\u5237\u9762\u8bd5\u9898',desc:'\u5b8c\u62101\u9053\u9762\u8bd5\u7ec3\u4e60\u9898',icon:'&#128218;',color:'#ff9a56',bg:'#fff3e0'},{id:'t3',title:'\u9605\u8bfb\u884c\u4e1a\u8d44\u8baf',desc:'\u9605\u8bfb2\u7bc7\u884c\u4e1a\u52a8\u6001',icon:'&#128240;',color:'#4ecdc4',bg:'#e0f7fa'},{id:'t4',title:'\u590d\u76d8\u603b\u7ed3',desc:'\u8bb0\u5f55\u4eca\u65e5\u6c42\u804c\u5fc3\u5f97',icon:'&#128221;',color:'#7C5CFC',bg:'#f3e5f5'},{id:'t5',title:'\u4f18\u5316\u7b80\u5386',desc:'\u5b8c\u5584\u7b80\u5386\u4e2d\u76841\u4e2a\u6a21\u5757',icon:'&#9999;',color:'#e91e63',bg:'#fce4ec'}];
+function renderCheckinTasks(){var h='',c='';ct.forEach(function(t){var d=checkedTasks.indexOf(t.id)>=0;var cd='<div class="task-card"><div class="task-icon" style="background:'+t.bg+';color:'+t.color+';">'+t.icon+'</div><div class="task-info"><h4>'+t.title+'</h4><p>'+t.desc+'</p></div>';if(d)cd+='<span class="task-btn done-btn">&#10003; \u5df2\u5b8c\u6210</span>';else cd+='<button class="task-btn checkin-btn" onclick="doCheckin(\''+t.id+'\')">\u6253\u5361</button>';cd+='</div>';if(d)c+=cd;else h+=cd;});document.getElementById('checkinTasks').innerHTML=h||'<p style="color:#999;text-align:center;padding:20px;">\u592a\u68d2\u4e86\uff01\u4eca\u65e5\u4efb\u52a1\u5168\u90e8\u5b8c\u6210</p>';document.getElementById('completedSection').style.display=c?'block':'none';document.getElementById('completedTasks').innerHTML=c;}
+function doCheckin(id){showModal('\u786e\u8ba4\u6253\u5361','\u5b8c\u6210\u6b64\u9879\u4efb\u52a1\u6253\u5361\uff1f',function(){if(checkedTasks.indexOf(id)<0){checkedTasks.push(id);localStorage.setItem('od_tasks',JSON.stringify(checkedTasks));}var ad=ct.every(function(t){return checkedTasks.indexOf(t.id)>=0;});if(ad&&checkedTasks.length===ct.length){streak++;localStorage.setItem('od_streak',streak);document.getElementById('streakNum').textContent=streak;showToast('\u8fde\u7eed\u6253\u5361 '+streak+' \u5929\uff01');}else showToast('\u6253\u5361\u6210\u529f\uff01');renderCheckinTasks();});}
+var savedSkills=[],savedHonors=[],savedExps=[],selectedDegree='',selectedTag='';
+function updateProfile(){var n=document.getElementById('f-name').value,s=document.getElementById('f-school').value,m=document.getElementById('f-major').value,y=document.getElementById('f-year').value;var pn=document.getElementById('profileName');if(n)pn.textContent=n;var ps=document.getElementById('profileSub');var parts=[];if(y)parts.push(y+'届');if(selectedDegree)parts.push(selectedDegree);if(s)parts.push(s);if(m)parts.push('·'+m);ps.textContent=parts.join(' ')||'请完善个人信息';if(n){var ai=document.getElementById('avatarIcon');ai.style.display='flex';ai.style.fontSize='18px';ai.style.fontWeight='700';ai.innerHTML=n.charAt(0);}calcCompletion();}
+function calcCompletion(){var total=6,filled=0;if(document.getElementById('f-name').value)filled++;if(document.getElementById('f-school').value)filled++;if(document.getElementById('f-major').value)filled++;if(selectedDegree)filled++;if(savedSkills.length>0)filled++;if(savedExps.length>0)filled++;var pct=Math.round(filled/total*100);document.getElementById('pctText').textContent=pct+'%';document.getElementById('pctFill').style.width=pct+'%';var pe=document.getElementById('profilePct');pe.textContent='完整度 '+pct+'%';pe.style.display='inline-block';}
+function pickDegree(el,v){document.getElementById('f-degree').querySelectorAll('.sel-opt').forEach(function(o){o.classList.remove('active')});el.classList.add('active');selectedDegree=v;calcCompletion();}
+function pickTag(el,v){document.getElementById('f-tag').querySelectorAll('.sel-opt').forEach(function(o){o.classList.remove('active')});el.classList.add('active');selectedTag=v;}
+function addSkillOnEnter(input){if(event.key==='Enter'&&input.value.trim()){event.preventDefault();savedSkills.push(input.value.trim());input.value='';renderSkills();calcCompletion();}}
+function addSkillField(){var c=document.getElementById('skillFields');var inp=document.createElement('input');inp.className='r-input skill-input';inp.placeholder='输入技能名称（回车添加）';inp.onkeydown=function(e){if(e.key==='Enter'&&inp.value.trim()){savedSkills.push(inp.value.trim());inp.remove();renderSkills();calcCompletion();}};c.appendChild(inp);inp.focus();}
+function renderSkills(){var c=document.getElementById('skillTags');if(!c)return;c.innerHTML='';savedSkills.forEach(function(s,i){c.innerHTML+='<span class="honor-chip" onclick="removeSkill('+i+')" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#f0f2ff;border-radius:12px;font-size:12px;color:#4F6BF6;cursor:pointer;">'+escH(s)+' &times;</span>';});}
+function removeSkill(i){savedSkills.splice(i,1);renderSkills();calcCompletion();}
+function addHonorOnEnter(input){if(event.key==='Enter'&&input.value.trim()){event.preventDefault();savedHonors.push(input.value.trim());input.value='';renderHonors();}}
+function addHonorField(){var c=document.getElementById('honorFields');var inp=document.createElement('input');inp.className='r-input honor-input';inp.placeholder='输入荣誉/证书名称（回车添加）';inp.onkeydown=function(e){if(e.key==='Enter'&&inp.value.trim()){savedHonors.push(inp.value.trim());inp.remove();renderHonors();}};c.appendChild(inp);inp.focus();}
+function renderHonors(){var c=document.getElementById('honorTags');if(!c)return;c.innerHTML='';savedHonors.forEach(function(s,i){c.innerHTML+='<span class="honor-chip" onclick="removeHonor('+i+')" style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;background:#fff3e0;border-radius:12px;font-size:12px;color:#e65100;cursor:pointer;">'+escH(s)+' &times;</span>';});}
+function removeHonor(i){savedHonors.splice(i,1);renderHonors();}
+var expId=0;
+function addExpEntry(){expId++;var id=expId;var c=document.getElementById('expEntries');if(!c)return;var div=document.createElement('div');div.className='exp-card';div.id='exp-'+id;div.style.cssText='background:#fafbff;border-radius:12px;padding:12px;margin-bottom:10px;border:1px solid #f0f2ff;';div.innerHTML='<input class="r-input" placeholder="公司/组织名称" style="margin-bottom:6px;font-weight:600;" oninput="calcCompletion()"><input class="r-input" placeholder="岗位/角色" style="margin-bottom:6px;" oninput="calcCompletion()"><div style="display:flex;gap:8px;margin-bottom:6px;"><input class="r-input" placeholder="开始 如 2025.06" style="flex:1" oninput="calcCompletion()"><input class="r-input" placeholder="结束 如 2025.09" style="flex:1" oninput="calcCompletion()"></div><textarea class="r-input" placeholder="工作内容（量化成果、核心职责）" style="min-height:60px;resize:vertical;" oninput="calcCompletion()"></textarea><button onclick="removeExpEntry('+id+')" style="margin-top:6px;background:#ff6b6b;color:#fff;border:none;border-radius:8px;padding:4px 12px;font-size:12px;cursor:pointer;">删除</button>';c.appendChild(div);savedExps.push(id);calcCompletion();}
+function removeExpEntry(id){var el=document.getElementById('exp-'+id);if(el)el.remove();savedExps=savedExps.filter(function(e){return e!==id;});calcCompletion();}
+function handleResumeUpload(input){var file=input.files[0];if(!file)return;var ext=file.name.split('.').pop().toLowerCase();if(ext==='pdf'||ext==='jpg'||ext==='jpeg'||ext==='png'){showToast('暂不支持PDF/图片，请用DOCX或TXT');return;}
+var ub=document.getElementById('uploadBox');if(!ub){showToast('请稍候');return;}
+ub.querySelector('p').textContent='正在解析: '+file.name;
+var reader=new FileReader();
+reader.onerror=function(){showToast('文件读取失败，请在下方手动填写');ub.querySelector('p').textContent='上传简历文件（可选）';};
+if(ext==='txt'||ext==='csv'){reader.onload=function(e){processExtractedText(e.target.result,ub);};reader.readAsText(file,'utf-8');}
+else{reader.onload=function(e){var binary=e.target.result;var text='';for(var i=0;i<binary.length;i++){var c=binary.charCodeAt(i);if(c>=0x20&&c<=0x7E)text+=binary.charAt(i);else if(c>=0x4E00&&c<=0x9FFF)text+=binary.charAt(i);else if(c===0x0A||c===0x0D)text+='\n';}processExtractedText(text,ub);};reader.readAsBinaryString(file);}
+}
+function processExtractedText(text,ub){var lines=text.split('\n').map(function(l){return l.trim()}).filter(function(l){return l});var name='',school='',major='',degree='',skills=[];
+for(var i=0;i<Math.min(lines.length,8);i++){if(/^[\u4e00-\u9fff]{2,4}$/.test(lines[i])){name=lines[i];break;}}
+var sp=/(.+?(?:大学|学院|研究院|研究所))/;for(var i=0;i<lines.length;i++){var m=lines[i].match(sp);if(m){school=m[1];break;}}
+var mp=/专业[：:\s]*(.+)/;for(var i=0;i<lines.length;i++){var m=lines[i].match(mp);if(m){major=m[1].trim();break;}}
+if(text.indexOf('博士')>=0)degree='博士';else if(text.indexOf('硕士')>=0)degree='硕士';else if(text.indexOf('本科')>=0)degree='本科';else if(text.indexOf('专科')>=0)degree='专科';
+var kwList=['Python','SQL','Excel','R语言','Tableau','SPSS','Power BI','PPT','数据分析','数据挖掘','数据可视化','商业分析','市场分析','活动策划','社群运营','内容运营','用户运营','产品运营','电商运营','新媒体运营','文案撰写','项目管理','A/B测试','SEO','SEM','供应链管理','财务分析'];
+kwList.forEach(function(kw){if(text.indexOf(kw)>=0&&skills.indexOf(kw)<0)skills.push(kw);});
+if(name)document.getElementById('f-name').value=name;
+if(school)document.getElementById('f-school').value=school;
+if(major)document.getElementById('f-major').value=major;
+if(degree){selectedDegree=degree;document.querySelectorAll('#f-degree .sel-opt').forEach(function(o){o.classList.toggle('active',o.getAttribute('data-v')===degree);});}
+savedSkills=skills;renderSkills();
+updateProfile();calcCompletion();
+ub.querySelector('p').textContent='上传简历文件（可选）';
+var found=0;if(name)found++;if(school)found++;if(major)found++;if(degree)found++;found+=skills.length;
+showToast('解析完成！识别到'+found+'项信息，请核对修改');}
+function toggleSection(id){var el=document.getElementById(id);if(el)el.style.display=el.style.display==='none'?'block':'none';}
+function toggleEdit(sid){var fields=document.querySelectorAll('#'+sid+' .r-input');fields.forEach(function(f){f.readOnly=!f.readOnly;if(!f.readOnly)f.focus();});}
+function toggleAllEdit(){showToast('所有字段均可直接编辑，点击即可修改');}
+function showSettings(){document.getElementById('settingsPage').classList.add('show');}
+function hideSettings(){document.getElementById('settingsPage').classList.remove('show');}
+function setRadio(el,gid){document.querySelectorAll('#'+gid+' .radio-item').forEach(function(r){r.classList.remove('active');});el.classList.add('active');}
+function toggleCheck(el){el.classList.toggle('active');}
+function toggleTag(el){el.classList.toggle('active');}
+function addCustomTag(el,gid){var ex=el.parentElement.querySelector('.custom-tag-input');if(ex)return;var inp=document.createElement('input');inp.type='text';inp.placeholder='\u8f93\u5165\u540e\u56de\u8f66';inp.className='custom-tag-input';inp.style.cssText='border:1px solid #e0e0e0;border-radius:16px;padding:5px 12px;font-size:12px;outline:none;width:80px;';inp.onkeydown=function(e){if(e.key==='Enter'&&inp.value.trim()){var tg=document.createElement('div');tg.className='ts-tag active';tg.textContent=inp.value.trim();tg.onclick=function(){toggleTag(tg);};el.parentElement.insertBefore(tg,el);inp.remove();}};el.parentElement.insertBefore(inp,el);inp.focus();}
+function togglePush(el){el.classList.toggle('on');}
+function saveSettings(){showToast('\u914d\u7f6e\u5df2\u4fdd\u5b58\uff01');setTimeout(function(){hideSettings();},800);}
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2000);}
+function showModal(title,msg,cb){document.getElementById('modalTitle').textContent=title;document.getElementById('modalMsg').textContent=msg;document.getElementById('modal').classList.add('show');modalCallback=cb;}
+function closeModal(){document.getElementById('modal').classList.remove('show');modalCallback=null;}
+function confirmModal(){if(modalCallback)modalCallback();closeModal();}
+function escH(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+</script>
+</body>
+</html>

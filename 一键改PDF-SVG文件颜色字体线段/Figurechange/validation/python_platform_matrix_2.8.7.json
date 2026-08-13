@@ -1,0 +1,122 @@
+{
+  "ok": true,
+  "pymupdf": {
+    "python3.8-3.9": "1.24.11",
+    "python3.10-3.14": "1.27.2.3"
+  },
+  "indexAccess": false,
+  "checksPassed": 14,
+  "checks": [
+    {
+      "platform": "windows-x86_64",
+      "python": "3.8",
+      "pymupdf": "1.24.11",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.9",
+      "pymupdf": "1.24.11",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.10",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.11",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.12",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.13",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.14",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.8",
+      "pymupdf": "1.24.11",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.9",
+      "pymupdf": "1.24.11",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.10",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.11",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.12",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.13",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.14",
+      "pymupdf": "1.27.2.3",
+      "status": 0
+    }
+  ],
+  "freeThreadedChecksPassed": 4,
+  "freeThreadedRejected": [
+    {
+      "platform": "windows-x86_64",
+      "python": "3.13t",
+      "abi": "cp313t",
+      "status": 1
+    },
+    {
+      "platform": "windows-x86_64",
+      "python": "3.14t",
+      "abi": "cp314t",
+      "status": 1
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.13t",
+      "abi": "cp313t",
+      "status": 1
+    },
+    {
+      "platform": "macos-arm64",
+      "python": "3.14t",
+      "abi": "cp314t",
+      "status": 1
+    }
+  ]
+}

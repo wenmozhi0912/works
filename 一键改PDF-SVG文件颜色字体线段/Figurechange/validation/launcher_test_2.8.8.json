@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "launcher": "Start_Figurechange.cmd",
+  "service": "figure-palette-mapper-pdf-v2",
+  "version": "2.8.8",
+  "portAllocated": true,
+  "sessionTokenPresent": true,
+  "pymupdfWorkerCount": 1,
+  "chromiumAvailable": true,
+  "serverPidPresent": true,
+  "instanceIdPresent": true,
+  "consoleOutputVisible": true,
+  "logOutputWritten": true
+}

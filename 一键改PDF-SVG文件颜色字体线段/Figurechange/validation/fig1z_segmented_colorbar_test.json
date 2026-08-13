@@ -1,0 +1,51 @@
+{
+  "ok": true,
+  "version": "2.6.2",
+  "sourceFile": "fig1z(1).pdf",
+  "page": 1,
+  "sourceRepresentation": {
+    "kind": "adjacent-vector-rectangles",
+    "rectangleCount": 100,
+    "orientation": "vertical"
+  },
+  "import": {
+    "segmentedGradients": 1,
+    "linkedVisibleElements": 30,
+    "coveredBackgroundElementsExcluded": 3,
+    "embeddedFonts": 4,
+    "skippedFonts": 0,
+    "editableGradientTags": 1
+  },
+  "editorB1": {
+    "gradientSwatches": 1,
+    "stopCount": 5,
+    "referenceCount": 1,
+    "linkedElementCount": 30,
+    "sourceStops": [
+      "#FFFFFF",
+      "#DFEBF7",
+      "#9FCAE1",
+      "#3282BD",
+      "#08519C"
+    ]
+  },
+  "palette03WholeGradientMapping": {
+    "status": "passed",
+    "linkedElementsChanged": 30,
+    "targetStops": [
+      "#E8F6F3",
+      "#BEE6E0",
+      "#84CEC4",
+      "#46AB9F",
+      "#1F7D75"
+    ]
+  },
+  "otherPanelIsolation": {
+    "taggedElements": 0,
+    "inlineColorChanges": 0
+  },
+  "undoRedo": "passed",
+  "browserRender": "passed",
+  "browserConsoleIssues": 0,
+  "categoricalStripFalsePositiveTest": "passed"
+}

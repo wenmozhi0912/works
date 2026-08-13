@@ -1,0 +1,11 @@
+
+[2026-07-28 21:10:05] Figurechange 2.8.8 local service starting.
+Palette mapper: http://localhost:18868/figure_palette_mapper.html?token=<redacted>
+Keep this window open while editing PDF files. Press Ctrl+C to stop.
+PDF export engine: chrome.exe
+127.0.0.1 - - [28/Jul/2026 21:10:31] "GET /api/health HTTP/1.1" 200 -
+[2026-07-28 21:11:08] Browser reached the Figurechange editor through localhost:18868.
+127.0.0.1 - - [28/Jul/2026 21:11:08] "GET /figure_palette_mapper.html?token=<redacted> HTTP/1.1" 200 -
+127.0.0.1 - - [28/Jul/2026 21:11:09] "GET /favicon.ico HTTP/1.1" 204 -
+127.0.0.1 - - [28/Jul/2026 21:11:38] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [28/Jul/2026 21:11:38] "POST /api/shutdown HTTP/1.1" 200 -

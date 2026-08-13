@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preflight</title>
+    <style id="theme-vars">
+/* ============================================
+   理想房间 — Brand Design Tokens
+   Single brand hue: warm terracotta
+   ============================================ */
+
+:root {
+  /* --- Core Palette --- */
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-2: #F3EDE4;
+  --ink: #2A2520;
+  --ink-2: #6B5D52;
+  --ink-3: #A89B8E;
+  --line: #E8DFD3;
+
+  /* --- Brand (single hue: terracotta) --- */
+  --brand: #C2683C;
+  --brand-ink: #FFFFFF;
+  --brand-light: #E8A87C;
+  --brand-dark: #9E4E29;
+
+  /* --- State Colors --- */
+  --state-success: #5B8C5A;
+  --state-warning: #D4A040;
+  --state-error: #C04D3D;
+  --state-info: #5B8DB8;
+
+  /* --- Spacing Scale (8pt grid) --- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 80px;
+
+  /* --- Radius Scale --- */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* --- Shadow Scale --- */
+  --shadow-1: 0 1px 2px rgba(42,37,32,.04), 0 1px 1px rgba(42,37,32,.03);
+  --shadow-2: 0 8px 24px -8px rgba(42,37,32,.12);
+  --shadow-3: 0 24px 60px -20px rgba(42,37,32,.20);
+
+  /* --- Typography --- */
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+/* ============================================
+   Semantic Token Aliases (for head contract)
+   ============================================ */
+
+:root {
+  --room-background: var(--bg);
+  --room-foreground: var(--ink);
+  --room-card: var(--surface);
+  --room-card-foreground: var(--ink);
+  --room-popover: var(--surface);
+  --room-popover-foreground: var(--ink);
+  --room-primary: var(--brand);
+  --room-primary-foreground: var(--brand-ink);
+  --room-secondary: var(--surface-2);
+  --room-secondary-foreground: var(--ink-2);
+  --room-muted: var(--surface-2);
+  --room-muted-foreground: var(--ink-2);
+  --room-accent: var(--brand-light);
+  --room-accent-foreground: var(--ink);
+  --room-destructive: var(--state-error);
+  --room-destructive-foreground: #FFFFFF;
+  --room-border: var(--line);
+  --room-input: var(--line);
+  --room-ring: var(--brand);
+
+  --room-radius-sm: var(--r-sm);
+  --room-radius-md: var(--r-md);
+  --room-radius-lg: var(--r-lg);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-background: var(--room-background);
+    --color-foreground: var(--room-foreground);
+    --color-card: var(--room-card);
+    --color-card-foreground: var(--room-card-foreground);
+    --color-popover: var(--room-popover);
+    --color-popover-foreground: var(--room-popover-foreground);
+    --color-primary: var(--room-primary);
+    --color-primary-foreground: var(--room-primary-foreground);
+    --color-secondary: var(--room-secondary);
+    --color-secondary-foreground: var(--room-secondary-foreground);
+    --color-muted: var(--room-muted);
+    --color-muted-foreground: var(--room-muted-foreground);
+    --color-accent: var(--room-accent);
+    --color-accent-foreground: var(--room-accent-foreground);
+    --color-destructive: var(--room-destructive);
+    --color-destructive-foreground: var(--room-destructive-foreground);
+    --color-border: var(--room-border);
+    --color-input: var(--room-input);
+    --color-ring: var(--room-ring);
+    --radius-sm: var(--room-radius-sm);
+    --radius-md: var(--room-radius-md);
+    --radius-lg: var(--room-radius-lg);
+  }
+  @layer base {
+    body { background: var(--room-background); color: var(--room-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-background { background-color: var(--room-background); }
+      .text-background { color: var(--room-background); }
+      .border-background { border-color: var(--room-background); }
+      .ring-background { --tw-ring-color: var(--room-background); }
+      .bg-foreground { background-color: var(--room-foreground); }
+      .text-foreground { color: var(--room-foreground); }
+      .border-foreground { border-color: var(--room-foreground); }
+      .ring-foreground { --tw-ring-color: var(--room-foreground); }
+      .bg-card { background-color: var(--room-card); }
+      .text-card { color: var(--room-card); }
+      .border-card { border-color: var(--room-card); }
+      .ring-card { --tw-ring-color: var(--room-card); }
+      .bg-card-foreground { background-color: var(--room-card-foreground); }
+      .text-card-foreground { color: var(--room-card-foreground); }
+      .border-card-foreground { border-color: var(--room-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--room-card-foreground); }
+      .bg-popover { background-color: var(--room-popover); }
+      .text-popover { color: var(--room-popover); }
+      .border-popover { border-color: var(--room-popover); }
+      .ring-popover { --tw-ring-color: var(--room-popover); }
+      .bg-popover-foreground { background-color: var(--room-popover-foreground); }
+      .text-popover-foreground { color: var(--room-popover-foreground); }
+      .border-popover-foreground { border-color: var(--room-popover-foreground); }
+      .ring-popover-foreground { --tw-ring-color: var(--room-popover-foreground); }
+      .bg-primary { background-color: var(--room-primary); }
+      .text-primary { color: var(--room-primary); }
+      .border-primary { border-color: var(--room-primary); }
+      .ring-primary { --tw-ring-color: var(--room-primary); }
+      .bg-primary-foreground { background-color: var(--room-primary-foreground); }
+      .text-primary-foreground { color: var(--room-primary-foreground); }
+      .border-primary-foreground { border-color: var(--room-primary-foreground); }
+      .ring-primary-foreground { --tw-ring-color: var(--room-primary-foreground); }
+      .bg-secondary { background-color: var(--room-secondary); }
+      .text-secondary { color: var(--room-secondary); }
+      .border-secondary { border-color: var(--room-secondary); }
+      .ring-secondary { --tw-ring-color: var(--room-secondary); }
+      .bg-secondary-foreground { background-color: var(--room-secondary-foreground); }
+      .text-secondary-foreground { color: var(--room-secondary-foreground); }
+      .border-secondary-foreground { border-color: var(--room-secondary-foreground); }
+      .ring-secondary-foreground { --tw-ring-color: var(--room-secondary-foreground); }
+      .bg-muted { background-color: var(--room-muted); }
+      .text-muted { color: var(--room-muted); }
+      .border-muted { border-color: var(--room-muted); }
+      .ring-muted { --tw-ring-color: var(--room-muted); }
+      .bg-muted-foreground { background-color: var(--room-muted-foreground); }
+      .text-muted-foreground { color: var(--room-muted-foreground); }
+      .border-muted-foreground { border-color: var(--room-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--room-muted-foreground); }
+      .bg-accent { background-color: var(--room-accent); }
+      .text-accent { color: var(--room-accent); }
+      .border-accent { border-color: var(--room-accent); }
+      .ring-accent { --tw-ring-color: var(--room-accent); }
+      .bg-accent-foreground { background-color: var(--room-accent-foreground); }
+      .text-accent-foreground { color: var(--room-accent-foreground); }
+      .border-accent-foreground { border-color: var(--room-accent-foreground); }
+      .ring-accent-foreground { --tw-ring-color: var(--room-accent-foreground); }
+      .bg-destructive { background-color: var(--room-destructive); }
+      .text-destructive { color: var(--room-destructive); }
+      .border-destructive { border-color: var(--room-destructive); }
+      .ring-destructive { --tw-ring-color: var(--room-destructive); }
+      .bg-destructive-foreground { background-color: var(--room-destructive-foreground); }
+      .text-destructive-foreground { color: var(--room-destructive-foreground); }
+      .border-destructive-foreground { border-color: var(--room-destructive-foreground); }
+      .ring-destructive-foreground { --tw-ring-color: var(--room-destructive-foreground); }
+      .bg-border { background-color: var(--room-border); }
+      .text-border { color: var(--room-border); }
+      .border-border { border-color: var(--room-border); }
+      .ring-border { --tw-ring-color: var(--room-border); }
+      .bg-input { background-color: var(--room-input); }
+      .text-input { color: var(--room-input); }
+      .border-input { border-color: var(--room-input); }
+      .ring-input { --tw-ring-color: var(--room-input); }
+      .bg-ring { background-color: var(--room-ring); }
+      .text-ring { color: var(--room-ring); }
+      .border-ring { border-color: var(--room-ring); }
+      .ring-ring { --tw-ring-color: var(--room-ring); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>

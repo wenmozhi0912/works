@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260" viewBox="0 0 640 260">
+  <rect width="640" height="260" fill="#ffffff"/>
+  <text id="alias-regular" x="60" y="90" font-family="ABCDEF+ArialMT" font-size="34" fill="#17627f">Arial alias</text>
+  <text id="alias-bold-italic" x="60" y="155" font-family="Arial-BoldItalicMT" font-size="30" font-weight="700" font-style="italic" fill="#97363d">Arial bold italic alias</text>
+  <text id="alias-custom" x="60" y="215" font-family="NotArialMTCustom" font-size="26" fill="#547458">Custom family</text>
+</svg>

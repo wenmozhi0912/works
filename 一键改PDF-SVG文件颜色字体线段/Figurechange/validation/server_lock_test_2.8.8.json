@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "version": "2.8.8",
+  "staleLivePidRecovered": true,
+  "malformedLockRecovered": true,
+  "simultaneousLaunches": 2,
+  "runningInstancesAfterRace": 1,
+  "duplicateLaunchStatus": 0,
+  "duplicateReuseWithBrokenProxy": true,
+  "healthPidAndInstanceMatched": true,
+  "tracebacks": 0
+}

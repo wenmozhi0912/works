@@ -1,0 +1,83 @@
+/* ============================================
+   理想房间 — Brand Design Tokens
+   Single brand hue: warm terracotta
+   ============================================ */
+
+:root {
+  /* --- Core Palette --- */
+  --bg: #FAF7F2;
+  --surface: #FFFFFF;
+  --surface-2: #F3EDE4;
+  --ink: #2A2520;
+  --ink-2: #6B5D52;
+  --ink-3: #A89B8E;
+  --line: #E8DFD3;
+
+  /* --- Brand (single hue: terracotta) --- */
+  --brand: #C2683C;
+  --brand-ink: #FFFFFF;
+  --brand-light: #E8A87C;
+  --brand-dark: #9E4E29;
+
+  /* --- State Colors --- */
+  --state-success: #5B8C5A;
+  --state-warning: #D4A040;
+  --state-error: #C04D3D;
+  --state-info: #5B8DB8;
+
+  /* --- Spacing Scale (8pt grid) --- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 80px;
+
+  /* --- Radius Scale --- */
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  /* --- Shadow Scale --- */
+  --shadow-1: 0 1px 2px rgba(42,37,32,.04), 0 1px 1px rgba(42,37,32,.03);
+  --shadow-2: 0 8px 24px -8px rgba(42,37,32,.12);
+  --shadow-3: 0 24px 60px -20px rgba(42,37,32,.20);
+
+  /* --- Typography --- */
+  --font-sans: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --font-mono: "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+/* ============================================
+   Semantic Token Aliases (for head contract)
+   ============================================ */
+
+:root {
+  --room-background: var(--bg);
+  --room-foreground: var(--ink);
+  --room-card: var(--surface);
+  --room-card-foreground: var(--ink);
+  --room-popover: var(--surface);
+  --room-popover-foreground: var(--ink);
+  --room-primary: var(--brand);
+  --room-primary-foreground: var(--brand-ink);
+  --room-secondary: var(--surface-2);
+  --room-secondary-foreground: var(--ink-2);
+  --room-muted: var(--surface-2);
+  --room-muted-foreground: var(--ink-2);
+  --room-accent: var(--brand-light);
+  --room-accent-foreground: var(--ink);
+  --room-destructive: var(--state-error);
+  --room-destructive-foreground: #FFFFFF;
+  --room-border: var(--line);
+  --room-input: var(--line);
+  --room-ring: var(--brand);
+
+  --room-radius-sm: var(--r-sm);
+  --room-radius-md: var(--r-md);
+  --room-radius-lg: var(--r-lg);
+}

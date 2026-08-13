@@ -1,0 +1,22 @@
+{
+  "version": "2.5.0",
+  "textMoveControl": {
+    "enabledWithLiveText": true,
+    "ariaPressedBefore": "false",
+    "ariaPressedAfter": "true"
+  },
+  "inputPdfBytes": 4838884,
+  "svgBytes": 4518689,
+  "textElements": 463,
+  "targetText": "0",
+  "originalTransform": "matrix(.01715143 -.9998529 .9998529 .01715143 -.588462 792)",
+  "movedTransform": "translate(10 5) matrix(.01715143 -.9998529 .9998529 .01715143 -.588462 792)",
+  "originalOrigin": [187.8991, 14.0492],
+  "movedOrigin": [197.8458, 19.062],
+  "originDelta": [9.9467, 5.0128],
+  "exportEngine": "chromium-gradient",
+  "movedPdfBytes": 1460812,
+  "extractedCharacters": 5540,
+  "imageCount": 0,
+  "textRemainedEditable": true
+}

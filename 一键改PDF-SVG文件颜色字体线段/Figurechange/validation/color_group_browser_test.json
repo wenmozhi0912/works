@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "version": "2.7.0",
+  "fixture": "tests/fixtures/color_group_fixture.svg",
+  "checks": {
+    "initialGroups": ["C001", "C002"],
+    "sameDisplayColorKeepsTwoGroups": true,
+    "sameDisplayColor": "#45AB9F",
+    "independentGroupReplacement": {
+      "C001": "#97363D",
+      "C002": "#45AB9F"
+    },
+    "objectScopeSplit": {
+      "changedObjectGroup": "C003",
+      "siblingGroup": "C001",
+      "changedObjectColor": "#DFC85E",
+      "siblingColor": "#97363D"
+    },
+    "objectScopeUndo": {
+      "group": "C001",
+      "color": "#97363D"
+    },
+    "objectScopeRedo": {
+      "group": "C003",
+      "color": "#DFC85E"
+    },
+    "layerScopeSplit": {
+      "changedLayerGroup": "C004",
+      "otherLayerGroup": "C002",
+      "changedLayerColor": "#6598B7",
+      "otherLayerColor": "#45AB9F"
+    },
+    "projectImportPreservesGroups": ["C101", "C102"],
+    "projectExport": {
+      "schema": "figurechange-project",
+      "schemaVersion": 1,
+      "appVersion": "2.7.0",
+      "preservedGroups": ["C101", "C102"]
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "ok": true,
+  "version": "2.6.0",
+  "date": "2026-07-16",
+  "viewports": ["1280x720", "1024x768"],
+  "checks": {
+    "enterCompositionMode": true,
+    "vectorGradientsPreserved": true,
+    "duplicateObject": true,
+    "uniqueIdsAfterDuplicate": true,
+    "rotate90": true,
+    "circularHandleResize": true,
+    "canvasDrag": true,
+    "multiSelect": true,
+    "align": true,
+    "fitCanvasToArtwork": true,
+    "deleteAndUndo": true,
+    "nestedTextRemainsEditable": true,
+    "nestedTextFontChange": true,
+    "nestedColorReplacement": true,
+    "responsiveNoOverlap": true
+  },
+  "observed": {
+    "objectsAfterDuplicate": 2,
+    "svgIds": 12,
+    "uniqueSvgIds": 12,
+    "gradientDefinitionsAfterDuplicate": 6,
+    "nestedTextElements": 4,
+    "nestedTextPaths": 0,
+    "consoleErrorsOrWarnings": 0
+  }
+}

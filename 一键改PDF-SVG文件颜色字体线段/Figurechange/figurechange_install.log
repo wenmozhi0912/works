@@ -1,0 +1,14 @@
+[2026-08-01 16:41:35] [INFO] ====================================================================
+[2026-08-01 16:41:35] [INFO] Figurechange 2.9.0 offline runtime setup started.
+[2026-08-01 16:41:35] [INFO] Package folder: C:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange
+[2026-08-01 16:41:35] [INFO] Base interpreter: C:\Users\86176\AppData\Local\Programs\Python\Python313\python.exe (CPython 3.13.14, 64-bit).
+[2026-08-01 16:41:35] [INFO] Acquired the Figurechange setup lock.
+[2026-08-01 16:41:35] [INFO] Creating .figurechange-venv with CPython 3.13.14.
+[2026-08-01 16:41:44] [INFO] Running: C:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange\.figurechange-venv\Scripts\python.exe -m pip install --disable-pip-version-check --no-input --no-index --no-cache-dir --only-binary=:all: --require-hashes --find-links C:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange\offline_wheels -r C:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange\requirements.txt
+[2026-08-01 16:41:47] [TOOL] Looking in links: c:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange\offline_wheels
+[2026-08-01 16:41:47] [TOOL] Ignoring PyMuPDF: markers 'python_version < "3.10"' don't match your environment
+[2026-08-01 16:41:47] [TOOL] Processing .\offline_wheels\pymupdf-1.27.2.3-cp310-abi3-win_amd64.whl (from -r C:\Users\86176\Desktop\wenmozhi\01.秋招\作品集\一键改PDF-SVG文件颜色字体线段\Figurechange\requirements.txt (line 5))
+[2026-08-01 16:41:47] [TOOL] Installing collected packages: PyMuPDF
+[2026-08-01 16:41:47] [TOOL] Successfully installed PyMuPDF-1.27.2.3
+[2026-08-01 16:41:48] [INFO] Figurechange PDF runtime is ready: Python 3.13.14, PyMuPDF 1.27.2.3.
+[2026-08-01 16:41:48] [INFO] SETUP_COMPLETE: {"python": "3.13.14", "implementation": "CPython", "bits": 64, "gilDisabled": false, "pyDebug": false, "abiFlags": "", "soabi": "cp313-win_amd64", "pymupdf": "1.27.2.3", "pdfSmokeTest": true}

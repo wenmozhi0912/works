@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>理想房间 · 风格图鉴</title>
+    <style>
+/* ============================================
+   全局变量 — 随风格动态切换
+   ============================================ */
+:root {
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F0EBE3;
+  --ink: #4A4540;
+  --ink-2: #8A8278;
+  --ink-3: #B5AEA4;
+  --line: #E8E0D4;
+  --accent: #C9B89A;
+  --accent-dark: #A89878;
+  --accent-soft: rgba(201, 184, 154, 0.12);
+  --shadow: 0 8px 32px -12px rgba(74, 69, 64, 0.15);
+  --shadow-lg: 0 24px 60px -20px rgba(74, 69, 64, 0.22);
+  --radius: 14px;
+  --radius-sm: 8px;
+  --transition: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  transition: background-color var(--transition), color var(--transition);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============================================
+   布局骨架
+   ============================================ */
+.app { height: 100vh; display: flex; flex-direction: column; }
+
+.app-header {
+  height: 60px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 28px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  transition: background-color var(--transition), border-color var(--transition);
+  z-index: 10;
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+
+.brand-mark {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--accent);
+  transition: background-color var(--transition);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--surface); font-size: 14px; font-weight: 700;
+}
+
+.brand-name { font-size: 16px; font-weight: 600; letter-spacing: 0.5px; }
+
+.brand-sub {
+  font-size: 12px; color: var(--ink-2);
+  margin-left: 8px; padding-left: 12px;
+  border-left: 1px solid var(--line);
+  transition: color var(--transition), border-color var(--transition);
+}
+
+.header-hint {
+  font-size: 12px; color: var(--ink-3);
+  display: flex; align-items: center; gap: 6px;
+}
+
+.header-hint .dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent);
+  transition: background-color var(--transition);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+.app-main {
+  flex: 1; display: grid;
+  grid-template-columns: 260px 1fr 320px;
+  overflow: hidden; min-height: 0;
+}
+
+/* ============================================
+   左侧 — 风格列表
+   ============================================ */
+.panel-left {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 20px 16px;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.panel-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--ink-3); margin-bottom: 12px;
+  padding: 0 8px;
+  transition: color var(--transition);
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+.panel-title .count {
+  font-size: 10px; color: var(--accent);
+  background: var(--accent-soft);
+  padding: 2px 8px; border-radius: 999px;
+  transition: all var(--transition);
+}
+
+.style-list { display: flex; flex-direction: column; gap: 6px; }
+
+.style-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px; border-radius: var(--radius-sm);
+  cursor: pointer; border: 2px solid transparent;
+  transition: all 200ms ease; position: relative;
+}
+
+.style-item:hover { background: var(--surface-2); }
+
+.style-item.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.style-item.custom::after {
+  content: '定'; position: absolute; top: 4px; right: 6px;
+  font-size: 9px; color: var(--surface);
+  background: var(--accent); border-radius: 4px;
+  padding: 1px 4px; font-weight: 600;
+}
+
+.style-thumb {
+  width: 48px; height: 48px; border-radius: var(--radius-sm);
+  object-fit: cover; flex-shrink: 0;
+  background: var(--surface-2);
+  transition: box-shadow 200ms ease;
+}
+
+.style-item.active .style-thumb {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.style-meta { flex: 1; min-width: 0; }
+
+.style-name {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  margin-bottom: 2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.style-sub {
+  font-size: 10px; color: var(--ink-2);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.style-swatch { display: flex; gap: 3px; margin-top: 3px; }
+
+.style-swatch span {
+  width: 9px; height: 9px; border-radius: 3px;
+  border: 1px solid rgba(0,0,0,0.06);
+}
+
+/* ============================================
+   中间 — 大图展示
+   ============================================ */
+.panel-center {
+  overflow: auto;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 32px; position: relative;
+}
+
+.image-stage {
+  position: relative; width: 100%; max-width: 560px;
+  aspect-ratio: 1; border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-lg);
+  background: var(--surface-2);
+  transition: box-shadow var(--transition);
+}
+
+.image-stage img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: opacity 400ms ease;
+}
+
+.image-stage img.fading { opacity: 0; }
+
+.image-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 20px 24px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.55));
+  color: #fff; pointer-events: none;
+}
+
+.image-overlay .ov-name {
+  font-size: 22px; font-weight: 700; margin-bottom: 4px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+.image-overlay .ov-sub {
+  font-size: 13px; opacity: 0.85;
+  text-shadow: 0 1px 4px rgba(0,0,0,0.3);
+}
+
+.image-tags {
+  display: flex; gap: 8px; margin-top: 20px;
+  flex-wrap: wrap; justify-content: center;
+}
+
+.image-tags .tag {
+  padding: 5px 14px; border-radius: 999px;
+  font-size: 12px; font-weight: 500;
+  background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--line);
+  transition: all var(--transition);
+}
+
+.image-tags .tag.primary {
+  background: var(--accent); color: var(--surface);
+  border-color: var(--accent);
+}
+
+.nav-btn {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--surface); border: 1px solid var(--line);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; color: var(--ink-2); z-index: 5;
+  box-shadow: var(--shadow); transition: all 200ms ease;
+}
+
+.nav-btn:hover {
+  background: var(--accent); color: var(--surface);
+  border-color: var(--accent);
+}
+
+.nav-prev { left: 16px; }
+.nav-next { right: 16px; }
+
+/* ============================================
+   右侧 — 风格详情 + 定制区
+   ============================================ */
+.panel-right {
+  background: var(--surface);
+  border-left: 1px solid var(--line);
+  overflow-y: auto;
+  padding: 22px 18px;
+  transition: background-color var(--transition), border-color var(--transition);
+}
+
+.detail-header { margin-bottom: 18px; }
+
+.detail-name {
+  font-size: 22px; font-weight: 700; color: var(--ink);
+  margin-bottom: 4px; transition: color var(--transition);
+}
+
+.detail-sub {
+  font-size: 12px; color: var(--ink-2); letter-spacing: 0.5px;
+  transition: color var(--transition);
+}
+
+.detail-desc {
+  font-size: 13px; line-height: 1.7; color: var(--ink-2);
+  margin-bottom: 20px; padding: 14px;
+  background: var(--surface-2); border-radius: var(--radius-sm);
+  border-left: 3px solid var(--accent);
+  transition: all var(--transition);
+}
+
+.detail-section { margin-bottom: 20px; }
+
+.detail-section-title {
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  color: var(--ink-3); margin-bottom: 10px;
+  display: flex; align-items: center; gap: 6px;
+  transition: color var(--transition);
+}
+
+.detail-section-title::before {
+  content: ''; width: 3px; height: 12px;
+  border-radius: 2px; background: var(--accent);
+  transition: background-color var(--transition);
+}
+
+.palette-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+}
+
+.palette-swatch {
+  aspect-ratio: 1; border-radius: var(--radius-sm);
+  cursor: pointer; position: relative;
+  border: 2px solid var(--line);
+  transition: all 200ms ease; overflow: hidden;
+}
+
+.palette-swatch:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.palette-swatch .hex {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  font-size: 8px; text-align: center; padding: 2px;
+  background: rgba(255,255,255,0.85); color: #333;
+  opacity: 0; transition: opacity 200ms ease; font-family: monospace;
+}
+
+.palette-swatch:hover .hex { opacity: 1; }
+
+.element-list { display: flex; flex-direction: column; gap: 6px; }
+
+.element-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: 12px; color: var(--ink);
+  transition: all var(--transition);
+}
+
+.element-item .el-icon {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--accent); flex-shrink: 0;
+  transition: background-color var(--transition);
+}
+
+.mood-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.mood-tag {
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  background: var(--accent-soft); color: var(--accent-dark);
+  border: 1px solid transparent;
+  transition: all var(--transition);
+}
+
+.action-btn {
+  width: 100%; padding: 11px; border-radius: var(--radius-sm);
+  border: none; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: all 200ms ease; margin-top: 6px;
+}
+
+.action-btn.primary { background: var(--accent); color: var(--surface); }
+.action-btn.primary:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+.action-btn.secondary { background: transparent; color: var(--ink-2); border: 1px solid var(--line); }
+.action-btn.secondary:hover { background: var(--surface-2); }
+
+/* ============================================
+   定制区
+   ============================================ */
+.custom-divider {
+  display: flex; align-items: center; gap: 10px;
+  margin: 24px 0 16px; color: var(--ink-3);
+  font-size: 11px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 1.2px;
+  transition: color var(--transition);
+}
+
+.custom-divider::before, .custom-divider::after {
+  content: ''; flex: 1; height: 1px; background: var(--line);
+  transition: background-color var(--transition);
+}
+
+.custom-box {
+  padding: 16px;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+  border: 1px dashed var(--accent);
+  transition: all var(--transition);
+}
+
+.custom-box-title {
+  font-size: 13px; font-weight: 600; color: var(--ink);
+  margin-bottom: 4px; transition: color var(--transition);
+}
+
+.custom-box-hint {
+  font-size: 11px; color: var(--ink-2); margin-bottom: 12px;
+  transition: color var(--transition);
+}
+
+.custom-input {
+  width: 100%; padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink); font-size: 13px;
+  font-family: inherit;
+  transition: all var(--transition);
+  resize: none; min-height: 44px;
+}
+
+.custom-input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.custom-input::placeholder { color: var(--ink-3); }
+
+.element-chips {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 10px 0;
+}
+
+.el-chip {
+  padding: 5px 12px; border-radius: 999px;
+  font-size: 11px; font-weight: 500;
+  background: var(--surface); color: var(--ink-2);
+  border: 1px solid var(--line);
+  cursor: pointer; user-select: none;
+  transition: all 200ms ease;
+}
+
+.el-chip:hover { border-color: var(--accent); }
+
+.el-chip.selected {
+  background: var(--accent); color: var(--surface);
+  border-color: var(--accent);
+}
+
+.color-pick-row {
+  display: flex; gap: 8px; margin: 10px 0 12px;
+}
+
+.color-pick {
+  width: 30px; height: 30px; border-radius: 50%;
+  cursor: pointer; border: 2px solid var(--line);
+  transition: all 200ms ease; position: relative;
+}
+
+.color-pick:hover { transform: scale(1.12); }
+
+.color-pick.selected {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+}
+
+.generate-btn {
+  width: 100%; padding: 12px; border-radius: var(--radius-sm);
+  border: none; font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 200ms ease;
+  background: var(--accent); color: var(--surface);
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+
+.generate-btn:hover { background: var(--accent-dark); transform: translateY(-1px); box-shadow: var(--shadow); }
+
+.generate-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+.generate-result {
+  margin-top: 14px; padding: 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  font-size: 12px; color: var(--ink);
+  display: none;
+  transition: all var(--transition);
+}
+
+.generate-result.show { display: block; }
+
+.generate-result .gr-title {
+  font-weight: 700; margin-bottom: 4px; color: var(--accent-dark);
+  transition: color var(--transition);
+}
+
+/* ============================================
+   滚动条
+   ============================================ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-3); }
+
+/* ============================================
+   响应式
+   ============================================ */
+@media (max-width: 1024px) {
+  .app-main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    overflow-y: auto;
+  }
+  .panel-left {
+    border-right: none; border-bottom: 1px solid var(--line);
+    overflow-y: visible; padding: 14px;
+  }
+  .panel-left .panel-title { display: none; }
+  .style-list { flex-direction: row; overflow-x: auto; gap: 10px; padding-bottom: 4px; }
+  .style-item { flex-shrink: 0; width: 150px; flex-direction: column; text-align: center; gap: 4px; }
+  .style-thumb { width: 56px; height: 56px; }
+  .style-meta { text-align: center; }
+  .style-swatch { justify-content: center; }
+  .panel-center { padding: 20px; min-height: 400px; }
+  .image-stage { max-width: 100%; }
+  .panel-right { border-left: none; border-top: 1px solid var(--line); overflow-y: visible; }
+  .nav-btn { display: none; }
+}
+
+@media (max-width: 600px) {
+  .app-header { padding: 0 16px; }
+  .brand-sub, .header-hint { display: none; }
+  .panel-center { padding: 16px; }
+  .panel-right { padding: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+    </style>
+</head>
+<body>
+    <div class="app">
+        <header class="app-header">
+            <div class="brand">
+                <div class="brand-mark">R</div>
+                <div>
+                    <span class="brand-name">理想房间</span>
+                    <span class="brand-sub">风格图鉴</span>
+                </div>
+            </div>
+            <div class="header-hint">
+                <span class="dot"></span>
+                <span>选择风格或定制生成，整体配色随房间切换</span>
+            </div>
+        </header>
+
+        <main class="app-main">
+            <aside class="panel-left">
+                <div class="panel-title">
+                    <span>选择风格</span>
+                    <span class="count" id="styleCount">20</span>
+                </div>
+                <div class="style-list" id="styleList"></div>
+            </aside>
+
+            <section class="panel-center">
+                <button class="nav-btn nav-prev" id="navPrev" aria-label="上一个">&#8249;</button>
+                <div class="image-stage">
+                    <img id="mainImage" src="" alt="房间风格">
+                    <div class="image-overlay">
+                        <div class="ov-name" id="ovName"></div>
+                        <div class="ov-sub" id="ovSub"></div>
+                    </div>
+                </div>
+                <div class="image-tags" id="imageTags"></div>
+                <button class="nav-btn nav-next" id="navNext" aria-label="下一个">&#8250;</button>
+            </section>
+
+            <aside class="panel-right">
+                <div class="detail-header">
+                    <div class="detail-name" id="detailName"></div>
+                    <div class="detail-sub" id="detailSub"></div>
+                </div>
+                <div class="detail-desc" id="detailDesc"></div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">配色方案</div>
+                    <div class="palette-grid" id="paletteGrid"></div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">空间元素</div>
+                    <div class="element-list" id="elementList"></div>
+                </div>
+
+                <div class="detail-section">
+                    <div class="detail-section-title">氛围标签</div>
+                    <div class="mood-tags" id="moodTags"></div>
+                </div>
+
+                <button class="action-btn primary" id="saveBtn">收藏这个风格</button>
+                <button class="action-btn secondary" id="shareBtn">分享给朋友</button>
+
+                <!-- 定制区 -->
+                <div class="custom-divider">定制你的理想房间</div>
+                <div class="custom-box">
+                    <div class="custom-box-title">描述你想要的风格</div>
+                    <div class="custom-box-hint">输入文字 + 勾选元素 + 选色系，生成专属风格</div>
+                    <textarea class="custom-input" id="customDesc" placeholder="例如：想要一个带飘窗的薄荷绿房间，有书架和地毯..."></textarea>
+
+                    <div class="detail-section-title" style="margin-top:14px">勾选元素</div>
+                    <div class="element-chips" id="elementChips"></div>
+
+                    <div class="detail-section-title">选择主色系</div>
+                    <div class="color-pick-row" id="colorPickRow"></div>
+
+                    <button class="generate-btn" id="generateBtn">生成定制风格</button>
+                    <div class="generate-result" id="generateResult"></div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+// ============================================
+// 风格数据 — 20 个预设风格
+// ============================================
+const STYLES = [
+  { id:'cream', name:'奶油白', sub:'Cream Minimal',
+    desc:'纯净的奶油白色调，极简线条勾勒出宁静空间。白色棉麻床品搭配浅原木家具，让光线成为最好的装饰。',
+    image:'../assets/room-cream.jpg',
+    palette:{bg:'#FAF8F5',surface:'#FFFFFF',surface2:'#F0EBE3',ink:'#4A4540',ink2:'#8A8278',ink3:'#B5AEA4',line:'#E8E0D4',accent:'#C9B89A',accentDark:'#A89878'},
+    colors:['#FAF8F5','#FFFFFF','#E8E0D4','#C9B89A','#4A4540'],
+    elements:['白色棉麻床品','浅原木床头柜','奶油色圆形地毯','陶瓷杯具','小型绿植'],
+    keywords:['白色','极简','奶油','简约','minimal','white'],
+    moods:['极简','纯净','宁静'] },
+  { id:'sage', name:'鼠尾草绿', sub:'Sage Botanical',
+    desc:'清新的鼠尾草绿配自然原木，仿佛置身植物园。绿植点缀其间，每一次呼吸都带着自然的气息。',
+    image:'../assets/room-sage.jpg',
+    palette:{bg:'#F4F6F0',surface:'#FFFFFF',surface2:'#E8EDE2',ink:'#3D4A38',ink2:'#7A8975',ink3:'#A8B5A0',line:'#D8DED0',accent:'#7A9471',accentDark:'#5C7556'},
+    colors:['#F4F6F0','#E8EDE2','#A8BC9E','#7A9471','#3D4A38'],
+    elements:['绿色亚麻床品','藤编床头柜','黄麻地毯','多盆绿植','编织收纳筐'],
+    keywords:['绿色','植物','自然','清新','sage','green','绿植'],
+    moods:['自然','清新','治愈'] },
+  { id:'beige', name:'暖米色', sub:'Warm Beige',
+    desc:'温暖的米色与赤陶色交织，营造北欧 hygge 氛围。针织纹理与柔和灯光，让每个夜晚都值得期待。',
+    image:'../assets/room-beige.jpg',
+    palette:{bg:'#F7F2EC',surface:'#FFFFFF',surface2:'#EDE4D8',ink:'#4A3D33',ink2:'#8A7B6E',ink3:'#B5A89A',line:'#E0D5C6',accent:'#C2856B',accentDark:'#A06850'},
+    colors:['#F7F2EC','#EDE4D8','#D4B89E','#C2856B','#4A3D33'],
+    elements:['米色针织毯','赤陶抱枕','深木床头柜','粗编地毯','干花装饰'],
+    keywords:['米色','温暖','针织','hygge','beige','warm'],
+    moods:['温馨','Hygge','温暖'] },
+  { id:'blue', name:'莫兰迪蓝', sub:'Morandi Blue',
+    desc:'低饱和度的灰蓝色调，安静如清晨的海雾。克制而高级的色彩搭配，让空间呼吸感十足。',
+    image:'../assets/room-blue.jpg',
+    palette:{bg:'#F0F2F5',surface:'#FFFFFF',surface2:'#E2E6EC',ink:'#3A4350',ink2:'#7A8595',ink3:'#A8B0BC',line:'#D0D6DE',accent:'#7B8FAA',accentDark:'#5C7290'},
+    colors:['#F0F2F5','#E2E6EC','#A8B5C8','#7B8FAA','#3A4350'],
+    elements:['灰蓝棉布床品','白色极简床头柜','蓝灰地毯','抽象挂画','玻璃花瓶'],
+    keywords:['蓝色','灰蓝','莫兰迪','冷淡','blue','morandi'],
+    moods:['宁静','冷淡','高级'] },
+  { id:'wood', name:'原木日式', sub:'Wood Japandi',
+    desc:'原木与亚麻的朴素结合，日式禅意与北欧极简的交融。低矮家具与留白，营造平和的心境。',
+    image:'../assets/room-wood.jpg',
+    palette:{bg:'#F5F1EA',surface:'#FFFFFF',surface2:'#EAE3D6',ink:'#4A4035',ink2:'#8A7E6E',ink3:'#B5AB9A',line:'#DDD4C2',accent:'#A68B5B',accentDark:'#856E45'},
+    colors:['#F5F1EA','#EAE3D6','#C9B894','#A68B5B','#4A4035'],
+    elements:['低矮实木床架','燕麦色亚麻床品','木凳床头柜','榻榻米地毯','日式插花'],
+    keywords:['原木','日式','禅意','japandi','wood','木'],
+    moods:['禅意','朴素','日式'] },
+  { id:'pink', name:'樱花粉', sub:'Cherry Pink',
+    desc:'柔软的粉色与白色，少女心满满的浪漫梦境。串灯微光与毛绒触感，让房间变成甜蜜的避风港。',
+    image:'../assets/room-pink.jpg',
+    palette:{bg:'#FBF2F4',surface:'#FFFFFF',surface2:'#F5E6EA',ink:'#4A3A40',ink2:'#9A8088',ink3:'#C4AAB2',line:'#E8D0D6',accent:'#D49AA5',accentDark:'#B87A85'},
+    colors:['#FBF2F4','#F5E6EA','#E8C5CD','#D49AA5','#4A3A40'],
+    elements:['粉色褶皱床品','白色绒毛抱枕','串灯装饰','泰迪熊玩偶','梳妆台'],
+    keywords:['粉色','少女','浪漫','pink','甜美'],
+    moods:['浪漫','少女','甜美'] },
+  { id:'gaming', name:'电竞暗黑', sub:'Gaming Dark',
+    desc:'深灰空间搭配 RGB 霓虹，赛博朋克风格的电竞战场。双屏与灯带构建出沉浸式的科技氛围。',
+    image:'../assets/room-gaming.jpg',
+    palette:{bg:'#1E1E24',surface:'#2A2A32',surface2:'#353540',ink:'#E0E0E8',ink2:'#9A9AA8',ink3:'#6A6A78',line:'#3A3A48',accent:'#7B5BD9',accentDark:'#5B3DB5'},
+    colors:['#1E1E24','#2A2A32','#4A4A58','#7B5BD9','#E0E0E8'],
+    elements:['深灰床品','双屏显示器','RGB机械键盘','LED灯带','电竞耳机'],
+    keywords:['电竞','暗黑','赛博朋克','rgb','gaming','dark','科技'],
+    moods:['赛博朋克','科技','暗黑'] },
+  { id:'vintage', name:'复古棕', sub:'Vintage Brown',
+    desc:'温暖的棕色与琥珀色，带着时光沉淀的怀旧温度。古董家具与黑胶唱片，让时间在房间里慢下来。',
+    image:'../assets/room-vintage.jpg',
+    palette:{bg:'#F5EDE3',surface:'#FFFFFF',surface2:'#EDE0CE',ink:'#4A3828',ink2:'#8A7458',ink3:'#B5A088',line:'#DCCDB4',accent:'#A06840',accentDark:'#804E30'},
+    colors:['#F5EDE3','#EDE0CE','#C9A878','#A06840','#4A3828'],
+    elements:['棕色灯芯绒床品','橙色针织毯','深木古董床头柜','波斯纹地毯','黑胶唱片机'],
+    keywords:['复古','棕色','怀旧','vintage','古董'],
+    moods:['怀旧','复古','温暖'] },
+  { id:'window', name:'阳光飘窗', sub:'Sunlit Window',
+    desc:'大窗户让阳光洒满整个房间，光影是天然的装饰。纯白床品在光线下格外温柔，空气感十足。',
+    image:'../assets/room-window.jpg',
+    palette:{bg:'#FBF9F4',surface:'#FFFFFF',surface2:'#F2EEE2',ink:'#4A4640',ink2:'#8A8478',ink3:'#B5B0A4',line:'#EAE4D4',accent:'#D4B86A',accentDark:'#B89A48'},
+    colors:['#FBF9F4','#FFFFFF','#EAE4D4','#D4B86A','#4A4640'],
+    elements:['白色棉麻床品','大落地窗','纱帘','窗台绿植','浅原木家具'],
+    keywords:['窗户','阳光','飘窗','明亮','window','sun','sunlight'],
+    moods:['明亮','通透','温暖'] },
+  { id:'mediterranean', name:'地中海蓝白', sub:'Mediterranean',
+    desc:'蓝白配色的地中海风情，拱形窗与百叶门透进海风般的清爽。仿佛置身希腊小岛的度假时光。',
+    image:'../assets/room-mediterranean.jpg',
+    palette:{bg:'#F0F4F8',surface:'#FFFFFF',surface2:'#E0EAF2',ink:'#2A4055',ink2:'#5A7590',ink3:'#A0B5C8',line:'#CEDDE8',accent:'#3A7CA5',accentDark:'#2A5C80'},
+    colors:['#F0F4F8','#FFFFFF','#CEDDE8','#3A7CA5','#2A4055'],
+    elements:['蓝白条纹床品','拱形窗户','蓝色百叶窗','陶土花盆','白木家具'],
+    keywords:['地中海','蓝白','拱窗','海岸','mediterranean','blue'],
+    moods:['清爽','度假','海岸'] },
+  { id:'loft', name:'都市阁楼', sub:'Urban Loft',
+    desc:'水泥灰墙面配金属窗框，都市 loft 的硬朗气质。锈橙针织毯点缀其间，冷峻中藏着温度。',
+    image:'../assets/room-loft.jpg',
+    palette:{bg:'#EFEEEC',surface:'#FFFFFF',surface2:'#E4E2DE',ink:'#3A3A3A',ink2:'#7A7A78',ink3:'#A8A8A4',line:'#D6D4D0',accent:'#8A6A4A',accentDark:'#6A4E32'},
+    colors:['#EFEEEC','#E4E2DE','#B5AFA4','#8A6A4A','#3A3A3A'],
+    elements:['深灰床品','锈橙针织毯','金属窗框','皮革储物箱','水泥地面'],
+    keywords:['阁楼','工业','水泥','金属','loft','urban'],
+    moods:['硬朗','都市','个性'] },
+  { id:'nordic', name:'北欧雪白', sub:'Nordic Snow',
+    desc:'极简的北欧白，仿毛皮与浅木交织出冬日暖意。大窗透进雪光般清冽的光线，干净而治愈。',
+    image:'../assets/room-nordic.jpg',
+    palette:{bg:'#F8F8F6',surface:'#FFFFFF',surface2:'#EDEDEA',ink:'#3A3E42',ink2:'#7A7E82',ink3:'#A8ACA8',line:'#DEDEDA',accent:'#9AA5B0',accentDark:'#6A7580'},
+    colors:['#F8F8F6','#FFFFFF','#DEDEDA','#9AA5B0','#3A3E42'],
+    elements:['白色仿毛皮毯','浅白木家具','白色金属窗','灰抱枕','玻璃花瓶'],
+    keywords:['北欧','白色','雪','极简','nordic','scandinavian','snow'],
+    moods:['极简','冬日','治愈'] },
+  { id:'bohemian', name:'波西米亚', sub:'Bohemian',
+    desc:'浓郁的暖色撞色，流苏与编织纹理层叠。波西米亚的自由灵魂，让房间成为色彩的艺术品。',
+    image:'../assets/room-bohemian.jpg',
+    palette:{bg:'#F6EFE6',surface:'#FFFFFF',surface2:'#EDE0D0',ink:'#4A3828',ink2:'#8A6E50',ink3:'#B5A088',line:'#DCC8AE',accent:'#C2724A',accentDark:'#A05530'},
+    colors:['#F6EFE6','#EDE0D0','#D4A07A','#C2724A','#4A3828'],
+    elements:['撞色图案纺织','流苏抱枕','藤编吊灯','编织地垫','悬挂绿植'],
+    keywords:['波西米亚','撞色','编织','bohemian','boho'],
+    moods:['自由','艺术','浓烈'] },
+  { id:'french', name:'法式复古', sub:'French Provincial',
+    desc:'铁艺窗框配蕾丝纱帘，法式乡村的浪漫情调。碎花床品与水晶灯，处处是细腻的心思。',
+    image:'../assets/room-french.jpg',
+    palette:{bg:'#FAF4F0',surface:'#FFFFFF',surface2:'#F2E6DE',ink:'#4A3A38',ink2:'#8A706E',ink3:'#B59A98',line:'#E6D2CE',accent:'#B87A7A',accentDark:'#985A5A'},
+    colors:['#FAF4F0','#FFFFFF','#E6D2CE','#B87A7A','#4A3A38'],
+    elements:['碎花床品','铁艺窗户','蕾丝纱帘','做旧白家具','瓷瓶鲜花'],
+    keywords:['法式','复古','浪漫','碎花','french','lace'],
+    moods:['浪漫','优雅','复古'] },
+  { id:'tropical', name:'热带风情', sub:'Tropical Jungle',
+    desc:'满眼绿意的热带丛林风，棕榈印花与藤编家具。竹帘滤出的金色阳光，仿佛永远在度假。',
+    image:'../assets/room-tropical.jpg',
+    palette:{bg:'#F0F4EC',surface:'#FFFFFF',surface2:'#E0EAD8',ink:'#3A4A30',ink2:'#6A8560',ink3:'#A0B898',line:'#CCDCC0',accent:'#5A8A48',accentDark:'#3E6A30'},
+    colors:['#F0F4EC','#E0EAD8','#A8C898','#5A8A48','#3A4A30'],
+    elements:['棕榈印花抱枕','藤编家具','竹帘','龟背竹绿植','黄麻地毯'],
+    keywords:['热带','丛林','绿植','度假','tropical','jungle'],
+    moods:['热带','度假','活力'] },
+  { id:'monochrome', name:'黑白极简', sub:'Mono Minimal',
+    desc:'极致的黑白对比，一个黑色抱枕点睛。几何地毯与利落线条，演绎现代主义的克制美学。',
+    image:'../assets/room-monochrome.jpg',
+    palette:{bg:'#F5F5F5',surface:'#FFFFFF',surface2:'#EAEAEA',ink:'#2A2A2A',ink2:'#6A6A6A',ink3:'#A0A0A0',line:'#DCDCDC',accent:'#2A2A2A',accentDark:'#000000'},
+    colors:['#F5F5F5','#FFFFFF','#A0A0A0','#2A2A2A','#000000'],
+    elements:['纯白床品','黑色抱枕','黑木家具','黑白几何地毯','黑框窗'],
+    keywords:['黑白','极简','几何','monochrome','modern'],
+    moods:['极简','现代','克制'] },
+  { id:'autumn', name:'秋意橙', sub:'Autumn Amber',
+    desc:'琥珀与铁锈的秋日色调，落地窗洒进金黄的光。一本书一杯茶，是秋天最舒服的样子。',
+    image:'../assets/room-autumn.jpg',
+    palette:{bg:'#F7EFE4',surface:'#FFFFFF',surface2:'#EDE0CC',ink:'#4A3422',ink2:'#8A6848',ink3:'#B59878',line:'#DCC4A4',accent:'#B0682C',accentDark:'#8A4E1E'},
+    colors:['#F7EFE4','#EDE0CC','#D4A878','#B0682C','#4A3422'],
+    elements:['芥末黄毛毯','铁锈色抱枕','落地窗','干枫叶','编织地毯'],
+    keywords:['秋天','橙色','琥珀','温暖','autumn','amber'],
+    moods:['秋意','温暖','怀旧'] },
+  { id:'lavender', name:'薰衣草紫', sub:'Lavender Dream',
+    desc:'梦幻的薰衣草紫配奶白，像黄昏时分的薰衣草田。蕾丝与水晶，营造宁静的睡前仪式感。',
+    image:'../assets/room-lavender.jpg',
+    palette:{bg:'#F5F0F7',surface:'#FFFFFF',surface2:'#EBE0F0',ink:'#3E3548',ink2:'#7A6E8A',ink3:'#A89AB8',line:'#DCCEE8',accent:'#8A7AAE',accentDark:'#6A5A8E'},
+    colors:['#F5F0F7','#FFFFFF','#DCCEE8','#8A7AAE','#3E3548'],
+    elements:['薰衣草亚麻床品','奶白蕾丝抱枕','紫调窗户','干薰衣草','水晶摆件'],
+    keywords:['紫色','薰衣草','梦幻','lavender','purple','dream'],
+    moods:['梦幻','宁静','优雅'] },
+  { id:'reading', name:'飘窗阅读角', sub:'Reading Nook',
+    desc:'飘窗改成阅读角，靠垫与毯子堆出柔软的角落。书架与暖灯相伴，是属于一个人的安静时光。',
+    image:'../assets/room-reading.jpg',
+    palette:{bg:'#F2EFE8',surface:'#FFFFFF',surface2:'#E8E2D6',ink:'#42403A',ink2:'#807C70',ink3:'#ACA89C',line:'#DED8CC',accent:'#7A8A6A',accentDark:'#5A6A4A'},
+    colors:['#F2EFE8','#E8E2D6','#C0BBA4','#7A8A6A','#42403A'],
+    elements:['飘窗阅读座','靠垫抱枕','小书架','阅读台灯','茶杯托盘'],
+    keywords:['阅读','飘窗','书','阅读角','reading','book','书架'],
+    moods:['安静','文艺','惬意'] },
+  { id:'green2', name:'森林墨绿', sub:'Forest Deep',
+    desc:'深沉的墨绿色调，仿佛走进幽静的森林。黄铜灯具与深木家具，沉稳中透着高级的质感。',
+    image:'../assets/room-forest.jpg',
+    palette:{bg:'#EFF1EC',surface:'#FFFFFF',surface2:'#E0E4DA',ink:'#2E3A2A',ink2:'#5E7058',ink3:'#9AAA92',line:'#CCD2C4',accent:'#4A6A3E',accentDark:'#34502A'},
+    colors:['#EFF1EC','#E0E4DA','#9AAA92','#4A6A3E','#2E3A2A'],
+    elements:['墨绿床品','黄铜台灯','深木家具','橄榄绿地毯','蕨类植物'],
+    keywords:['墨绿','森林','深绿','forest','green','黄铜'],
+    moods:['沉稳','高级','静谧'] },
+];
+
+// ============================================
+// 可选元素 & 色系
+// ============================================
+const ELEMENT_OPTIONS = ['窗户','飘窗','书架','书桌','绿植','地毯','梳妆台','吊灯','沙发','收纳柜'];
+const COLOR_OPTIONS = [
+  { name:'白', hex:'#FFFFFF' },
+  { name:'米', hex:'#E8DCC8' },
+  { name:'绿', hex:'#7A9471' },
+  { name:'蓝', hex:'#7B8FAA' },
+  { name:'粉', hex:'#D49AA5' },
+  { name:'橙', hex:'#C2856B' },
+  { name:'紫', hex:'#8A7AAE' },
+  { name:'黑', hex:'#2A2A2A' },
+];
+
+// ============================================
+// 状态
+// ============================================
+let currentIndex = 0;
+let customStyles = []; // 用户生成的定制风格
+let selectedElements = new Set();
+let selectedColor = null;
+
+// ============================================
+// 获取全部风格（预设 + 定制）
+// ============================================
+function allStyles() {
+  return [...customStyles, ...STYLES];
+}
+
+// ============================================
+// 渲染左侧列表
+// ============================================
+function renderStyleList() {
+  const list = document.getElementById('styleList');
+  const styles = allStyles();
+  document.getElementById('styleCount').textContent = styles.length;
+  list.innerHTML = styles.map((s, i) => `
+    <div class="style-item ${i === currentIndex ? 'active' : ''} ${s.custom ? 'custom' : ''}" data-index="${i}">
+      <img class="style-thumb" src="${s.image}" alt="${s.name}" loading="lazy">
+      <div class="style-meta">
+        <div class="style-name">${s.name}</div>
+        <div class="style-sub">${s.sub}</div>
+        <div class="style-swatch">
+          ${s.colors.map(c => `<span style="background:${c}"></span>`).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  list.querySelectorAll('.style-item').forEach(item => {
+    item.addEventListener('click', () => {
+      selectStyle(parseInt(item.dataset.index));
+    });
+  });
+}
+
+// ============================================
+// 应用配色
+// ============================================
+function applyPalette(p) {
+  const root = document.documentElement;
+  root.style.setProperty('--bg', p.bg);
+  root.style.setProperty('--surface', p.surface);
+  root.style.setProperty('--surface-2', p.surface2);
+  root.style.setProperty('--ink', p.ink);
+  root.style.setProperty('--ink-2', p.ink2);
+  root.style.setProperty('--ink-3', p.ink3);
+  root.style.setProperty('--line', p.line);
+  root.style.setProperty('--accent', p.accent);
+  root.style.setProperty('--accent-dark', p.accentDark);
+  const rgb = hexToRgb(p.accent);
+  root.style.setProperty('--accent-soft', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.12)`);
+}
+
+function hexToRgb(hex) {
+  const m = hex.replace('#', '').match(/.{2}/g);
+  return { r: parseInt(m[0], 16), g: parseInt(m[1], 16), b: parseInt(m[2], 16) };
+}
+
+// ============================================
+// 选择风格
+// ============================================
+function selectStyle(index) {
+  const styles = allStyles();
+  if (index < 0) index = styles.length - 1;
+  if (index >= styles.length) index = 0;
+  currentIndex = index;
+  const s = styles[index];
+
+  document.querySelectorAll('.style-item').forEach((el, i) => {
+    el.classList.toggle('active', i === index);
+  });
+
+  const img = document.getElementById('mainImage');
+  img.classList.add('fading');
+  setTimeout(() => {
+    img.src = s.image;
+    img.alt = s.name;
+    img.classList.remove('fading');
+  }, 200);
+
+  document.getElementById('ovName').textContent = s.name;
+  document.getElementById('ovSub').textContent = s.sub;
+  document.getElementById('imageTags').innerHTML =
+    s.moods.map((m, i) => `<span class="tag ${i === 0 ? 'primary' : ''}">${m}</span>`).join('');
+
+  document.getElementById('detailName').textContent = s.name;
+  document.getElementById('detailSub').textContent = s.sub;
+  document.getElementById('detailDesc').textContent = s.desc;
+  document.getElementById('paletteGrid').innerHTML =
+    s.colors.map(c => `<div class="palette-swatch" style="background:${c}"><span class="hex">${c}</span></div>`).join('');
+  document.getElementById('elementList').innerHTML =
+    s.elements.map(e => `<div class="element-item"><span class="el-icon"></span>${e}</div>`).join('');
+  document.getElementById('moodTags').innerHTML =
+    s.moods.map(m => `<span class="mood-tag">${m}</span>`).join('');
+
+  applyPalette(s.palette);
+}
+
+// ============================================
+// 导航
+// ============================================
+document.getElementById('navPrev').addEventListener('click', () => selectStyle(currentIndex - 1));
+document.getElementById('navNext').addEventListener('click', () => selectStyle(currentIndex + 1));
+document.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  if (e.key === 'ArrowLeft') selectStyle(currentIndex - 1);
+  if (e.key === 'ArrowRight') selectStyle(currentIndex + 1);
+});
+
+document.getElementById('saveBtn').addEventListener('click', function() {
+  const s = allStyles()[currentIndex];
+  this.textContent = '已收藏 ' + s.name;
+  this.style.background = 'var(--accent-dark)';
+  setTimeout(() => { this.textContent = '收藏这个风格'; this.style.background = ''; }, 1500);
+});
+
+document.getElementById('shareBtn').addEventListener('click', function() {
+  this.textContent = '链接已复制';
+  setTimeout(() => { this.textContent = '分享给朋友'; }, 1500);
+});
+
+// ============================================
+// 定制区 — 元素勾选
+// ============================================
+function renderElementChips() {
+  const box = document.getElementById('elementChips');
+  box.innerHTML = ELEMENT_OPTIONS.map(e =>
+    `<span class="el-chip" data-el="${e}">${e}</span>`
+  ).join('');
+  box.querySelectorAll('.el-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const el = chip.dataset.el;
+      if (selectedElements.has(el)) {
+        selectedElements.delete(el);
+        chip.classList.remove('selected');
+      } else {
+        selectedElements.add(el);
+        chip.classList.add('selected');
+      }
+    });
+  });
+}
+
+// ============================================
+// 定制区 — 色系选择
+// ============================================
+function renderColorPicks() {
+  const row = document.getElementById('colorPickRow');
+  row.innerHTML = COLOR_OPTIONS.map(c =>
+    `<div class="color-pick" data-hex="${c.hex}" data-name="${c.name}" style="background:${c.hex}" title="${c.name}色"></div>`
+  ).join('');
+  row.querySelectorAll('.color-pick').forEach(pick => {
+    pick.addEventListener('click', () => {
+      row.querySelectorAll('.color-pick').forEach(p => p.classList.remove('selected'));
+      pick.classList.add('selected');
+      selectedColor = { name: pick.dataset.name, hex: pick.dataset.hex };
+    });
+  });
+}
+
+// ============================================
+// 智能匹配：根据输入文字+元素+色系，找最接近的风格
+// ============================================
+function matchStyle(desc, elements, color) {
+  const styles = STYLES;
+  const descLower = (desc || '').toLowerCase();
+  let scores = styles.map(s => {
+    let score = 0;
+    // 文字关键词匹配
+    s.keywords.forEach(kw => {
+      if (descLower.includes(kw.toLowerCase())) score += 3;
+    });
+    // 元素匹配
+    elements.forEach(el => {
+      if (s.elements.some(e => e.includes(el) || el.includes(e.slice(0,2)))) score += 2;
+      if (s.keywords.some(k => k.includes(el) || el.includes(k.slice(0,2)))) score += 1;
+    });
+    // 色系匹配
+    if (color) {
+      const targetRgb = hexToRgb(color.hex);
+      s.colors.forEach(c => {
+        const cRgb = hexToRgb(c);
+        const dist = Math.abs(targetRgb.r-cRgb.r) + Math.abs(targetRgb.g-cRgb.g) + Math.abs(targetRgb.b-cRgb.b);
+        if (dist < 120) score += 2;
+      });
+    }
+    return { style: s, score };
+  });
+  scores.sort((a, b) => b.score - a.score);
+  return scores[0].style;
+}
+
+// ============================================
+// 根据色系生成配色方案
+// ============================================
+function buildPaletteFromColor(color, base) {
+  const baseRgb = hexToRgb(base.accent);
+  const colorRgb = hexToRgb(color.hex);
+  // 混合：30% 用户色 + 70% 基础
+  const mix = (a, b, t) => Math.round(a * (1-t) + b * t);
+  const accent = `#${[mix(baseRgb.r,colorRgb.r,0.4),mix(baseRgb.g,colorRgb.g,0.4),mix(baseRgb.b,colorRgb.b,0.4)].map(x=>x.toString(16).padStart(2,'0')).join('')}`;
+  const dark = `#${[mix(baseRgb.r,colorRgb.r,0.5),mix(baseRgb.g,colorRgb.g,0.5),mix(baseRgb.b,colorRgb.b,0.5)].map(x=>Math.round(x*0.75).toString(16).padStart(2,'0')).join('')}`;
+  return {
+    ...base,
+    accent, accentDark: dark,
+    accentSoft: `rgba(${colorRgb.r}, ${colorRgb.g}, ${colorRgb.b}, 0.12)`
+  };
+}
+
+// ============================================
+// 生成定制风格
+// ============================================
+document.getElementById('generateBtn').addEventListener('click', async function() {
+  const desc = document.getElementById('customDesc').value.trim();
+  const els = Array.from(selectedElements);
+  const result = document.getElementById('generateResult');
+
+  if (!desc && els.length === 0 && !selectedColor) {
+    result.classList.add('show');
+    result.innerHTML = '<div class="gr-title">请至少输入描述、勾选元素或选择色系</div>输入越具体，生成越精准。';
+    return;
+  }
+
+  this.disabled = true;
+  this.textContent = 'AI 正在生成图片...';
+  result.classList.remove('show');
+
+  // 构造 AI 生图 prompt
+  let promptParts = ['Photorealistic top-down aerial photograph shot at exactly 90 degrees directly above a small cozy bedroom.'];
+  if (desc) promptParts.push(desc + '.');
+  if (els.length > 0) promptParts.push('Featuring: ' + els.join(', ') + '.');
+  if (selectedColor) promptParts.push(selectedColor.name + ' color palette as the main tone.');
+  promptParts.push('Soft natural daylight, cozy and warm atmosphere. Square composition, high detail, realistic interior photography. No people, no text.');
+  const prompt = promptParts.join(' ');
+
+  // 智能匹配基础风格（用于配色方案）
+  const matched = matchStyle(desc, els, selectedColor);
+  const palette = selectedColor ? buildPaletteFromColor(selectedColor, matched.palette) : matched.palette;
+
+  // 构建定制风格元数据
+  const colorPrefix = selectedColor ? selectedColor.name : '';
+  const elPart = els.length > 0 ? els.slice(0,2).join('') : '';
+  const customName = (colorPrefix + (elPart ? '·' + elPart : '')) || '定制风格';
+  const customSub = 'Custom · ' + (desc ? desc.slice(0, 20) : 'Your Style');
+  const customElements = els.length > 0 ? els : matched.elements.slice(0, 4);
+  const customColors = selectedColor
+    ? [palette.bg, palette.surface, palette.surface2, palette.accent, palette.ink]
+    : matched.colors;
+
+  // 前端直连 Pollinations AI 生成图片（无需本地服务器，远程加载）
+  const seed = Math.floor(Math.random() * 1000000);
+  const encodedPrompt = encodeURIComponent(prompt);
+  const aiImageUrl = 'https://image.pollinations.ai/prompt/' + encodedPrompt + '?width=1024&height=1024&nologo=true&seed=' + seed + '&model=flux';
+
+  // 显示生成中状态
+  result.classList.add('show');
+  result.innerHTML = '<div class="gr-title">AI 正在生成中...</div>根据你的描述实时生成专属房间，约需 10-30 秒，请勿关闭页面。';
+
+  let imageSrc = matched.image;
+  let usedAI = false;
+
+  try {
+    // 预加载 AI 生成的远程图片，加载成功后再展示
+    await new Promise(function(resolve, reject) {
+      var preloadImg = new Image();
+      var timeout = setTimeout(function() { reject(new Error('timeout')); }, 120000);
+      preloadImg.onload = function() { clearTimeout(timeout); resolve(preloadImg); };
+      preloadImg.onerror = function() { clearTimeout(timeout); reject(new Error('image load failed')); };
+      preloadImg.src = aiImageUrl;
+    });
+    imageSrc = aiImageUrl;
+    usedAI = true;
+  } catch (err) {
+    console.warn('AI 生成失败，使用匹配回退:', err.message);
+  }
+
+  const customStyle = {
+    id: 'custom-' + Date.now(),
+    name: customName,
+    sub: customSub,
+    desc: desc || ('基于「' + matched.name + '」AI定制，融入你选择的元素与色彩。'),
+    image: imageSrc,
+    palette: palette,
+    colors: customColors,
+    elements: customElements,
+    keywords: [...(desc ? desc.split(/[\s,，、]+/) : []), ...els],
+    moods: matched.moods,
+    custom: true,
+  };
+
+  customStyles.unshift(customStyle);
+  renderStyleList();
+  selectStyle(0);
+
+  this.disabled = false;
+  this.textContent = '生成定制风格';
+  result.classList.add('show');
+  if (usedAI) {
+    result.innerHTML = `<div class="gr-title">AI 已生成「${customName}」</div>根据你的描述用AI实时生成了专属房间图片，${els.length > 0 ? '包含'+els.join('、')+'。' : '已加入图鉴顶部。'}`;
+  } else {
+    result.innerHTML = `<div class="gr-title">已生成「${customName}」（匹配模式）</div>AI生图暂时不可用，已使用最接近的风格图片。`;
+  }
+
+  document.getElementById('customDesc').value = '';
+  selectedElements.clear();
+  document.querySelectorAll('.el-chip').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.color-pick').forEach(p => p.classList.remove('selected'));
+  selectedColor = null;
+});
+
+// ============================================
+// 初始化
+// ============================================
+renderElementChips();
+renderColorPicks();
+renderStyleList();
+selectStyle(0);
+    </script>
+</body>
+</html>

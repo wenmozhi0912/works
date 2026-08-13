@@ -1,0 +1,24 @@
+{
+  "ok": true,
+  "version": "2.8.9",
+  "pythonGrammar": "3.8",
+  "filesChecked": 16,
+  "files": [
+    "figure_palette_mapper_server.py",
+    "runtime/figurechange_control.py",
+    "runtime/figurechange_setup.py",
+    "src/build_fig2z_palette_editor.py",
+    "src/build_figure_palette_mapper.py",
+    "src/build_release.py",
+    "src/figure_palette_mapper_server.py",
+    "tests/run_figurechange_tests.py",
+    "tests/run_launcher_tests.py",
+    "tests/run_legacy_python_runtime_tests.py",
+    "tests/run_legacy_release_tests.py",
+    "tests/run_python38_syntax_tests.py",
+    "tests/run_release_tests.py",
+    "tests/run_server_lock_tests.py",
+    "tests/run_wheel_matrix_tests.py",
+    "tests/run_windows_python_discovery_tests.py"
+  ]
+}

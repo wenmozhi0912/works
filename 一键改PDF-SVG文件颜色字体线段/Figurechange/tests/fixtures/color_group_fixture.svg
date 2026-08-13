@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
+  <g id="panel-left">
+    <rect id="blue-left" x="20" y="30" width="80" height="60" fill="#356D91" data-figurechange-fill-group="C001"/>
+    <rect id="orange-left" x="20" y="110" width="80" height="60" fill="#D97A52" data-figurechange-fill-group="C002"/>
+  </g>
+  <g id="panel-right">
+    <rect id="blue-right" x="300" y="30" width="80" height="60" fill="#356D91" data-figurechange-fill-group="C001"/>
+    <rect id="orange-right" x="300" y="110" width="80" height="60" fill="#D97A52" data-figurechange-fill-group="C002"/>
+  </g>
+</svg>

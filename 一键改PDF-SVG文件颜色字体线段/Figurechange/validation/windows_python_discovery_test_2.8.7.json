@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "version": "2.8.7",
+  "diagnosticOnly": {
+    "launcherOutput": "-3.9-64",
+    "installerStatus": 10,
+    "clearUnsupportedMessage": true,
+    "minimumPythonExplained": "3.8",
+    "attemptedInvalidCommand": false
+  },
+  "mixedInstallations": {
+    "diagnosticVersionsRejected": true,
+    "selectedVersion": "3.13",
+    "selectedPython": "C:\\Users\\Forever\\Desktop\\figure\\Figurechange\\.figurechange-venv\\Scripts\\python.exe",
+    "installerStatus": 0,
+    "installInvoked": true,
+    "packagePathContainsSpaces": true
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "ok": true,
+  "version": "2.9.0",
+  "editor": "http://localhost:8795/figure_palette_mapper.html",
+  "consoleErrors": 0,
+  "consoleWarnings": 0,
+  "fontAliases": {
+    "ABCDEF+ArialMT": {
+      "toolbarFamily": "Arial",
+      "originalLabel": "原字体 (Arial)",
+      "sourceAttributePreserved": true
+    },
+    "Arial-BoldItalicMT": {
+      "toolbarFamily": "Arial",
+      "bold": true,
+      "italic": true
+    },
+    "NotArialMTCustom": {
+      "toolbarFamily": "original",
+      "originalLabel": "原字体 (NotArialMTCustom)",
+      "sourceAttributePreserved": true
+    }
+  },
+  "svgStrokeEditing": {
+    "sourceObjects": 5,
+    "sourceGroups": 4,
+    "currentScopeSplit": {
+      "selectedGroupBefore": "L101",
+      "selectedGroupAfter": "L203",
+      "selectedWidthAfter": 5,
+      "siblingGroup": "L101",
+      "siblingWidthUnchanged": true
+    },
+    "undoRedo": true,
+    "groupScope": {
+      "objectsChanged": 2,
+      "width": 6,
+      "groupPreserved": "L101"
+    },
+    "layerScope": {
+      "panelAObjectsChanged": 3,
+      "panelBObjectsChanged": 0,
+      "width": 7
+    },
+    "allScope": {
+      "objectsChanged": 5,
+      "width": 8
+    },
+    "reset": {
+      "inlineOverridesRemoved": 5,
+      "computedWidths": [2, 2, 3.5, 2, 4],
+      "groups": ["L101", "L101", "L102", "L201", "L202"]
+    }
+  },
+  "pdfStrokeEditing": {
+    "fixture": "stroke_import_fixture.pdf",
+    "liveText": "Live Arial text",
+    "detectedWidths": [2.5, 4],
+    "editedFirstWidth": 3.2,
+    "secondWidthAfterEdit": 4,
+    "independent": true
+  },
+  "screenshots": [
+    "editor_ui_2.9.0.png",
+    "line_width_editor_2.9.0.png"
+  ]
+}

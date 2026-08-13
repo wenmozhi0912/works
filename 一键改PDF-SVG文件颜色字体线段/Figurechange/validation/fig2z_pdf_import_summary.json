@@ -1,0 +1,11 @@
+{
+  "version": "2.5.0",
+  "pdfBytes": 4838884,
+  "pageCount": 1,
+  "svgBytes": 4518689,
+  "textElements": 463,
+  "embeddedFonts": 7,
+  "embeddedImages": 0,
+  "vectorizedGradients": 4,
+  "importMode": "embedded-fonts"
+}

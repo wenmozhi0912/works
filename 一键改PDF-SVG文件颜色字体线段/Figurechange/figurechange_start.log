@@ -1,0 +1,17 @@
+
+[2026-08-01 16:41:48] Figurechange 2.9.0 local service starting.
+Palette mapper: http://localhost:8768/figure_palette_mapper.html?token=R4z0M_hcmW3W8Jc-PRcpmOfV4CdjTCHA
+Keep this window open while editing PDF files. Press Ctrl+C to stop.
+PDF export engine: chrome.exe
+127.0.0.1 - - [01/Aug/2026 16:42:00] "GET /api/health HTTP/1.1" 200 -
+[2026-08-01 16:42:00] Local service self-check passed on 127.0.0.1:8768.
+[2026-08-01 16:42:01] Browser reached the Figurechange editor through localhost:8768.
+127.0.0.1 - - [01/Aug/2026 16:42:01] "GET /figure_palette_mapper.html?token=<redacted> HTTP/1.1" 200 -
+127.0.0.1 - - [01/Aug/2026 16:42:01] "GET /favicon.ico HTTP/1.1" 204 -
+127.0.0.1 - - [01/Aug/2026 16:42:04] "GET /api/health HTTP/1.1" 200 -
+127.0.0.1 - - [01/Aug/2026 16:42:04] "POST /api/svg-to-pdf HTTP/1.1" 200 -
+127.0.0.1 - - [01/Aug/2026 16:42:12] "POST /api/pdf/open?filename=WPS%E5%9B%BE%E7%89%87.pdf HTTP/1.1" 200 -
+127.0.0.1 - - [01/Aug/2026 16:42:29] "GET /api/pdf/page?id=kqsZ672D68mYbQ8XwHn4S-y9&page=1&mode=embedded-fonts HTTP/1.1" 200 -
+127.0.0.1 - - [01/Aug/2026 16:43:01] Request timed out: TimeoutError('timed out')
+127.0.0.1 - - [01/Aug/2026 16:43:01] Request timed out: TimeoutError('timed out')
+127.0.0.1 - - [01/Aug/2026 16:43:29] Request timed out: TimeoutError('timed out')

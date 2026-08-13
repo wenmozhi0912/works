@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#ffffff"/>
+  <g id="panel-a">
+    <path id="curve-a1" d="M60 90 C130 25 200 155 270 90" fill="none" stroke="#356d91" stroke-width="2" data-figurechange-line-group="L101"/>
+    <line id="line-a2" x1="60" y1="150" x2="270" y2="150" stroke="#356d91" stroke-width="2" data-figurechange-line-group="L101"/>
+    <rect id="box-a3" x="95" y="205" width="140" height="70" fill="#e8f6f3" stroke="#1f7d75" stroke-width="3.5" data-figurechange-line-group="L102"/>
+  </g>
+  <g id="panel-b">
+    <polyline id="line-b1" points="360,80 430,125 500,70 570,120" fill="none" stroke="#97363d" stroke-width="2" stroke-dasharray="6 3" data-figurechange-line-group="L201"/>
+    <circle id="circle-b2" cx="465" cy="235" r="54" fill="#f8e9e9" stroke="#97363d" stroke-width="4" data-figurechange-line-group="L202"/>
+  </g>
+</svg>
