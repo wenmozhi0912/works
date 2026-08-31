@@ -1,0 +1,3464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM商机结构化分析</title>
+<style>
+/* ========== Design Tokens ========== */
+:root {
+  --color-bg: #F0FDFA;
+  --color-surface: #FFFFFF;
+  --color-primary: #1E293B;
+  --color-secondary: #475569;
+  --color-accent: #10B981;
+  --color-accent-dark: #059669;
+  --color-accent-light: #D1FAE5;
+  --color-accent2: #0EA5E9;
+  --color-accent2-dark: #0284C7;
+  --color-accent2-light: #E0F2FE;
+  --color-mint: #6EE7B7;
+  --color-sky: #38BDF8;
+  --color-border: #E2E8F0;
+  --color-border-light: #F1F5F9;
+  --color-text: #1E293B;
+  --color-text-secondary: #64748B;
+  --color-text-tertiary: #94A3B8;
+  --color-fact: #10B981;
+  --color-fact-bg: #D1FAE5;
+  --color-inference: #F59E0B;
+  --color-inference-bg: #FEF3C7;
+  --color-unconfirmed: #EF4444;
+  --color-unconfirmed-bg: #FEE2E2;
+  --shadow-sm: 0 1px 3px rgba(16,185,129,0.04);
+  --shadow-md: 0 4px 6px -1px rgba(16,185,129,0.06), 0 2px 4px -2px rgba(0,0,0,0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(16,185,129,0.06), 0 4px 6px -4px rgba(0,0,0,0.04);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-xs: 6px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: linear-gradient(180deg, #F0FDFA 0%, #F8FAFC 100%);
+  color: var(--color-text);
+  line-height: 1.7;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* ========== Navbar ========== */
+.navbar {
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 24px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-sm);
+}
+.navbar-left { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #10B981, #6EE7B7);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(16,185,129,0.25);
+}
+.navbar-title { font-size: 16px; font-weight: 600; color: var(--color-text); letter-spacing: 0.3px; }
+.navbar-right { display: flex; align-items: center; gap: 16px; }
+
+.ai-status {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 14px; border-radius: 20px;
+  font-size: 12px; font-weight: 600;
+  background: var(--color-border-light); color: var(--color-text-secondary);
+  transition: all .3s;
+}
+.ai-status.online { background: #ECFDF5; color: var(--color-accent); }
+.ai-status.offline { background: #FEF2F2; color: var(--color-unconfirmed); }
+.ai-status .indicator {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--color-text-tertiary);
+}
+.ai-status.online .indicator { background: var(--color-accent); animation: pulse 2s infinite; }
+.ai-status.offline .indicator { background: var(--color-unconfirmed); }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+.config-btn {
+  display: flex; align-items: center; gap: 6px;
+  padding: 7px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface); color: var(--color-text-secondary);
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all .2s;
+}
+.config-btn:hover { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-accent-light); }
+
+/* ========== Main Layout ========== */
+.main {
+  display: flex;
+  gap: 20px;
+  padding: 72px 24px 24px;
+  max-width: 1500px;
+  margin: 0 auto;
+  align-items: flex-start;
+}
+.left-panel {
+  width: 340px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.left-panel::-webkit-scrollbar { width: 4px; }
+.left-panel::-webkit-scrollbar-track { background: transparent; }
+.left-panel::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+.right-panel {
+  flex: 1;
+  min-width: 0;
+  position: sticky;
+  top: 72px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.right-panel::-webkit-scrollbar { width: 4px; }
+.right-panel::-webkit-scrollbar-track { background: transparent; }
+.right-panel::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 2px; }
+
+@media (max-width: 1024px) {
+  .main { flex-direction: column; padding: 72px 16px 16px; }
+  .left-panel { width: 100%; min-width: 0; position: static; max-height: none; overflow-y: visible; }
+  .right-panel { position: static; max-height: none; overflow-y: visible; }
+}
+
+/* ========== Card ========== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 14px;
+  overflow: hidden;
+  transition: box-shadow .2s;
+}
+.card:hover { box-shadow: var(--shadow-md); }
+.card-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.card-body { padding: 14px 16px; }
+
+/* ========== Input Fields ========== */
+.input-group { margin-bottom: 10px; }
+.input-group:last-child { margin-bottom: 0; }
+.input-row { display: flex; gap: 10px; }
+.input-row .input-group { flex: 1; }
+.input-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+  display: block;
+}
+.input-field {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  background: #F8FAFC;
+  color: var(--color-text);
+  font-family: inherit;
+}
+.input-field:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+  background: var(--color-surface);
+}
+.input-field::placeholder { color: var(--color-text-tertiary); }
+
+/* ========== Textarea ========== */
+.textarea {
+  width: 100%;
+  min-height: 180px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.7;
+  resize: vertical;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  background: #F8FAFC;
+  color: var(--color-text);
+}
+.textarea:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
+  background: var(--color-surface);
+}
+.textarea::placeholder { color: var(--color-text-tertiary); }
+
+/* ========== Upload Zone ========== */
+.upload-zone {
+  border: 2px dashed var(--color-border);
+  border-radius: var(--radius);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .2s;
+  color: var(--color-text-secondary);
+  background: #F8FAFC;
+}
+.upload-zone:hover, .upload-zone.dragover {
+  border-color: var(--color-accent);
+  background: var(--color-accent-light);
+}
+.upload-zone .upload-icon {
+  width: 36px; height: 36px;
+  margin: 0 auto 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-accent);
+}
+.upload-zone .upload-text { font-size: 13px; font-weight: 600; }
+.upload-zone .upload-hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; }
+
+.image-preview { margin-top: 10px; text-align: center; }
+.image-preview img { max-width: 100%; max-height: 160px; border-radius: var(--radius-sm); border: 1px solid var(--color-border); }
+
+/* ========== OCR Status ========== */
+.ocr-status {
+  display: none;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  align-items: center;
+  gap: 8px;
+}
+.ocr-status.show { display: flex; }
+.ocr-status.loading { background: var(--color-accent2-light); color: var(--color-accent2); }
+.ocr-status.success { background: #ECFDF5; color: var(--color-fact); }
+.ocr-status.error { background: #FEF2F2; color: var(--color-unconfirmed); }
+.ocr-status .spinner {
+  width: 14px; height: 14px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ========== Sample Buttons ========== */
+.sample-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.sample-btn {
+  padding: 6px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.sample-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  background: var(--color-accent-light);
+}
+
+/* ========== Analyze Button ========== */
+.analyze-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #10B981 0%, #0EA5E9 100%);
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  box-shadow: 0 4px 12px rgba(16,185,129,0.25);
+}
+.analyze-btn:hover { box-shadow: 0 6px 16px rgba(16,185,129,0.35); transform: translateY(-1px); }
+.analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.analyze-btn .spinner {
+  width: 16px; height: 16px;
+  border: 2px solid white;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* ========== TOC Navigation ========== */
+.toc-nav {
+  position: sticky;
+  top: 0;
+  background: rgba(255,255,255,0.95);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--color-border);
+  padding: 8px 0;
+  display: none;
+  gap: 4px;
+  z-index: 10;
+  overflow-x: auto;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+}
+.toc-nav.show { display: flex; }
+.toc-nav::-webkit-scrollbar { height: 0; }
+.toc-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: none;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all .2s;
+}
+.toc-btn:hover { background: var(--color-accent-light); color: var(--color-accent); }
+.toc-btn.active { background: linear-gradient(135deg, #10B981, #0EA5E9); color: white; }
+
+/* ========== Placeholder ========== */
+.placeholder {
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--color-text-tertiary);
+}
+.placeholder .ph-icon {
+  width: 64px; height: 64px;
+  margin: 0 auto 16px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--color-accent-light);
+  border-radius: 50%;
+  color: var(--color-accent);
+}
+.placeholder .ph-icon svg { width: 32px; height: 32px; }
+.placeholder .text { font-size: 15px; font-weight: 600; color: var(--color-text-secondary); }
+.placeholder .subtext { font-size: 13px; margin-top: 6px; }
+
+/* ========== Customer Banner ========== */
+.customer-banner {
+  background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 50%, #6EE7B7 100%);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  color: var(--color-text);
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: var(--shadow-md);
+  margin-bottom: 14px;
+  border: 1px solid rgba(16,185,129,0.2);
+}
+.customer-banner .customer-info { flex: 1; }
+.customer-banner .customer-label { font-size: 12px; color: var(--color-accent-dark); font-weight: 600; margin-bottom: 4px; }
+.customer-banner .customer-name { font-size: 24px; font-weight: 600; color: var(--color-text); }
+.customer-banner .customer-sub { font-size: 12px; color: var(--color-secondary); margin-top: 4px; }
+.customer-banner .stage-badge {
+  padding: 8px 18px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.7);
+  border: 1px solid rgba(16,185,129,0.3);
+  font-size: 13px; font-weight: 600;
+  white-space: nowrap;
+  color: var(--color-accent-dark);
+}
+
+/* ========== Health Dashboard ========== */
+.health-dashboard {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 8px 0;
+}
+.health-ring-wrap { width: 120px; height: 120px; flex-shrink: 0; position: relative; }
+.health-ring-wrap svg { width: 100%; height: 100%; }
+.health-ring-wrap .ring-track { stroke: var(--color-border); }
+.health-ring-wrap .ring-progress { transition: stroke-dashoffset 1.2s ease; stroke-linecap: round; }
+.health-info { flex: 1; }
+.health-info .health-label { font-size: 12px; color: var(--color-text-tertiary); }
+.health-info .health-stage { font-size: 20px; font-weight: 600; color: var(--color-text); margin: 4px 0; }
+.health-info .health-desc { font-size: 13px; color: var(--color-text-secondary); }
+.health-stats { display: flex; gap: 12px; margin-top: 12px; }
+.health-stat { text-align: center; padding: 8px 14px; background: #F8FAFC; border-radius: var(--radius-sm); }
+.health-stat .stat-value { font-size: 18px; font-weight: 600; }
+.health-stat .stat-label { font-size: 11px; color: var(--color-text-tertiary); }
+.health-stat.fact .stat-value { color: var(--color-fact); }
+.health-stat.inference .stat-value { color: var(--color-inference); }
+.health-stat.unconfirmed .stat-value { color: var(--color-unconfirmed); }
+
+/* ========== Section Title Bar ========== */
+.section-title-bar {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin: 20px 0 12px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title-bar::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  background: linear-gradient(180deg, #10B981, #0EA5E9);
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+.section-title-bar::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* ========== Field Cards ========== */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+@media (max-width: 768px) {
+  .field-grid { grid-template-columns: 1fr; }
+}
+
+.field-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: box-shadow .2s, border-color .2s;
+  display: flex;
+  flex-direction: column;
+}
+.field-card:hover { box-shadow: var(--shadow-md); border-color: var(--color-accent); }
+.field-header {
+  padding: 12px 14px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.field-name { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.field-tag {
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag-fact { background: var(--color-fact-bg); color: var(--color-fact); }
+.tag-inference { background: var(--color-inference-bg); color: var(--color-inference); }
+.tag-unconfirmed { background: var(--color-unconfirmed-bg); color: var(--color-unconfirmed); }
+
+.field-content {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text);
+  flex: 1;
+}
+.field-content.empty { color: var(--color-text-tertiary); font-style: italic; }
+
+.field-evidence-toggle {
+  padding: 4px 14px;
+  font-size: 12px;
+  color: var(--color-accent);
+  cursor: pointer;
+  user-select: none;
+}
+.field-evidence {
+  padding: 8px 14px;
+  margin: 0 14px 8px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  background: #F8FAFC;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  display: none;
+  line-height: 1.6;
+}
+.field-evidence.show { display: block; }
+
+.field-note {
+  padding: 4px 14px 8px;
+  font-size: 11px;
+  color: var(--color-inference);
+}
+
+.field-chat-btn {
+  margin: 0 14px 12px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; gap: 6px;
+  align-self: flex-start;
+}
+.field-chat-btn:hover { background: var(--color-accent-light); border-color: var(--color-accent); }
+.field-chat-btn svg { width: 14px; height: 14px; }
+
+/* ========== Chat Dialog ========== */
+.chat-dialog {
+  display: none;
+  border-top: 1px solid var(--color-border);
+  background: #F8FAFC;
+}
+.chat-dialog.open { display: block; }
+.chat-context {
+  padding: 8px 14px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface);
+  line-height: 1.6;
+}
+.chat-context b { color: var(--color-text-secondary); }
+.chat-messages {
+  height: 200px;
+  overflow-y: auto;
+  padding: 10px 14px;
+}
+.chat-messages .msg {
+  margin-bottom: 10px;
+  max-width: 85%;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.chat-messages .msg.user {
+  margin-left: auto;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: white;
+}
+.chat-messages .msg.ai {
+  margin-right: auto;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.typing-cursor {
+  display: inline-block;
+  width: 2px; height: 14px;
+  background: var(--color-accent);
+  animation: blink 1s infinite;
+  vertical-align: text-bottom;
+  margin-left: 2px;
+}
+@keyframes blink { 0%,100%{opacity:1;} 50%{opacity:0;} }
+
+.chat-suggestions {
+  padding: 6px 14px;
+  display: none;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.chat-suggestions.show { display: flex; }
+.chat-suggestion-btn {
+  padding: 4px 10px;
+  border: 1px solid var(--color-accent);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.chat-suggestion-btn:hover { background: var(--color-accent); color: white; }
+
+.chat-input-row {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.chat-input {
+  flex: 1;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  outline: none;
+  font-family: inherit;
+  transition: border-color .2s;
+  background: #F8FAFC;
+}
+.chat-input:focus { border-color: var(--color-accent); background: var(--color-surface); }
+.chat-send-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; gap: 6px;
+}
+.chat-send-btn:hover { box-shadow: 0 2px 8px rgba(16,185,129,0.3); }
+.chat-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.chat-send-btn svg { width: 14px; height: 14px; }
+
+.chat-apply-btn {
+  width: 100%;
+  padding: 10px;
+  border: none;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-fact-bg);
+  color: var(--color-fact);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: none;
+  transition: background .2s;
+}
+.chat-apply-btn.show { display: block; }
+.chat-apply-btn:hover { background: var(--color-fact); color: white; }
+
+/* ========== Follow-up Section ========== */
+.followup-3col {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+@media (max-width: 900px) {
+  .followup-3col { grid-template-columns: 1fr; }
+}
+.followup-col {
+  background: #F8FAFC;
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.followup-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.followup-subtitle::before {
+  content: '';
+  width: 3px;
+  height: 14px;
+  background: var(--color-accent);
+  border-radius: 2px;
+}
+.empty-hint { color: var(--color-text-tertiary); font-size: 13px; padding: 8px 0; }
+.empty-hint.success { color: var(--color-accent); }
+
+/* Action Timeline */
+.action-timeline { padding-left: 0; }
+.action-progress-bar {
+  height: 6px;
+  background: var(--color-border-light);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.action-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981, #0EA5E9);
+  border-radius: 3px;
+  transition: width .4s ease;
+}
+.action-progress-label {
+  font-size: 11px;
+  color: var(--color-text-secondary);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.timeline-item {
+  display: flex;
+  gap: 12px;
+  padding-bottom: 14px;
+  position: relative;
+}
+.timeline-item.done { opacity: 0.55; }
+.timeline-item.done .timeline-title { text-decoration: line-through; }
+.timeline-checkbox {
+  width: 20px; height: 20px;
+  margin-top: 4px;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: var(--color-accent);
+}
+.timeline-item:last-child { padding-bottom: 0; }
+.timeline-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.timeline-item:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  top: 28px;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-border);
+}
+.timeline-body { flex: 1; }
+.timeline-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.timeline-meta { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; display: flex; gap: 12px; flex-wrap: wrap; }
+.timeline-reason { font-size: 12px; color: var(--color-text-tertiary); margin-top: 4px; }
+
+/* Gap Items */
+.gap-item {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-light);
+  font-size: 13px;
+}
+.gap-item:last-child { border-bottom: none; }
+.gap-field { font-weight: 600; color: var(--color-inference); }
+.gap-suggestion { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+
+/* Guidance Box */
+.guidance-box {
+  padding: 12px;
+  background: var(--color-accent-light);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--color-text);
+  border-left: 3px solid var(--color-accent);
+}
+
+/* Flow Chart Container */
+.flow-chart-container {
+  background: var(--color-surface);
+  border-radius: var(--radius-sm);
+  padding: 8px;
+}
+
+/* Follow-up Chat Section */
+.followup-chat-section {
+  border-top: 1px solid var(--color-border);
+  padding-top: 16px;
+  margin-top: 8px;
+}
+.analysis-regen-btn {
+  margin-left: 10px;
+  padding: 2px 10px;
+  font-size: 11px;
+  border: 1px solid var(--color-accent);
+  background: transparent;
+  color: var(--color-accent);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.analysis-regen-btn:hover { background: var(--color-accent); color: white; }
+.opportunity-analysis-container {
+  background: linear-gradient(135deg, #f0fdf4, #eff6ff);
+  border: 1px solid #d1fae5;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  min-height: 80px;
+  margin-bottom: 12px;
+}
+.analysis-placeholder {
+  color: var(--color-text-tertiary);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.analysis-content {
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.analysis-content strong, .analysis-content b {
+  color: #1a56DB;
+  font-weight: 700;
+  background: rgba(26, 86, 219, 0.08);
+  padding: 0 3px;
+  border-radius: 3px;
+}
+.analysis-meta {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--color-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.analysis-insight-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  background: rgba(16, 185, 129, 0.1);
+  color: #059669;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.analysis-win-prob {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.win-prob-gauge {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, #F0FDF4, #EFF6FF);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border-light);
+}
+.win-prob-ring { width: 72px; height: 72px; flex-shrink: 0; position: relative; }
+.win-prob-ring svg { width: 100%; height: 100%; }
+.win-prob-info { flex: 1; }
+.win-prob-label { font-size: 12px; color: var(--color-text-tertiary); }
+.win-prob-value { font-size: 22px; font-weight: 700; margin: 2px 0; }
+.win-prob-desc { font-size: 12px; color: var(--color-text-secondary); }
+.analysis-strategy {
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  background: rgba(14, 165, 233, 0.08);
+  border-left: 3px solid #0EA5E9;
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.analysis-chat-divider {
+  text-align: center;
+  margin: 14px 0 10px;
+  position: relative;
+}
+.analysis-chat-divider::before {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; top: 50%;
+  height: 1px;
+  background: var(--color-border-light);
+}
+.analysis-chat-divider span {
+  position: relative;
+  background: var(--card);
+  padding: 0 12px;
+  font-size: 11px;
+  color: var(--color-text-tertiary);
+  font-weight: 500;
+}
+
+/* ========== News Cards ========== */
+.insights-box {
+  padding: 14px 16px;
+  background: linear-gradient(135deg, #F0FDF4, #EFF6FF);
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--color-accent);
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.insights-box.empty { color: var(--color-text-tertiary); font-style: italic; }
+.news-list { }
+.news-card {
+  padding: 14px 16px;
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  margin-bottom: 10px;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s;
+}
+.news-card:hover { box-shadow: var(--shadow-md); }
+.news-card:nth-child(odd) { border-left-color: var(--color-accent2); }
+.news-title { font-size: 14px; font-weight: 600; color: var(--color-text); margin-bottom: 4px; }
+.news-meta { font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 6px; }
+.news-summary { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.news-placeholder { color: var(--color-text-tertiary); font-size: 13px; padding: 20px; text-align: center; }
+.news-card { display: flex; gap: 12px; align-items: flex-start; }
+.news-num { flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--color-accent); color: white; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.news-body { flex: 1; min-width: 0; }
+.news-source { color: var(--color-accent2); font-weight: 500; text-decoration: none; }
+.news-source:hover { text-decoration: underline; }
+.news-date { color: var(--color-text-tertiary); }
+.news-reference { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; padding-top: 4px; border-top: 1px dashed var(--color-border-light); font-style: italic; }
+
+/* ========== Stage Actions ========== */
+.stage-actions { padding: 0; }
+.stage-action-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border-light);
+}
+.stage-action-item:last-child { border-bottom: none; }
+.stage-step-num {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: white;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+  flex-shrink: 0;
+}
+.stage-action-body { flex: 1; }
+.stage-action-title { font-size: 13px; font-weight: 600; color: var(--color-text); }
+.stage-action-detail { font-size: 12px; color: var(--color-text-secondary); margin-top: 4px; line-height: 1.6; }
+.stage-action-timeline { font-size: 11px; color: var(--color-accent); margin-top: 4px; font-weight: 600; }
+
+/* ========== Config Panel (Slide-in Sidebar) ========== */
+.config-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.2);
+  z-index: 200;
+  display: none;
+}
+.config-overlay.open { display: block; }
+.config-panel {
+  position: fixed;
+  top: 0; right: -440px;
+  width: 420px;
+  max-width: 90vw;
+  height: 100vh;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  z-index: 201;
+  transition: right .3s ease;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.config-panel.open { right: 0; }
+.config-panel-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(135deg, #ECFDF5, #D1FAE5);
+  color: var(--color-accent-dark);
+  border-bottom: 2px solid var(--color-accent);
+}
+.config-panel-header h2 { font-size: 16px; font-weight: 600; }
+.config-close {
+  width: 28px; height: 28px;
+  border: none; background: transparent;
+  color: var(--color-accent-dark); cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: background .2s;
+}
+.config-close:hover { background: rgba(16,185,129,0.1); }
+.config-panel-body { padding: 20px; flex: 1; }
+.config-group { margin-bottom: 18px; }
+.config-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-bottom: 6px;
+}
+.config-input, .config-select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+  font-family: inherit;
+}
+.config-input:focus, .config-select:focus { border-color: var(--color-accent); box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+.config-hint { font-size: 11px; color: var(--color-text-tertiary); margin-top: 4px; line-height: 1.6; }
+.config-status {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  margin-top: 12px;
+  display: none;
+  line-height: 1.6;
+}
+.config-status.show { display: block; }
+.config-status.info { background: var(--color-accent2-light); color: var(--color-accent2); }
+.config-status.success { background: #ECFDF5; color: var(--color-fact); }
+.config-status.error { background: #FEF2F2; color: var(--color-unconfirmed); }
+.config-save-btn {
+  width: 100%;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba(16,185,129,0.25);
+}
+.config-save-btn:hover { box-shadow: 0 6px 16px rgba(16,185,129,0.35); transform: translateY(-1px); }
+.server-status {
+  display: flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  font-size: 12px;
+  background: #F8FAFC;
+  margin-top: 10px;
+}
+.server-status .dot { width: 8px; height: 8px; border-radius: 50%; }
+.server-status.ok .dot { background: var(--color-fact); }
+.server-status.fail .dot { background: var(--color-unconfirmed); }
+.server-status.warn .dot { background: #f59e0b; }
+
+/* ========== Rules Panel ========== */
+.rules-panel { border-top: 1px solid var(--color-border-light); }
+.rules-toggle {
+  padding: 10px 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; font-weight: 600; color: var(--color-text-secondary);
+  user-select: none;
+}
+.rules-body { display: none; padding: 0 16px 14px; }
+.rules-body.open { display: block; }
+.rules-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+  margin-top: 8px;
+}
+.rules-table th { text-align: left; padding: 4px 8px; background: #F8FAFC; color: var(--color-text-secondary); font-weight: 600; }
+.rules-table td { padding: 4px 8px; border-bottom: 1px solid var(--color-border-light); }
+
+/* ========== Feishu / Export ========== */
+.feishu-actions { display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+.action-btn {
+  padding: 8px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .2s;
+}
+.action-btn.primary { background: linear-gradient(135deg, #10B981, #0EA5E9); color: white; border-color: transparent; box-shadow: 0 2px 8px rgba(16,185,129,0.2); }
+.action-btn:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.action-btn.primary:hover { box-shadow: 0 4px 12px rgba(16,185,129,0.3); transform: translateY(-1px); }
+.json-output {
+  display: none;
+  padding: 14px;
+  background: #F8FAFC;
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-x: auto;
+  font-family: "SF Mono", "Monaco", "Consolas", monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.json-output.show { display: block; }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  padding: 10px 24px;
+  background: linear-gradient(135deg, #1E293B, #334155);
+  color: white;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 600;
+  z-index: 300;
+  opacity: 0;
+  transition: all .3s;
+  box-shadow: var(--shadow-lg);
+}
+.toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ========== Results Animation ========== */
+.results { display: none; }
+.results.show { display: block; animation: fadeIn .4s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+<!-- ========== Navbar ========== -->
+<nav class="navbar">
+  <div class="navbar-left">
+    <div class="logo">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+    </div>
+    <span class="navbar-title">CRM商机结构化分析</span>
+  </div>
+  <div class="navbar-right">
+    <div class="ai-status" id="aiStatus">
+      <span class="indicator"></span>
+      <span id="aiStatusText">检测中</span>
+    </div>
+    <button class="config-btn" onclick="openConfigPanel()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      配置
+    </button>
+  </div>
+</nav>
+
+<!-- ========== Main ========== -->
+<div class="main">
+  <!-- Left Panel -->
+  <div class="left-panel">
+
+    <!-- 1. My Company Info -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">我方信息</span></div>
+      <div class="card-body">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">我方公司名称</label>
+            <input type="text" class="input-field" id="myCompanyInput" placeholder="如：智云科技" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">我方销售产品</label>
+            <input type="text" class="input-field" id="myProductInput" placeholder="如：智能CRM系统" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Their Company Info -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">对方信息</span></div>
+      <div class="card-body">
+        <div class="input-row">
+          <div class="input-group">
+            <label class="input-label">对方公司名称</label>
+            <input type="text" class="input-field" id="theirCompanyInput" placeholder="如：鼎新科技" />
+          </div>
+          <div class="input-group">
+            <label class="input-label">对方业务领域</label>
+            <input type="text" class="input-field" id="theirBusinessInput" placeholder="如：企业信息化服务" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Visit Record -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">拜访记录</span></div>
+      <div class="card-body">
+        <textarea class="textarea" id="textInput" placeholder="粘贴销售拜访记录、备忘录、会议笔记..."></textarea>
+      </div>
+    </div>
+
+    <!-- 4. Image Upload -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">手写笔记图片</span></div>
+      <div class="card-body">
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <div class="upload-text">点击或拖拽上传图片</div>
+          <div class="upload-hint">支持 JPG / PNG，自动识别文字</div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*" style="display:none;" onchange="handleFile(event)" />
+        <div class="image-preview" id="imagePreview"></div>
+        <div class="ocr-status" id="ocrStatus"></div>
+        <textarea class="textarea" id="transcribeInput" placeholder="上传图片后自动识别文字，也可在此手动输入或修改..." style="margin-top:10px; min-height:100px;"></textarea>
+      </div>
+    </div>
+
+    <!-- 5. Sample Buttons + Rules -->
+    <div class="card">
+      <div class="card-body" style="padding-bottom:8px;">
+        <div class="sample-buttons">
+          <button class="sample-btn" onclick="loadSample(1)">样例1: 芯片-大联大</button>
+          <button class="sample-btn" onclick="loadSample(2)">样例2: 电商-母婴跨境</button>
+          <button class="sample-btn" onclick="loadSample(3)">样例3: 云计算-瑞景制造</button>
+          <button class="sample-btn" onclick="loadSample(4)">样例4: 飞书-哈姆勒医疗</button>
+          <button class="sample-btn" onclick="loadSample(5)">样例5: 生信-中科院</button>
+        </div>
+      </div>
+      <div class="rules-panel">
+        <div class="rules-toggle" onclick="toggleRules()">
+          <span>规则参考（S0-S5 阶段 + 7条分析规则）</span>
+          <span id="rulesArrow">&#9660;</span>
+        </div>
+        <div class="rules-body" id="rulesBody">
+          <table class="rules-table">
+            <tr><th>阶段</th><th>名称</th><th>达成条件</th></tr>
+            <tr><td>S0</td><td>线索</td><td>只有初步接触，无明确需求</td></tr>
+            <tr><td>S1</td><td>需求初探</td><td>明确至少一个业务问题或使用场景</td></tr>
+            <tr><td>S2</td><td>方案验证</td><td>客户同意演示、试用、技术交流或方案评估</td></tr>
+            <tr><td>S3</td><td>商务评估</td><td>已讨论预算、报价、采购流程或合同条款之一</td></tr>
+            <tr><td>S4</td><td>决策审批</td><td>进入内部立项、审批或供应商决策</td></tr>
+            <tr><td>S5</td><td>赢单签约</td><td>已签合同或正式订单已确认</td></tr>
+          </table>
+          <table class="rules-table">
+            <tr><th>编号</th><th>类别</th><th>规则</th></tr>
+            <tr><td>R1</td><td>事实边界</td><td>只将客户明确表达或可直接观察的信息写为事实</td></tr>
+            <tr><td>R2</td><td>推断处理</td><td>"可能、应该、感觉、挺感兴趣"等仅可作推断</td></tr>
+            <tr><td>R3</td><td>缺失信息</td><td>未提供金额、姓名、时间时标注"未确认"</td></tr>
+            <tr><td>R4</td><td>证据要求</td><td>预算、决策人、时间计划须保留原话</td></tr>
+            <tr><td>R5</td><td>矛盾处理</td><td>前后矛盾时同时记录，标为风险</td></tr>
+            <tr><td>R6</td><td>下一步行动</td><td>须写清动作、负责人、时间</td></tr>
+            <tr><td>R7</td><td>CRM字段</td><td>10个字段全覆盖</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. Analyze Button -->
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">开始结构化分析</button>
+  </div>
+
+  <!-- Right Panel -->
+  <div class="right-panel" id="rightPanel">
+    <!-- TOC Navigation -->
+    <div class="toc-nav" id="tocNav">
+      <button class="toc-btn active" id="toc-sec-health" onclick="scrollToSection('sec-health')">健康度</button>
+      <button class="toc-btn" id="toc-sec-fields" onclick="scrollToSection('sec-fields')">字段分析</button>
+      <button class="toc-btn" id="toc-sec-followup" onclick="scrollToSection('sec-followup')">商机分析</button>
+      <button class="toc-btn" id="toc-sec-industry" onclick="scrollToSection('sec-industry')">行业动态</button>
+      <button class="toc-btn" id="toc-sec-actions" onclick="scrollToSection('sec-actions')">应对措施</button>
+      <button class="toc-btn" id="toc-sec-export" onclick="scrollToSection('sec-export')">数据导出</button>
+    </div>
+
+    <!-- Placeholder -->
+    <div class="placeholder" id="placeholder">
+      <div class="ph-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+      </div>
+      <div class="text">输入拜访记录后点击「开始结构化分析」</div>
+      <div class="subtext">自动提取 10 个 CRM 字段、判定商机阶段、生成行动计划与行业动态</div>
+    </div>
+
+    <!-- Results -->
+    <div class="results" id="results">
+
+      <!-- Section 1: Customer Banner + Health Dashboard -->
+      <section id="sec-health">
+        <div class="customer-banner">
+          <div class="customer-info">
+            <div class="customer-label">客户名称</div>
+            <div class="customer-name" id="customerName">--</div>
+            <div class="customer-sub" id="customerSub"></div>
+          </div>
+          <div class="stage-badge" id="stageBadge">--</div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><span class="card-title">商机健康度仪表盘</span></div>
+          <div class="card-body">
+            <div class="health-dashboard">
+              <div class="health-ring-wrap" id="healthRing"></div>
+              <div class="health-info">
+                <div class="health-label">当前阶段</div>
+                <div class="health-stage" id="healthStage">--</div>
+                <div class="health-desc" id="healthDesc">--</div>
+                <div class="health-stats" id="healthStats"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Structured Fields -->
+      <section id="sec-fields">
+        <div class="section-title-bar">结构化分析字段</div>
+        <div class="field-grid" id="fieldGrid"></div>
+      </section>
+
+      <!-- Section 3: Follow-up -->
+      <section id="sec-followup">
+        <div class="section-title-bar">跟进建议</div>
+        <div class="card">
+          <div class="card-body">
+            <div class="followup-3col">
+              <!-- Left: Action Timeline -->
+              <div class="followup-col">
+                <div class="followup-subtitle">行动计划</div>
+                <div id="actionList"></div>
+              </div>
+              <!-- Middle: Gaps + Guidance -->
+              <div class="followup-col">
+                <div class="followup-subtitle">信息缺口</div>
+                <div id="gapList"></div>
+                <div class="followup-subtitle" style="margin-top:16px;">整体指导</div>
+                <div class="guidance-box" id="guidanceBox">--</div>
+              </div>
+              <!-- Right: Flow Chart -->
+              <div class="followup-col">
+                <div class="followup-subtitle">行动流程图</div>
+                <div class="flow-chart-container" id="actionFlowChart"></div>
+              </div>
+            </div>
+
+            <!-- Opportunity Analysis -->
+            <div class="followup-chat-section">
+              <div class="followup-subtitle">
+                商机分析
+                <button class="analysis-regen-btn" id="regenAnalysisBtn" onclick="generateOpportunityAnalysis()" style="display:none;">重新生成</button>
+              </div>
+              <div class="win-prob-gauge" id="winProbGauge" style="display:none;"></div>
+              <div class="opportunity-analysis-container" id="opportunityAnalysisContainer">
+                <div class="analysis-placeholder" id="analysisPlaceholder">
+                  <span class="typing-cursor"></span> 正在生成商机深度分析...
+                </div>
+                <div class="analysis-content" id="analysisContent" style="display:none;"></div>
+                <div class="analysis-meta" id="analysisMeta" style="display:none;"></div>
+              </div>
+              <div class="analysis-chat-divider">
+                <span>追问与深入探讨</span>
+              </div>
+              <div class="chat-dialog open" id="chat-followup" style="display:block; border:1px solid var(--color-border); border-radius:var(--radius); overflow:hidden;">
+                <div class="chat-messages" id="chatmessages-followup"></div>
+                <div class="chat-input-row">
+                  <input type="text" class="chat-input" id="followupChatInput" placeholder="如：帮我分析竞争格局 / 预算风险怎么应对 / 决策链有什么隐患" onkeydown="handleFollowupKeydown(event)" />
+                  <button class="chat-send-btn" id="followupChatSend" onclick="sendFollowUpChat()">发送</button>
+                </div>
+                <button class="chat-apply-btn" id="followupApplyBtn" onclick="applyFollowUpChat()" style="display:none;">应用到跟进建议</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Industry News -->
+      <section id="sec-industry">
+        <div class="section-title-bar">行业动态</div>
+        <div class="card" id="industryInsightsCard" style="display:none;">
+          <div class="card-header"><span class="card-title">行业洞察</span></div>
+          <div class="card-body">
+            <div class="insights-box" id="industryInsightsBox"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">行业新闻</span></div>
+          <div class="card-body">
+            <div class="news-list" id="industryNews"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Step-by-step Actions -->
+      <section id="sec-actions">
+        <div class="section-title-bar">步骤化应对措施</div>
+        <div class="card">
+          <div class="stage-actions" id="stageActions">
+            <div style="padding:14px 16px; color:var(--color-text-tertiary); font-size:13px;">暂无步骤化措施，请先进行结构化分析</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 6: Data Export -->
+      <section id="sec-export">
+        <div class="section-title-bar">数据导出</div>
+        <div class="card">
+          <div class="card-body">
+            <div class="feishu-actions">
+              <button class="action-btn primary" onclick="generateFeishuSync()">整理归纳全部要素</button>
+              <button class="action-btn" onclick="copyAllResults()">复制全部结果</button>
+              <button class="action-btn" onclick="clearAllResults()" style="color:var(--color-unconfirmed);border-color:var(--color-unconfirmed);">清除分析结果</button>
+              <a href="https://my.feishu.cn/base/Fqe9bLXDDayoJAspMmKclUD8n6b" target="_blank" style="display:inline-block;padding:6px 14px;background:#334155;color:#10B981;border-radius:6px;font-size:12px;text-decoration:none;margin-left:8px;">打开飞书多维表格</a>
+            </div>
+            <div class="feishu-template-desc" style="margin-top:12px;padding:10px 12px;background:var(--color-border-light);border-radius:6px;font-size:12px;line-height:1.7;color:var(--color-text-secondary);">
+              <strong>同步说明：</strong>点击「整理归纳全部要素」将自动汇总所有字段、AI对话更新、行动计划、信息缺口、行业动态等全部内容，生成完整JSON供飞书导入。<br>
+              <strong>飞书表格模板：</strong>商机记录 | 字段：客户名称、我方公司、我方产品、对方公司、对方业务领域、客户需求、核心场景、预算、决策人、影响人、时间计划、商机阶段、风险、下一步行动、未确认信息、行动计划、信息缺口、行业动态<br>
+              点击右侧链接可直接跳转到飞书多维表格查看已同步的商机数据
+            </div>
+            <pre class="json-output" id="jsonOutput"></pre>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== Config Panel ========== -->
+<div class="config-overlay" id="configOverlay" onclick="closeConfigPanel()"></div>
+<div class="config-panel" id="configPanel">
+  <div class="config-panel-header">
+    <h2>引擎配置</h2>
+    <button class="config-close" onclick="closeConfigPanel()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <div class="config-panel-body">
+    <div class="config-group">
+      <div class="config-label">API 服务商</div>
+      <select class="config-select" id="llmProvider" onchange="onProviderChange()">
+        <option value="volcengine">火山方舟 普通API (按量付费)</option>
+        <option value="volcengine_plan">火山方舟 Agent Plan (订阅套餐)</option>
+        <option value="deepseek">DeepSeek (国内快速)</option>
+        <option value="openai">OpenAI</option>
+        <option value="custom">自定义兼容接口</option>
+      </select>
+    </div>
+    <div class="config-group">
+      <div class="config-label">API Key</div>
+      <input type="password" class="config-input" id="llmApiKey" placeholder="填入对应平台的 API Key" />
+      <div id="apiKeyHint" class="config-hint"></div>
+    </div>
+    <div class="config-group" id="customApiUrlWrap" style="display:none;">
+      <div class="config-label">API 地址</div>
+      <input type="text" class="config-input" id="llmApiUrl" placeholder="https://ark.cn-beijing.volces.com/api/v3" />
+    </div>
+    <div class="config-group">
+      <div class="config-label">文本理解模型</div>
+      <select class="config-select" id="llmModel"></select>
+    </div>
+    <div class="config-group">
+      <div class="config-label">视觉模型（图片识别）</div>
+      <select class="config-select" id="llmVisionModel"></select>
+    </div>
+    <div class="config-hint">
+      已内置默认 API Key，双击打开即可使用。也可在配置面板填写自己的 Key。Key 直接在浏览器调用，不上传第三方服务器。
+    </div>
+    <div class="config-status" id="llmStatus"></div>
+    <button class="config-save-btn" onclick="saveAndTestConfig()">保存并测试连接</button>
+    <div class="server-status" id="serverStatus">
+      <span class="dot" style="background:#94A3B8;"></span>
+      <span>正在检测服务器...</span>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== Constants ========== */
+var SALES_STAGES = [
+  { code:'S0', name:'线索', short:'S0' },
+  { code:'S1', name:'需求初探', short:'S1' },
+  { code:'S2', name:'方案验证', short:'S2' },
+  { code:'S3', name:'商务评估', short:'S3' },
+  { code:'S4', name:'决策审批', short:'S4' },
+  { code:'S5', name:'赢单签约', short:'S5' }
+];
+
+var FIELD_LABELS = {
+  needs:'客户需求', scenario:'核心场景', budget:'预算信息', decisionMaker:'决策人',
+  influencer:'影响者', timeline:'时间计划', stage:'销售阶段', risk:'风险点',
+  nextAction:'下一步计划', unconfirmed:'待确认信息'
+};
+
+var INFERENCE_MARKERS = ['可能','应该','感觉','挺感兴趣','大概','也许','估计','差不多','好像','似乎','听说','觉得','看上去','勉强','应该没问题','比较感兴趣'];
+
+var FIELD_ORDER = ['needs','scenario','budget','decisionMaker','influencer','timeline','stage','risk','nextAction','unconfirmed'];
+
+var SAMPLES = {
+  1: {
+    myCompany: '帆软软件',
+    myProduct: 'BI数据分析平台+半导体智能战情室',
+    theirCompany: '大联大世平集团',
+    theirBusiness: '半导体元器件分销',
+    text: '【详细记录】拜访时间：2026年8月15日下午2点\n地点：上海大联大总部会议室\n参会人员：对方-供应链总监王总、IT总监陈工、渠道运营经理刘经理；我方-行业方案架构师、客户经理\n\n核心议题：半导体智能战情室方案演示与需求确认\n\n1.客户痛点描述：\n王总开场提到，半导体行业供需波动剧烈，目前公司有40多套业务系统，数据散落各处，渠道库存周转分析依赖人工Excel汇总，每周需要2个分析师花3天时间才能出一份区域销售战报。陈工补充说之前尝试过某国外BI工具，但半导体分销场景适配差，自定义开发成本超预算2倍。\n\n2.需求确认：\n- 实时渠道库存可视化（SKU级别，覆盖3万+料号）\n- 供应商交期预测模型（基于历史数据AI预测）\n- 多维度交叉分析（区域x产品线x客户类型）\n- 移动端战报推送（飞书集成）\n\n3.预算与时间线：\n王总明确预算120-150万，走年度IT预算审批流程。Q4前完成POC验证，2027年Q1正式上线。陈工表示技术评估需要2周。\n\n4.决策链：\n王总是项目发起人，最终决策需VP张总审批。刘经理是业务使用方代表。陈工负责技术选型评估。\n\n5.竞争态势：\n听说在跟Tableau和永洪科技也在接触。王总对我们的半导体行业模板和帆软已有的战情室案例比较认可。\n\n6.下一步：\n约了8月22日做POC方案演示，陈工会安排IT团队3人参加。需要提前准备半导体分销行业的数据模型Demo。'
+  },
+  2: {
+    myCompany: '聚水潭',
+    myProduct: '电商SaaS ERP+全链路数智化方案',
+    theirCompany: '某跨境母婴电商品牌',
+    theirBusiness: '跨境电商零售',
+    text: '【模糊记录】今天去见了客户 聊了ERP的事\n对方好像是个做母婴用品的跨境公司 在亚马逊和独立站都有卖\n说现在的系统不太好 订单老是出错 库存对不上\n想换个新的ERP\n好像之前用过什么ERP 体验不好\n提了几个要求 什么多平台同步啊 库存预警啊\n对面好像是个运营总监 姓周 还是赵来着\n预算什么的没细说 就说看方案再谈\n感觉对方兴趣一般 不算特别积极\n说到时候看看方案再说吧'
+  },
+  3: {
+    myCompany: '阿里云',
+    myProduct: '云计算+AI基础设施服务',
+    theirCompany: '瑞景制造集团',
+    theirBusiness: '智能制造/工业互联网',
+    text: '【简短备忘】8/20 拜访瑞景制造\n对接：CIO李总、IT架构师老周\n背景：2026年云预算增长，混合云架构需求\n现状：自建机房老化，AI训练算力不足\n需求：混合云方案、GPU算力池、弹性扩容\n预算：300-500万/年\n竞争：华为云、腾讯云在跟\n进度：S3商务评估阶段\n关键：POC已通过，本周五前提交商务方案\n风险：客户对云涨价敏感，需强调TCO优化\n下一步：8/28商务答辩+报价'
+  },
+  4: {
+    myCompany: '飞书Lark',
+    myProduct: '飞书AI企业版+低代码平台',
+    theirCompany: '哈姆勒健康集团',
+    theirBusiness: '医疗健康服务连锁',
+    text: '【详细记录-决策阶段】2026年8月18日，飞书企业版销售团队赴哈姆勒健康集团总部进行最终方案答辩。\n\n参会人员：\n对方：创始人王春先生、运营VP赵总、IT负责人小张、财务总监孙姐\n我方：飞书行业KA经理、解决方案架构师、实施交付经理\n\n背景回顾：\n2026年3月哈姆勒全面启用飞书，目前全员800+人已在用飞书基础版。王总在AI培训中深度体验了飞书知识问答后，主动提出升级飞书AI企业版。\n\n本次会议核心议题：\n1.AI企业版功能方案确认\n- 知识库AI问答：覆盖医疗SOP、药品说明、服务流程\n- 多维表格AI分析：8家分院运营数据自动汇总\n- 会议AI纪要：医生查房记录自动转写\n- 低代码应用：采购审批流程（参考博腾案例，年省90万）\n\n2.竞品对比：\n王总提到也看过钉钉AI版和企微，对比后认为飞书的AI能力在医疗场景的适配性更强。赵总补充说之前用钉钉，切换成本是主要顾虑。\n\n3.商务条件：\n- 飞书AI企业版：800人x 480元/人/年 = 38.4万/年\n- 实施服务费：12万（含低代码应用定制开发）\n- 总预算50.4万，孙姐确认在年度预算范围内\n- 王总要求首年8折优惠，即40万打包\n\n4.风险点：\n- 小张担心迁移周期长，影响日常运营\n- 孙姐对首年全款有异议，希望分期\n- 赵总要求8月底前必须上线，9月分院检查要用\n\n5.决策进展：\n王总基本拍板，但要求周五前提交最终报价和实施排期表。需走集团采购审批流程，预计2周内完成签约。\n\n下一步：\n- 8/21提交最终商务方案\n- 协调实施资源，确保9/1前完成AI功能上线\n- 准备迁移方案，降低切换风险'
+  },
+  5: {
+    myCompany: '诺禾致源',
+    myProduct: '单细胞转录组测序+生信深度分析服务',
+    theirCompany: '中科院某研究所植物逆境生物学实验室',
+    theirBusiness: '科研/植物分子生物学',
+    text: '【简短备忘-科研客户】8/19 电话+微信沟通\n对接：PI周教授、博士后小李\n课题：植物耐旱机制单细胞研究\n样本：拟南芥根尖52例，需scRNA-seq\n痛点：之前送外测数据质量差 细胞聚类乱\n需求：10x平台测序+生信深度分析\n预算：30-35万 经费固定\n时间：Q3出数据 Q4投稿\n决策：周教授拍板 小李技术把关\n竞争：联川生物在报价\n风险：植物样本提纯难 存活率未知\n下一步：8/26寄样本 先做3例预实验'
+  }
+};
+
+var PROVIDER_MODELS = {
+  volcengine_plan: {
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/plan/v3',
+    textModels: [
+      { id: 'ark-code-latest', name: 'ark-code-latest (Agent Plan, 自动路由, 推荐)' },
+      { id: 'auto', name: 'Auto (智能调度, 效果+速度)' }
+    ],
+    visionModels: [
+      { id: 'none', name: 'Agent Plan不支持图片识别 (用本地OCR)' }
+    ],
+    keyHint: 'Agent Plan专属Key: 在火山方舟控制台 Agent Plan 专属API Key 获取。Base URL 为 /api/plan/v3'
+  },
+  volcengine: {
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    textModels: [
+      { id: 'doubao-seed-evolving', name: 'Doubao Seed Evolving (最新迭代, 周级更新, 推荐)' },
+      { id: 'doubao-seed-2-1-pro-260628', name: 'Doubao Seed 2.1 Pro (最强, 深度思考)' },
+      { id: 'doubao-seed-2-1-turbo-260628', name: 'Doubao Seed 2.1 Turbo (均衡)' },
+      { id: 'doubao-seed-2-0-lite-260428', name: 'Doubao Seed 2.0 Lite (快速, 限流高)' },
+      { id: 'doubao-seed-2-0-mini-260428', name: 'Doubao Seed 2.0 Mini (轻量)' },
+      { id: 'deepseek-v4-pro-ga-260813', name: 'DeepSeek V4 Pro GA (最新GA版)' },
+      { id: 'deepseek-v4-flash-ga-260731', name: 'DeepSeek V4 Flash GA (最新GA版)' },
+      { id: 'deepseek-v4-pro-260425', name: 'DeepSeek V4 Pro (稳定版)' },
+      { id: 'deepseek-v4-flash-260425', name: 'DeepSeek V4 Flash (稳定版)' },
+      { id: 'glm-5-2-260617', name: 'GLM 5.2 (智谱, 1024k上下文)' }
+    ],
+    visionModels: [
+      { id: 'doubao-seed-evolving', name: 'Doubao Seed Evolving (多模态, 最新, 推荐)' },
+      { id: 'doubao-seed-2-1-pro-260628', name: 'Doubao Seed 2.1 Pro (视觉最强)' },
+      { id: 'doubao-seed-2-1-turbo-260628', name: 'Doubao Seed 2.1 Turbo (视觉均衡)' },
+      { id: 'doubao-seed-2-0-lite-260428', name: 'Doubao Seed 2.0 Lite (视觉, 快速)' },
+      { id: 'doubao-seed-2-0-mini-260428', name: 'Doubao Seed 2.0 Mini (视觉, 轻量)' }
+    ],
+    keyHint: '普通API Key: 在 console.volcengine.com API Key管理 获取。需先开通模型服务'
+  },
+  deepseek: {
+    baseUrl: 'https://api.deepseek.com/v1',
+    textModels: [
+      { id: 'deepseek-chat', name: 'DeepSeek Chat (推荐)' },
+      { id: 'deepseek-reasoner', name: 'DeepSeek Reasoner (推理增强)' }
+    ],
+    visionModels: [
+      { id: 'deepseek-chat', name: 'DeepSeek Chat (文本为主)' }
+    ],
+    keyHint: 'DeepSeek Key格式: sk-开头。在 platform.deepseek.com 获取'
+  },
+  openai: {
+    baseUrl: 'https://api.openai.com/v1',
+    textModels: [
+      { id: 'gpt-4o-mini', name: 'GPT-4o Mini (快速, 便宜)' },
+      { id: 'gpt-4o', name: 'GPT-4o (最强)' },
+      { id: 'gpt-4-turbo', name: 'GPT-4 Turbo' }
+    ],
+    visionModels: [
+      { id: 'gpt-4o-mini', name: 'GPT-4o Mini (支持视觉)' },
+      { id: 'gpt-4o', name: 'GPT-4o (视觉最强)' }
+    ],
+    keyHint: 'OpenAI Key格式: sk-开头。在 platform.openai.com 获取'
+  },
+  custom: {
+    baseUrl: '',
+    textModels: [],
+    visionModels: [],
+    keyHint: '填写你的API地址和模型名称'
+  }
+};
+
+/* SVG Icon strings for JS-generated HTML */
+var ICON_CHAT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+var ICON_SEND = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>';
+
+/* ========== State ========== */
+var currentResult = null;
+var chatHistories = {};
+var chatTypingTimers = {};
+var analysisData = null;
+var STORAGE_KEY = 'crm_agent_result_v1';
+
+/* ========== LocalStorage Persistence ========== */
+function saveToStorage() {
+  if (!currentResult) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      result: currentResult,
+      analysis: analysisData,
+      chats: chatHistories,
+      ts: Date.now()
+    }));
+  } catch(e) {}
+}
+
+function loadFromStorage() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    var data = JSON.parse(raw);
+    return data;
+  } catch(e) {
+    return null;
+  }
+}
+
+function clearStorage() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch(e) {}
+}
+
+function restoreFromStorage() {
+  var saved = loadFromStorage();
+  if (!saved || !saved.result) return;
+  currentResult = saved.result;
+  if (saved.chats) chatHistories = saved.chats;
+  if (saved.analysis) analysisData = saved.analysis;
+  renderResults(currentResult);
+  if (analysisData) {
+    var contentEl = document.getElementById('analysisContent');
+    var metaEl = document.getElementById('analysisMeta');
+    var placeholder = document.getElementById('analysisPlaceholder');
+    var regenBtn = document.getElementById('regenAnalysisBtn');
+    if (placeholder) placeholder.style.display = 'none';
+    if (contentEl) {
+      contentEl.style.display = 'block';
+      contentEl.innerHTML = renderMarkdownBold(analysisData.analysis || '');
+    }
+    if (metaEl) {
+      metaEl.style.display = 'flex';
+      var metaHtml = '';
+      var insights = analysisData.keyInsights || [];
+      for (var i = 0; i < insights.length; i++) {
+        metaHtml += '<span class="analysis-insight-tag">' + escapeHtml(insights[i]) + '</span>';
+      }
+      if (typeof analysisData.winProbability === 'number') {
+        var prob = analysisData.winProbability;
+        var probColor = prob >= 60 ? '#10B981' : (prob >= 30 ? '#F59E0B' : '#EF4444');
+        var probBg = prob >= 60 ? 'rgba(16,185,129,0.1)' : (prob >= 30 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)');
+        metaHtml += '<span class="analysis-win-prob" style="color:' + probColor + ';background:' + probBg + ';">赢单概率 ' + prob + '%</span>';
+      }
+      if (analysisData.strategy) {
+        metaHtml += '<div class="analysis-strategy">' + escapeHtml(analysisData.strategy) + '</div>';
+      }
+      metaEl.innerHTML = metaHtml;
+    }
+    if (regenBtn) regenBtn.style.display = 'inline-block';
+    renderWinProbGauge(analysisData.winProbability);
+  }
+  showToast('已恢复上次分析结果');
+}
+
+/* ========== Utility ========== */
+function escapeHtml(t) {
+  var d = document.createElement('div');
+  d.textContent = t;
+  return d.innerHTML;
+}
+
+function showToast(msg) {
+  var e = document.querySelector('.toast');
+  if (e) e.remove();
+  var t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ t.classList.add('show'); }, 10);
+  setTimeout(function(){ t.classList.remove('show'); setTimeout(function(){ t.remove(); }, 300); }, 2200);
+}
+
+function getServerUrl() {
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    return '';
+  }
+  return 'http://localhost:8080';
+}
+
+function serverUrl(path) {
+  return getServerUrl() + path;
+}
+
+/* ========== 前端直连 AI（无需 server.py） ========== */
+var DEFAULT_AI_CONFIG = {
+  apiKey: 'YOUR_API_KEY_HERE',
+  baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+  model: 'glm-5-2-260617',
+  visionModel: 'doubao-seed-2-1-turbo-260628',
+  useVisionForOcr: true
+};
+var AI_CONFIG_KEY = 'crm_agent_ai_config';
+var feishuServerAvailable = false;
+
+function getAIConfig() {
+  try {
+    var raw = localStorage.getItem(AI_CONFIG_KEY);
+    if (raw) return Object.assign({}, DEFAULT_AI_CONFIG, JSON.parse(raw));
+  } catch(e) {}
+  return Object.assign({}, DEFAULT_AI_CONFIG);
+}
+function setAIConfig(cfg) {
+  try { localStorage.setItem(AI_CONFIG_KEY, JSON.stringify(cfg)); } catch(e) {}
+}
+
+// 直连火山方舟 Ark API（OpenAI 兼容，CORS 已允许浏览器直连）
+function callArkAPI(messages, opts) {
+  opts = opts || {};
+  var cfg = getAIConfig();
+  if (!cfg.apiKey) return Promise.reject(new Error('未配置 API Key，请在配置面板填写'));
+  var model = opts.useVision ? (cfg.visionModel || cfg.model) : cfg.model;
+  var baseUrl = (cfg.baseUrl || DEFAULT_AI_CONFIG.baseUrl).replace(/\/+$/, '');
+  var url = baseUrl + '/chat/completions';
+  var body = {
+    model: model,
+    messages: messages,
+    temperature: (typeof opts.temperature === 'number') ? opts.temperature : 0.3,
+    max_tokens: opts.maxTokens || 4096
+  };
+  if (opts.forceJson && !opts.useVision) body.response_format = { type: 'json_object' };
+  return fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey },
+    body: JSON.stringify(body)
+  }).then(function(r) {
+    if (!r.ok) {
+      return r.text().then(function(t) {
+        var msg = t;
+        try { msg = (JSON.parse(t).error || {}).message || t; } catch(e) {}
+        throw new Error('HTTP ' + r.status + ': ' + msg);
+      });
+    }
+    return r.json();
+  }).then(function(data) { return data.choices[0].message.content; });
+}
+
+// 从 AI 返回内容解析 JSON（带正则兜底提取）
+function parseAIJson(content) {
+  if (!content) return null;
+  try { return JSON.parse(content); } catch(e) {}
+  var m = content.match(/\{[\s\S]*\}/);
+  if (m) { try { return JSON.parse(m[0]); } catch(e) {} }
+  return null;
+}
+
+var AI_SYSTEM_PROMPT = `当前日期：2026年8月22日。所有行业动态、新闻、时间线分析必须基于此日期。
+你是CRM商机结构化分析专家。根据销售拜访记录和我方/对方公司信息，按照以下规则提取结构化商机信息。
+
+## 我方信息
+- 我方公司：{my_company}
+- 我方产品：{my_product}
+
+## 对方信息
+- 对方公司：{their_company}
+- 对方业务：{their_business}
+
+## 销售阶段定义
+- S0-线索：只有初步接触，无明确需求
+- S1-需求初探：明确至少一个业务问题或使用场景
+- S2-方案验证：客户明确同意演示、试用、技术交流或方案评估
+- S3-商务评估：已讨论预算、报价、采购流程或合同条款之一，且需求仍有效
+- S4-决策审批：明确进入内部立项、审批或供应商决策
+- S5-赢单/签约：已签合同或正式订单已确认
+
+## 分析规则
+- R1 事实边界：只将客户明确表达或可直接观察的信息写为事实，不要自己补充
+- R2 推断处理："可能、应该、感觉、挺感兴趣、大概、勉强"等仅可作为推断，type标为"inference"
+- R3 缺失信息：未提供金额、姓名、时间、权限时，type标为"unconfirmed"，不得补全
+- R4 证据要求：预算、决策人、时间计划须在evidence字段保留原话
+- R5 矛盾处理：客户前后表达矛盾时，在risk字段记录，标为待确认
+- R6 下一步行动：须写清动作、负责人、时间；未约定时间标"待确认"
+- R7 CRM字段：10个字段全覆盖，缺失的标type为"unconfirmed"
+
+## 输出要求
+输出JSON，不要输出其他内容。结构如下：
+{
+  "customerName": "客户名称",
+  "fields": {
+    "needs": { "content": "用你自己的话概括客户需求，简洁专业，不要照搬原文", "evidence": "原话或空", "type": "fact", "note": "" },
+    "scenario": { "content": "...", "evidence": "...", "type": "...", "note": "" },
+    "budget": { "content": "...", "evidence": "保留原话", "type": "...", "note": "" },
+    "decisionMaker": { "content": "...", "evidence": "...", "type": "...", "note": "" },
+    "influencer": { "content": "...", "evidence": "...", "type": "...", "note": "" },
+    "timeline": { "content": "...", "evidence": "保留原话", "type": "...", "note": "" },
+    "stage": { "content": "S2-方案验证等", "evidence": "判定依据", "type": "fact", "note": "" },
+    "risk": { "content": "风险点列表，每个风险独立描述", "evidence": "", "type": "...", "note": "" },
+    "nextAction": { "content": "行动描述", "evidence": "", "type": "...", "note": "负责人和时间是否明确" },
+    "unconfirmed": { "content": "所有未确认信息汇总", "evidence": "", "type": "unconfirmed", "note": "" }
+  },
+  "stageLevel": 0,
+  "healthScore": 0,
+  "followUp": {
+    "actions": [
+      { "title": "行动标题", "priority": "high", "owner": "负责人", "deadline": "时间", "reason": "原因" }
+    ],
+    "gaps": [
+      { "field": "缺失字段", "gap": "缺什么", "suggestion": "如何获取" }
+    ],
+    "guidance": "推进建议，2-3句话",
+    "industryInsights": "基于客户需求和场景分析的行业趋势洞察，包括市场动向、技术趋势、竞争格局等",
+    "industryNews": [
+      {
+        "title": "新闻标题（2026年最新）",
+        "source": "来源（如：IDC报告、亿邦动力、36氪、钛媒体等真实媒体名称）",
+        "summary": "2-3句摘要，包含具体数据或趋势",
+        "date": "2026-XX（格式YYYY-MM，基于当前日期2026年8月向前推算近6个月内的月份）",
+        "url": "如已知真实URL则填，未知则填空字符串",
+        "reference": "参考依据说明：标注该新闻的数据来源或参考报告全称，如'IDC《2026年中国企业数字化转型报告》'或'36氪2026年7月报道'。如为模型基于训练知识推断，填'AI基于训练数据推断，建议人工核实'"
+      }
+    ],
+    "stageActions": [
+      { "step": 1, "action": "行动描述", "detail": "具体执行细节", "timeline": "建议完成时间" }
+    ]
+  }
+}
+
+重要：
+- content字段用你自己的话概括，简洁专业，不要照搬原文
+- evidence字段保留客户原话
+- type只能选 fact/inference/unconfirmed
+- healthScore根据信息完整度、推断比例、风险数量综合评估（0-100）
+- actions要具体可执行，不要泛泛而谈
+- gaps列出所有需要补充确认的信息
+- industryInsights要结合客户所在行业和具体需求，给出有价值的行业洞察
+- industryNews必须生成5-6条。日期必须是2026年（当前日期为2026年8月）。来源必须是真实存在的媒体/研究机构名称（如IDC、Gartner、36氪、亿邦动力、钛媒体、第一财经等）。每条新闻的url字段：如确知真实链接则填，否则留空字符串""。每条新闻的reference字段：必须标注该信息的参考依据，格式为'来源机构+报告/文章全称+日期'，如'IDC《2026年中国CRM市场预测报告》'或'36氪2026年6月行业报道'；如为模型基于训练知识推断的内容，填'AI基于训练数据推断，建议人工核实'。不要凭空编造不存在的报告名称。
+- stageActions是针对当前销售阶段的具体行动步骤，每步包含行动、细节和建议时间`;
+
+var AI_CHAT_SYSTEM_PROMPT = `你是CRM商机结构化分析助手。用户正在查看某个分析模块，并希望就该模块进行深入对话。
+
+当前模块：{field_label}
+当前内容：{context}
+
+请根据用户的问题提供专业、具体、可操作的分析或建议。
+- 回复要简洁有力，2-3段，使用专业但不晦涩的语言
+- 如果用户要求生成应对方案，请给出具体的行动步骤
+- 如果用户要求修改或优化字段内容，请提供修改后的完整内容
+- 如果用户要求生成行动计划，请按时间线分点输出
+- 在回复末尾，如果有适合，用换行分隔1-3条建议（每条以"建议："开头），便于用户直接应用
+- 当用户请求修改或补充字段内容时，请在回复中提供"合并后的完整内容"，即将原有内容与你的新建议融合，而不是替换
+- 原有内容的保留原则：保留事实性信息，优化表述，补充缺失维度，删除明显错误的部分
+
+输出JSON格式：
+{
+  "reply": "你的回复全文",
+  "suggestions": ["建议1", "建议2"],
+  "updatedActions": [],
+  "updatedGaps": [],
+  "updatedGuidance": ""
+}
+如果没有适合的建议，suggestions返回空数组。不要输出JSON以外的内容。`;
+
+var AI_OPPORTUNITY_PROMPT = `当前日期：2026年8月22日。
+你是资深销售战略顾问。请基于以下CRM商机结构化分析结果，撰写一篇深度商机分析报告。
+
+## 商机数据
+{opportunity_data}
+
+## 我方信息
+- 我方公司：{my_company}
+- 我方产品：{my_product}
+
+## 对方信息
+- 对方公司：{their_company}
+- 对方业务：{their_business}
+
+## 撰写要求
+
+请撰写一篇800-1200字的商机深度分析报告，像一篇专业的小作文。要求：
+
+1. **结构清晰**：分为4-5个段落，每段有明确主题
+2. **关键信息加粗**：用**加粗**标注关键数据、客户名称、预算金额、时间节点、风险点等重要信息
+3. **深度思考**：不要简单复述数据，要分析数据背后的含义：
+   - 客户需求背后的真实业务痛点是什么？
+   - 预算和时间计划是否匹配？有无矛盾？
+   - 决策链是否清晰？有无隐形障碍？
+   - 竞争格局如何？我方优劣势？
+   - 当前阶段最大的风险和机会是什么？
+4. **有洞察力**：给出专业的战略判断和推进建议
+5. **语言专业但不晦涩**：用咨询顾问的语气，简洁有力
+
+## 报告结构建议
+
+第一段：**商机概况** - 概述客户背景、核心需求、当前阶段
+第二段：**需求深度解读** - 分析需求背后的业务痛点、真实动机
+第三段：**竞争与风险分析** - 竞争格局、关键风险点、决策链分析
+第四段：**机会评估** - 赢单概率、商机价值、战略意义
+第五段：**战略建议** - 关键行动建议、注意事项、推进策略
+
+输出JSON格式：
+{
+  "analysis": "你的商机分析报告全文（包含**加粗**标记）",
+  "keyInsights": ["关键洞察1", "关键洞察2", "关键洞察3"],
+  "winProbability": 0-100的数字,
+  "strategy": "一句话战略建议"
+}
+不要输出JSON以外的内容。`;
+
+var AI_OCR_PROMPT = `请识别图片中的所有文字内容，保持原始格式和换行。
+- 如果是手写笔记，尽量准确识别每个字
+- 如果是打印文本，逐行输出
+- 如果是表格或结构化记录，保持标签:内容的格式
+- 只输出识别到的文字，不要添加任何解释或标注
+- 如果图片模糊或无法识别，输出"OCR_FAILED:图片不清晰，请手动输入" `;
+
+/* ========== Config Panel ========== */
+function openConfigPanel() {
+  document.getElementById('configOverlay').classList.add('open');
+  document.getElementById('configPanel').classList.add('open');
+}
+
+function closeConfigPanel() {
+  document.getElementById('configOverlay').classList.remove('open');
+  document.getElementById('configPanel').classList.remove('open');
+}
+
+function toggleRules() {
+  var b = document.getElementById('rulesBody');
+  var a = document.getElementById('rulesArrow');
+  b.classList.toggle('open');
+  a.classList.toggle('open');
+}
+
+function onProviderChange() {
+  var p = document.getElementById('llmProvider').value;
+  document.getElementById('customApiUrlWrap').style.display = (p === 'custom') ? 'block' : 'none';
+
+  var hintEl = document.getElementById('apiKeyHint');
+  var pm = PROVIDER_MODELS[p];
+  if (pm && pm.keyHint) {
+    hintEl.textContent = pm.keyHint;
+    hintEl.style.display = 'block';
+  } else {
+    hintEl.style.display = 'none';
+  }
+
+  var modelSel = document.getElementById('llmModel');
+  var visionSel = document.getElementById('llmVisionModel');
+
+  if (p === 'custom') {
+    if (modelSel.tagName !== 'INPUT') {
+      modelSel.outerHTML = '<input type="text" class="config-input" id="llmModel" placeholder="模型名称" />';
+      modelSel = document.getElementById('llmModel');
+    }
+    if (visionSel.tagName !== 'INPUT') {
+      visionSel.outerHTML = '<input type="text" class="config-input" id="llmVisionModel" placeholder="视觉模型名称" />';
+      visionSel = document.getElementById('llmVisionModel');
+    }
+    return;
+  }
+
+  if (modelSel.tagName !== 'SELECT') {
+    modelSel.outerHTML = '<select class="config-select" id="llmModel"></select>';
+    modelSel = document.getElementById('llmModel');
+  }
+  if (visionSel.tagName !== 'SELECT') {
+    visionSel.outerHTML = '<select class="config-select" id="llmVisionModel"></select>';
+    visionSel = document.getElementById('llmVisionModel');
+  }
+
+  modelSel.innerHTML = '';
+  visionSel.innerHTML = '';
+
+  if (pm) {
+    for (var i = 0; i < pm.textModels.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = pm.textModels[i].id;
+      opt.textContent = pm.textModels[i].name;
+      modelSel.appendChild(opt);
+    }
+    for (var j = 0; j < pm.visionModels.length; j++) {
+      var vopt = document.createElement('option');
+      vopt.value = pm.visionModels[j].id;
+      vopt.textContent = pm.visionModels[j].name;
+      visionSel.appendChild(vopt);
+    }
+    if (pm.baseUrl) document.getElementById('llmApiUrl').value = pm.baseUrl;
+  }
+}
+
+function saveAndTestConfig() {
+  var provider = document.getElementById('llmProvider').value;
+  var apiKey = document.getElementById('llmApiKey').value.trim();
+  var modelEl = document.getElementById('llmModel');
+  var visionEl = document.getElementById('llmVisionModel');
+  var model = modelEl.value || '';
+  var visionModel = visionEl.value || '';
+  var customUrl = document.getElementById('llmApiUrl').value.trim();
+
+  var pm = PROVIDER_MODELS[provider];
+  var baseUrl;
+  if (provider === 'custom' && customUrl) {
+    var idx = customUrl.indexOf('/chat/completions');
+    baseUrl = idx > 0 ? customUrl.substring(0, idx) : customUrl;
+  } else if (pm && pm.baseUrl) {
+    baseUrl = pm.baseUrl;
+  } else {
+    baseUrl = customUrl;
+  }
+
+  var useVisionForOcr = (provider !== 'volcengine_plan' && provider !== 'deepseek');
+
+  if (!apiKey) {
+    showToast('请输入 API Key');
+    return;
+  }
+
+  var statusEl = document.getElementById('llmStatus');
+  statusEl.className = 'config-status info show';
+  statusEl.textContent = '正在保存配置并测试连接...';
+
+  // 直连模式：配置存入浏览器 localStorage，不依赖 server.py
+  setAIConfig({
+    apiKey: apiKey,
+    model: model,
+    visionModel: visionModel,
+    baseUrl: baseUrl,
+    useVisionForOcr: useVisionForOcr
+  });
+
+  statusEl.className = 'config-status info show';
+  statusEl.textContent = '配置已保存，正在测试AI连接...';
+  testAIConnection();
+}
+
+function testAIConnection() {
+  var statusEl = document.getElementById('llmStatus');
+  var cfg = getAIConfig();
+  callArkAPI([{ role: 'user', content: '请回复OK' }], { forceJson: false }).then(function(content) {
+    statusEl.className = 'config-status success show';
+    statusEl.textContent = '连接成功！模型：' + (cfg.model || '') + '，AI引擎已就绪';
+    updateAIStatus(true, true);
+    showToast('AI连接测试成功');
+    setTimeout(function() { statusEl.classList.remove('show'); }, 5000);
+  }).catch(function(e) {
+    statusEl.className = 'config-status error show';
+    var msg = e.message || '测试失败';
+    var hint = '';
+    if (msg.indexOf('401') >= 0 || msg.indexOf('API key') >= 0 || msg.indexOf('format') >= 0) {
+      hint = ' -- Key格式不对，请确认获取Key的平台和当前服务商一致';
+    } else if (msg.indexOf('404') >= 0 || msg.indexOf('does not exist') >= 0) {
+      hint = ' -- 模型不存在或未开通。请到火山方舟控制台开通模型';
+    } else if (msg.indexOf('403') >= 0) {
+      hint = ' -- 无权访问，请确认已开通模型服务';
+    } else if (msg.indexOf('not activated') >= 0 || msg.indexOf('has not activated') >= 0) {
+      hint = ' -- 请先开通模型服务';
+    }
+    statusEl.textContent = 'AI连接失败: ' + msg + hint;
+  });
+}
+
+function checkServerStatus() {
+  // 直连模式：AI 默认就绪，不依赖 server.py
+  updateAIStatus(true, true);
+  // 轻量探测飞书 server 是否在运行（仅影响飞书推送按钮，不影响AI状态）
+  fetch(serverUrl('/api/status')).then(function(r) {
+    return r.json();
+  }).then(function(data) {
+    feishuServerAvailable = true;
+    updateServerStatus(true, !!data.api_key_configured);
+  }).catch(function() {
+    feishuServerAvailable = false;
+    updateServerStatus(false, false);
+  });
+}
+
+function updateServerStatus(connected, apiKeyConfigured) {
+  var el = document.getElementById('serverStatus');
+  if (!el) return;
+  if (connected) {
+    el.className = 'server-status ok';
+    el.innerHTML = '<span class="dot"></span>服务器已连接' + (apiKeyConfigured ? '，API已配置' : '，API未配置(请填写Key并保存)');
+  } else {
+    el.className = 'server-status warn';
+    el.innerHTML = '<span class="dot"></span>直连模式：AI分析可直接使用 | 飞书推送需运行 server.py';
+  }
+}
+
+function updateAIStatus(connected, configured) {
+  var badge = document.getElementById('aiStatus');
+  var text = document.getElementById('aiStatusText');
+  if (connected && configured) {
+    badge.className = 'ai-status online';
+    text.textContent = 'AI在线';
+  } else if (connected) {
+    badge.className = 'ai-status offline';
+    text.textContent = '服务器已连接(未配置API)';
+  } else {
+    badge.className = 'ai-status offline';
+    text.textContent = '服务器离线';
+  }
+}
+
+/* ========== OCR ========== */
+function handleFile(event) {
+  var file = event.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var dataUrl = e.target.result;
+    document.getElementById('imagePreview').innerHTML = '<img src="' + dataUrl + '" />';
+    doOCR(dataUrl);
+  };
+  reader.readAsDataURL(file);
+}
+
+function setupDragDrop() {
+  var zone = document.getElementById('uploadZone');
+  if (!zone) return;
+  zone.addEventListener('dragover', function(e) {
+    e.preventDefault();
+    zone.classList.add('dragover');
+  });
+  zone.addEventListener('dragleave', function(e) {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+  });
+  zone.addEventListener('drop', function(e) {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    var file = e.dataTransfer.files[0];
+    if (file && file.type.indexOf('image/') === 0) {
+      var reader = new FileReader();
+      reader.onload = function(ev) {
+        var dataUrl = ev.target.result;
+        document.getElementById('imagePreview').innerHTML = '<img src="' + dataUrl + '" />';
+        doOCR(dataUrl);
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+}
+
+function showOCRStatus(type, msg) {
+  var el = document.getElementById('ocrStatus');
+  el.className = 'ocr-status ' + type + ' show';
+  if (type === 'loading') {
+    el.innerHTML = '<span class="spinner"></span>' + escapeHtml(msg);
+  } else {
+    el.textContent = msg;
+  }
+}
+
+function hideOCRStatus() {
+  var el = document.getElementById('ocrStatus');
+  el.classList.remove('show');
+}
+
+function doOCR(imageDataUrl) {
+  var cfg = getAIConfig();
+  if (!cfg.useVisionForOcr) {
+    showOCRStatus('loading', '使用本地OCR引擎识别...');
+    doTesseractOCR(imageDataUrl);
+    return;
+  }
+  showOCRStatus('loading', '正在通过AI识别图片文字...');
+  var messages = [
+    { role: 'system', content: AI_OCR_PROMPT },
+    { role: 'user', content: [
+      { type: 'text', text: '请识别这张图片中的所有文字：' },
+      { type: 'image_url', image_url: { url: imageDataUrl } }
+    ] }
+  ];
+  callArkAPI(messages, { useVision: true, forceJson: false }).then(function(content) {
+    var text = (content || '').trim();
+    if (text && text.indexOf('OCR_FAILED') !== 0) {
+      document.getElementById('transcribeInput').value = text;
+      showOCRStatus('success', 'AI识别完成，共识别 ' + text.length + ' 字');
+      setTimeout(hideOCRStatus, 5000);
+    } else {
+      showOCRStatus('error', '图片不清晰或识别失败，请手动输入文字');
+    }
+  }).catch(function(err) {
+    showOCRStatus('error', 'AI识别失败: ' + err.message + '。可手动输入文字');
+  });
+}
+
+function doTesseractOCR(imageDataUrl) {
+  if (typeof Tesseract === 'undefined') {
+    showOCRStatus('error', 'OCR引擎未加载。请启动服务器并配置API Key使用AI识别，或手动输入文字');
+    return;
+  }
+  showOCRStatus('loading', '正在加载本地OCR引擎(首次加载较慢)...');
+  if (Tesseract.createWorker) {
+    Tesseract.createWorker(['chi_sim', 'eng'], 1, {
+      logger: function(m) {
+        if (m.status === 'recognizing text') {
+          showOCRStatus('loading', '本地OCR识别中... ' + Math.round(m.progress * 100) + '%');
+        } else if (m.status) {
+          showOCRStatus('loading', m.status + '...');
+        }
+      }
+    }).then(function(worker) {
+      return worker.recognize(imageDataUrl).then(function(result) {
+        worker.terminate();
+        return result.data.text;
+      });
+    }).then(function(text) {
+      handleTesseractResult(text);
+    }).catch(function() {
+      trySimpleTesseract(imageDataUrl);
+    });
+  } else {
+    trySimpleTesseract(imageDataUrl);
+  }
+}
+
+function trySimpleTesseract(imageDataUrl) {
+  if (typeof Tesseract === 'undefined' || !Tesseract.recognize) {
+    showOCRStatus('error', 'OCR引擎不可用，请手动输入文字或启动服务器使用AI识别');
+    return;
+  }
+  showOCRStatus('loading', '本地OCR识别中...');
+  Tesseract.recognize(imageDataUrl, 'chi_sim+eng', {
+    logger: function(m) {
+      if (m.status === 'recognizing text') {
+        showOCRStatus('loading', '本地OCR识别中... ' + Math.round(m.progress * 100) + '%');
+      }
+    }
+  }).then(function(result) {
+    handleTesseractResult(result.data.text);
+  }).catch(function(e) {
+    showOCRStatus('error', 'OCR失败: ' + e.message + '，请手动输入或启动服务器使用AI识别');
+  });
+}
+
+function handleTesseractResult(text) {
+  if (text && text.trim().length > 0) {
+    document.getElementById('transcribeInput').value = text.trim();
+    showOCRStatus('success', '本地OCR完成，共识别 ' + text.trim().length + ' 字');
+    setTimeout(hideOCRStatus, 5000);
+  } else {
+    showOCRStatus('error', 'OCR未识别到文字，请手动输入或启动服务器使用AI识别');
+  }
+}
+
+/* ========== Sample Loading ========== */
+function loadSample(n) {
+  var s = SAMPLES[n];
+  if (!s) return;
+  document.getElementById('myCompanyInput').value = s.myCompany || '';
+  document.getElementById('myProductInput').value = s.myProduct || '';
+  document.getElementById('theirCompanyInput').value = s.theirCompany || '';
+  document.getElementById('theirBusinessInput').value = s.theirBusiness || '';
+  document.getElementById('textInput').value = s.text || '';
+  showToast('样例' + n + '已加载');
+}
+
+/* ========== Analysis ========== */
+function analyze() {
+  var text = document.getElementById('textInput').value;
+  var ocrText = document.getElementById('transcribeInput').value;
+  if (ocrText.trim()) text = text + '\n' + ocrText;
+  if (!text.trim()) { showToast('请输入拜访记录'); return; }
+
+  var payload = {
+    text: text,
+    myCompany: document.getElementById('myCompanyInput').value || '',
+    myProduct: document.getElementById('myProductInput').value || '',
+    theirCompany: document.getElementById('theirCompanyInput').value || '',
+    theirBusiness: document.getElementById('theirBusinessInput').value || ''
+  };
+
+  var btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>分析中...';
+
+  callServerAnalyze(payload).then(function(result) {
+    if (result && !result.error) {
+      updateAIStatus(true, true);
+      if (!result.customerName && payload.theirCompany) {
+        result.customerName = payload.theirCompany;
+      }
+      result.myCompany = payload.myCompany;
+      result.myProduct = payload.myProduct;
+      result.theirCompany = payload.theirCompany;
+      result.theirBusiness = payload.theirBusiness;
+      currentResult = result;
+      renderResults(result);
+      saveToStorage();
+    } else {
+      updateAIStatus(true, false);
+      var localResult = localAnalyze(text, payload);
+      currentResult = localResult;
+      renderResults(localResult);
+      saveToStorage();
+    }
+    btn.disabled = false;
+    btn.textContent = '开始结构化分析';
+  });
+}
+
+function callServerAnalyze(payload) {
+  var sysPrompt = AI_SYSTEM_PROMPT
+    .replace('{my_company}', (payload.myCompany || '未提供'))
+    .replace('{my_product}', (payload.myProduct || '未提供'))
+    .replace('{their_company}', (payload.theirCompany || '未提供'))
+    .replace('{their_business}', (payload.theirBusiness || '未提供'));
+  var messages = [
+    { role: 'system', content: sysPrompt },
+    { role: 'user', content: '拜访记录：\n' + (payload.text || '') }
+  ];
+  return callArkAPI(messages, { forceJson: true }).then(function(content) {
+    return parseAIJson(content);
+  }).catch(function() {
+    return null;
+  });
+}
+
+/* ========== Local Analysis (Fallback) ========== */
+function splitSentences(text) {
+  return text.split(/[\u3002\uff01\uff1b\n\r]+/).map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+}
+
+function detectInference(text) {
+  return INFERENCE_MARKERS.filter(function(m) { return text.indexOf(m) >= 0; });
+}
+
+var FIELD_PATTERNS = {
+  needs: { keywords: ['需要','需求','希望','想要','痛点','挑战','困难','不好用','效率低','系统老','提升','改善','解决','测序','分析','滞后','粗糙'], label: '客户需求' },
+  scenario: { keywords: ['场景','使用','应用','业务','流程','工作','操作','管理','部门','团队','销售','采购','样本','植物','微生物'], label: '核心场景' },
+  budget: { keywords: ['预算','万','元','价格','报价','费用','成本','投入','经费','金额','30','35','50'], label: '预算信息' },
+  decisionMaker: { keywords: ['决策','拍板','终审','老板','CEO','CIO','CTO','VP','院长','审批','最终决定','说了算','汇报给','定夺','李老师'], label: '决策人' },
+  influencer: { keywords: ['影响','建议','推荐','参与','配合','协调','对接','评估','选型','技术','张博士','把控','验收','副院长'], label: '影响者' },
+  timeline: { keywords: ['时间','计划','月底','季度','年底','下周','之前','上线','Q1','Q2','Q3','Q4','年内','财年','选型','交付'], label: '时间计划' },
+  stage: { keywords: ['演示','试用','POC','方案','报价','合同','签约','立项','审批','采购流程','招标','中标','选型','比价'], label: '销售阶段' },
+  risk: { keywords: ['风险','担心','顾虑','犹豫','竞争','对手','问题','矛盾','变化','不确定','延期','逾期','踩坑','不合格','不匹配','谨慎','保守','紧'], label: '风险点' },
+  nextAction: { keywords: ['下一步','接下来','安排','计划','约','跟进','准备','发送','确认','演示'], label: '下一步计划' }
+};
+
+function extractFields(sentences) {
+  var fields = {};
+  var keys = Object.keys(FIELD_PATTERNS);
+  for (var ki = 0; ki < keys.length; ki++) {
+    var key = keys[ki];
+    var pattern = FIELD_PATTERNS[key];
+    var candidates = [];
+    for (var si = 0; si < sentences.length; si++) {
+      var sentence = sentences[si];
+      var matched = false;
+      for (var kwi = 0; kwi < pattern.keywords.length; kwi++) {
+        if (sentence.indexOf(pattern.keywords[kwi]) >= 0) { matched = true; break; }
+      }
+      if (matched) candidates.push(sentence);
+    }
+    var unique = [];
+    var seen = {};
+    for (var ci = 0; ci < candidates.length; ci++) {
+      if (!seen[candidates[ci]]) { seen[candidates[ci]] = true; unique.push(candidates[ci]); }
+    }
+    var content = unique.join(' ');
+    var markers = detectInference(content);
+    var type = 'unconfirmed';
+    if (unique.length > 0) {
+      type = (markers.length > 0) ? 'inference' : 'fact';
+    }
+    fields[key] = {
+      content: content,
+      evidence: unique.join(' '),
+      type: type,
+      note: markers.length > 0 ? '包含推断词：' + markers.join('、') : ''
+    };
+  }
+  fields.unconfirmed = { content: '', evidence: '', type: 'unconfirmed', note: '' };
+  return fields;
+}
+
+function determineStage(sentences, fields) {
+  var text = sentences.join('');
+  var stage = 0;
+  if (!fields.needs.content || fields.needs.type === 'unconfirmed') {
+    if (!fields.scenario.content) return 0;
+  }
+  stage = Math.max(stage, 1);
+  var s2Words = ['演示','试用','POC','poc','技术交流','方案评估'];
+  for (var i = 0; i < s2Words.length; i++) { if (text.indexOf(s2Words[i]) >= 0) stage = Math.max(stage, 2); }
+  var s3Words = ['预算','报价','采购流程','合同条款','经费','万'];
+  for (var j = 0; j < s3Words.length; j++) { if (text.indexOf(s3Words[j]) >= 0 && fields.needs.content) stage = Math.max(stage, 3); }
+  if (text.indexOf('立项') >= 0 || text.indexOf('供应商决策') >= 0) stage = Math.max(stage, 4);
+  if (text.indexOf('签约') >= 0 || text.indexOf('签合同') >= 0 || text.indexOf('正式订单') >= 0) stage = Math.max(stage, 5);
+  return stage;
+}
+
+function extractCustomerName(text) {
+  var patterns = [
+    /拜访[\uff1a:]\s*([\u4e00-\u9fa5]{2,10}(?:\u79d1\u6280|\u96c6\u56e2|\u516c\u53f8|\u5b66\u9662|\u5927\u5b66|\u9662|\u4e2d\u5fc3))/,
+    /([\u4e00-\u9fa5]{2,10}(?:\u79d1\u6280|\u96c6\u56e2|\u516c\u53f8|\u5b66\u9662|\u5927\u5b66|\u9662|\u4e2d\u5fc3))/
+  ];
+  for (var i = 0; i < patterns.length; i++) {
+    var m = text.match(patterns[i]);
+    if (m) return m[1];
+  }
+  return '';
+}
+
+function localAnalyze(text, payload) {
+  var sentences = splitSentences(text);
+  var fields = extractFields(sentences);
+  var stageLevel = determineStage(sentences, fields);
+
+  var allFieldKeys = Object.keys(FIELD_PATTERNS);
+  var factCount = 0, inferenceCount = 0, unconfirmedCount = 0;
+  for (var i = 0; i < allFieldKeys.length; i++) {
+    var f = fields[allFieldKeys[i]];
+    if (f.type === 'fact') factCount++;
+    else if (f.type === 'inference') inferenceCount++;
+    else unconfirmedCount++;
+  }
+  var healthScore = Math.round(factCount * 10 + (9 - inferenceCount - unconfirmedCount) * 5 + (9 - unconfirmedCount) * 3);
+  var clampedScore = Math.max(0, Math.min(100, healthScore));
+
+  var actions = [];
+  var gaps = [];
+  for (var j = 0; j < allFieldKeys.length; j++) {
+    var f2 = fields[allFieldKeys[j]];
+    if (f2.type === 'unconfirmed' && allFieldKeys[j] !== 'unconfirmed') {
+      gaps.push({ field: FIELD_LABELS[allFieldKeys[j]], gap: '记录中未提及', suggestion: '下次沟通时主动询问并记录客户原话' });
+    }
+    if (f2.type === 'inference') {
+      actions.push({ title: '确认「' + FIELD_LABELS[allFieldKeys[j]] + '」的实际信息', priority: 'medium', owner: '销售跟进人', deadline: '下次沟通时', reason: '当前为推断表述，需转化为事实' });
+      gaps.push({ field: FIELD_LABELS[allFieldKeys[j]], gap: '当前为推断，需确认', suggestion: '直接向客户确认并记录原话' });
+    }
+  }
+  if (stageLevel <= 1) {
+    actions.push({ title: '深入了解客户业务痛点和具体使用场景', priority: 'high', owner: '销售负责人', deadline: '本周内', reason: '当前阶段较低，需明确需求才能推进' });
+  } else if (stageLevel === 2) {
+    actions.push({ title: '准备并确认产品演示方案', priority: 'high', owner: '售前+销售', deadline: '演示前3天', reason: '客户已同意演示，需充分准备' });
+  } else if (stageLevel >= 3) {
+    actions.push({ title: '推进商务流程，准备报价方案', priority: 'high', owner: '销售负责人', deadline: '下周', reason: '已进入商务评估阶段' });
+  }
+  if (fields.nextAction.type === 'unconfirmed') {
+    actions.push({ title: '制定明确的下一步行动计划', priority: 'high', owner: '销售负责人', deadline: '今天', reason: '当前记录未包含明确的下一步行动' });
+  }
+
+  var guidance;
+  if (clampedScore >= 70) {
+    guidance = '商机信息较完整，当前处于' + SALES_STAGES[stageLevel].name + '阶段。建议按计划推进演示/方案，同时补齐少量未确认信息。重点关注决策链和时间节点，确保按时推进。';
+  } else if (clampedScore >= 40) {
+    guidance = '商机信息部分缺失，当前处于' + SALES_STAGES[stageLevel].name + '阶段。关键信息存在推断或缺失，建议在下一次沟通中集中确认预算、决策人、时间计划等核心字段。';
+  } else {
+    guidance = '商机信息严重不足，当前处于' + SALES_STAGES[stageLevel].name + '阶段。建议补充客户名称、需求、预算、决策人等基础信息后再推进。';
+  }
+
+  var customerName = '';
+  if (payload && payload.theirCompany) {
+    customerName = payload.theirCompany;
+  } else {
+    customerName = extractCustomerName(text);
+  }
+
+  return {
+    customerName: customerName,
+    myCompany: payload ? payload.myCompany : '',
+    myProduct: payload ? payload.myProduct : '',
+    theirCompany: payload ? payload.theirCompany : '',
+    theirBusiness: payload ? payload.theirBusiness : '',
+    fields: fields,
+    stageLevel: stageLevel,
+    healthScore: clampedScore,
+    followUp: {
+      actions: actions,
+      gaps: gaps,
+      guidance: guidance,
+      industryNews: [],
+      stageActions: []
+    }
+  };
+}
+
+/* ========== Rendering ========== */
+function renderResults(result) {
+  document.getElementById('placeholder').style.display = 'none';
+  var el = document.getElementById('results');
+  el.style.display = 'block';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+
+  var tocNav = document.getElementById('tocNav');
+  tocNav.classList.add('show');
+
+  renderCustomerBanner(result);
+  renderHealthScore(result.healthScore, result.stageLevel || 0, result.fields);
+  renderFields(result.fields);
+  renderFollowUp(result.followUp);
+  renderIndustryInsights(result.followUp);
+  renderIndustryNews(result.followUp);
+  renderStageActions(result.followUp);
+  generateOpportunityAnalysis();
+}
+
+function renderCustomerBanner(result) {
+  document.getElementById('customerName').textContent = result.customerName || '未识别客户';
+  var stage = SALES_STAGES[result.stageLevel || 0];
+  document.getElementById('stageBadge').textContent = stage.code + '-' + stage.name;
+  var subEl = document.getElementById('customerSub');
+  var subParts = [];
+  if (result.myCompany) subParts.push('我方: ' + result.myCompany);
+  if (result.myProduct) subParts.push('产品: ' + result.myProduct);
+  if (result.theirBusiness) subParts.push('领域: ' + result.theirBusiness);
+  subEl.textContent = subParts.join('  |  ');
+}
+
+function renderHealthScore(score, stageLevel, fields) {
+  var circumference = 2 * Math.PI * 50;
+  var offset = circumference * (1 - score / 100);
+  var color = score >= 70 ? '#10B981' : score >= 40 ? '#F59E0B' : '#EF4444';
+
+  var svg = '<svg viewBox="0 0 120 120">';
+  svg += '<circle cx="60" cy="60" r="50" fill="none" class="ring-track" stroke-width="10"/>';
+  svg += '<circle cx="60" cy="60" r="50" fill="none" class="ring-progress" stroke="' + color + '" stroke-width="10" ';
+  svg += 'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + circumference + '" ';
+  svg += 'transform="rotate(-90 60 60)"/>';
+  svg += '<text x="60" y="56" text-anchor="middle" font-size="30" font-weight="700" fill="' + color + '">' + score + '</text>';
+  svg += '<text x="60" y="76" text-anchor="middle" font-size="11" fill="#94A3B8">健康度</text>';
+  svg += '</svg>';
+
+  var ringEl = document.getElementById('healthRing');
+  ringEl.innerHTML = svg;
+
+  setTimeout(function() {
+    var progress = ringEl.querySelector('.ring-progress');
+    if (progress) progress.setAttribute('stroke-dashoffset', offset);
+  }, 50);
+
+  var stage = SALES_STAGES[stageLevel] || SALES_STAGES[0];
+  document.getElementById('healthStage').textContent = stage.code + '-' + stage.name;
+
+  var desc;
+  if (score >= 70) {
+    desc = '商机信息较完整，建议按计划推进，补齐少量未确认信息。';
+  } else if (score >= 40) {
+    desc = '关键信息存在推断或缺失，建议集中确认预算、决策人等核心字段。';
+  } else {
+    desc = '商机信息严重不足，建议补充基础信息后再推进。';
+  }
+  document.getElementById('healthDesc').textContent = desc;
+
+  var factCount = 0, inferenceCount = 0, unconfirmedCount = 0;
+  for (var i = 0; i < FIELD_ORDER.length; i++) {
+    var f = fields[FIELD_ORDER[i]];
+    if (f) {
+      var type = f.type || 'unconfirmed';
+      if (type === 'fact') factCount++;
+      else if (type === 'inference') inferenceCount++;
+      else unconfirmedCount++;
+    }
+  }
+  var statsHtml = '';
+  statsHtml += '<div class="health-stat fact"><div class="stat-value">' + factCount + '</div><div class="stat-label">事实</div></div>';
+  statsHtml += '<div class="health-stat inference"><div class="stat-value">' + inferenceCount + '</div><div class="stat-label">推断</div></div>';
+  statsHtml += '<div class="health-stat unconfirmed"><div class="stat-value">' + unconfirmedCount + '</div><div class="stat-label">未确认</div></div>';
+  document.getElementById('healthStats').innerHTML = statsHtml;
+}
+
+function renderFields(fields) {
+  var grid = document.getElementById('fieldGrid');
+  var html = '';
+  for (var oi = 0; oi < FIELD_ORDER.length; oi++) {
+    var key = FIELD_ORDER[oi];
+    var f = fields[key];
+    if (!f) continue;
+    var type = f.type || 'unconfirmed';
+    var typeLabel = type === 'fact' ? '事实' : type === 'inference' ? '推断' : '未确认';
+    var content = f.content || '';
+    var evidence = f.evidence || '';
+
+    html += '<div class="field-card">';
+    html += '<div class="field-header">';
+    html += '<span class="field-name">' + FIELD_LABELS[key] + '</span>';
+    html += '<span class="field-tag tag-' + type + '">' + typeLabel + '</span>';
+    html += '</div>';
+
+    if (!content && type === 'unconfirmed') {
+      html += '<div class="field-content empty" id="fieldcontent-' + key + '">信息缺失，需补充确认</div>';
+    } else {
+      html += '<div class="field-content" id="fieldcontent-' + key + '">' + escapeHtml(content) + '</div>';
+    }
+
+    if (evidence && type !== 'unconfirmed' && evidence.length > 0) {
+      html += '<div class="field-evidence-toggle" onclick="toggleEvidence(\'' + key + '\')">';
+      html += '<span id="evidtoggle-' + key + '">查看证据原文</span>';
+      html += '</div>';
+      html += '<div class="field-evidence" id="evidence-' + key + '">' + escapeHtml(evidence) + '</div>';
+    }
+
+    if (f.note) {
+      html += '<div class="field-note">' + escapeHtml(f.note) + '</div>';
+    }
+
+    html += '<button class="field-chat-btn" id="chatbtn-' + key + '" onclick="toggleFieldChat(\'' + key + '\')">';
+    html += ICON_CHAT + ' 与AI对话';
+    html += '</button>';
+
+    html += '<div class="chat-dialog" id="chat-' + key + '">';
+    html += '<div class="chat-context"><b>当前分析上下文：</b><span id="chatcontext-' + key + '"></span></div>';
+    html += '<div class="chat-messages" id="chatmessages-' + key + '"></div>';
+    html += '<div class="chat-suggestions" id="chatsuggestions-' + key + '"></div>';
+    html += '<div class="chat-input-row">';
+    html += '<input type="text" class="chat-input" id="chatinput-' + key + '" placeholder="输入问题，如：帮我深入分析这个需求..." onkeydown="handleChatKeydown(event,\'' + key + '\')" />';
+    html += '<button class="chat-send-btn" id="chatsend-' + key + '" onclick="sendChatMessage(\'' + key + '\')">' + ICON_SEND + '发送</button>';
+    html += '</div>';
+    html += '<button class="chat-apply-btn" id="chatapply-' + key + '" onclick="applyChatSuggestion(\'' + key + '\')">应用建议到字段内容</button>';
+    html += '</div>';
+
+    html += '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function renderFollowUp(followUp) {
+  if (!followUp) return;
+
+  var actions = followUp.actions || [];
+  var actionHtml = '';
+  if (actions.length === 0) {
+    actionHtml = '<div class="empty-hint">暂无行动项</div>';
+  } else {
+    var doneCount = 0;
+    for (var di = 0; di < actions.length; di++) {
+      if (actions[di].done) doneCount++;
+    }
+    var pct = Math.round(doneCount / actions.length * 100);
+    actionHtml += '<div class="action-progress-label">完成进度：' + doneCount + '/' + actions.length + ' (' + pct + '%)</div>';
+    actionHtml += '<div class="action-progress-bar"><div class="action-progress-fill" style="width:' + pct + '%"></div></div>';
+    actionHtml += '<div class="action-timeline">';
+    for (var i = 0; i < actions.length; i++) {
+      var a = actions[i];
+      var isDone = a.done ? true : false;
+      if (isDone) doneCount++;
+      actionHtml += '<div class="timeline-item' + (isDone ? ' done' : '') + '">';
+      actionHtml += '<input type="checkbox" class="timeline-checkbox"' + (isDone ? ' checked' : '') + ' onchange="toggleActionDone(' + i + ', this.checked)" />';
+      actionHtml += '<div class="timeline-num">' + (i + 1) + '</div>';
+      actionHtml += '<div class="timeline-body">';
+      actionHtml += '<div class="timeline-title">' + escapeHtml(a.title || '') + '</div>';
+      actionHtml += '<div class="timeline-meta">';
+      if (a.owner) actionHtml += '<span>负责人: ' + escapeHtml(a.owner) + '</span>';
+      if (a.deadline) actionHtml += '<span>时间: ' + escapeHtml(a.deadline) + '</span>';
+      if (a.priority) actionHtml += '<span>优先级: ' + escapeHtml(a.priority) + '</span>';
+      actionHtml += '</div>';
+      if (a.reason) actionHtml += '<div class="timeline-reason">' + escapeHtml(a.reason) + '</div>';
+      actionHtml += '</div></div>';
+    }
+    actionHtml += '</div>';
+  }
+  document.getElementById('actionList').innerHTML = actionHtml;
+
+  var gaps = followUp.gaps || [];
+  var gapHtml = '';
+  if (gaps.length === 0) {
+    gapHtml = '<div class="empty-hint success">信息完整，无需补充</div>';
+  } else {
+    for (var j = 0; j < gaps.length; j++) {
+      var g = gaps[j];
+      gapHtml += '<div class="gap-item">';
+      gapHtml += '<span class="gap-field">' + escapeHtml(g.field || '') + '</span>：' + escapeHtml(g.gap || '');
+      if (g.suggestion) gapHtml += '<div class="gap-suggestion">建议：' + escapeHtml(g.suggestion) + '</div>';
+      gapHtml += '</div>';
+    }
+  }
+  document.getElementById('gapList').innerHTML = gapHtml;
+
+  document.getElementById('guidanceBox').textContent = followUp.guidance || '暂无建议';
+
+  var stageLevel = currentResult ? (currentResult.stageLevel || 0) : 0;
+  document.getElementById('actionFlowChart').innerHTML = renderActionFlowChart(stageLevel);
+}
+
+function toggleActionDone(idx, checked) {
+  if (!currentResult || !currentResult.followUp || !currentResult.followUp.actions) return;
+  if (currentResult.followUp.actions[idx]) {
+    currentResult.followUp.actions[idx].done = checked;
+    renderFollowUp(currentResult.followUp);
+    saveToStorage();
+  }
+}
+
+function renderActionFlowChart(stageLevel) {
+  var stages = [
+    { name: '线索', code: 'S0', desc: '初步接触，收集基本信息' },
+    { name: '需求初探', code: 'S1', desc: '了解客户痛点和初步需求' },
+    { name: '方案验证', code: 'S2', desc: '方案演示，POC验证' },
+    { name: '商务评估', code: 'S3', desc: '报价谈判，商务条款' },
+    { name: '决策审批', code: 'S4', desc: '内部审批，合同流程' },
+    { name: '签约', code: 'S5', desc: '合同签订，启动交付' }
+  ];
+  var svgHeight = stages.length * 80 + 20;
+  var html = '<svg viewBox="0 0 360 ' + svgHeight + '" style="width:100%;height:auto;max-width:360px;display:block;margin:0 auto">';
+  html += '<defs><marker id="arrowdown" markerWidth="10" markerHeight="10" refX="5" refY="9" orient="auto"><polygon points="0 0, 10 0, 5 9" fill="#CBD5E1"/></marker></defs>';
+  for (var i = 0; i < stages.length; i++) {
+    var y = i * 80 + 30;
+    var isCurrent = i === stageLevel;
+    var isPast = i < stageLevel;
+    var color = isCurrent ? '#10B981' : isPast ? '#6EE7B7' : '#E2E8F0';
+    var textColor = isCurrent ? '#10B981' : isPast ? '#10B981' : '#94A3B8';
+    var borderColor = isCurrent ? '#10B981' : '#E2E8F0';
+    var bgColor = isCurrent ? '#ECFDF5' : isPast ? '#F0FDF4' : '#F8FAFC';
+    /* 节点圆角矩形背景 */
+    html += '<rect x="60" y="' + (y - 22) + '" width="240" height="50" rx="10" ry="10" fill="' + bgColor + '" stroke="' + borderColor + '" stroke-width="2"/>';
+    /* 阶段编号圆 */
+    html += '<circle cx="85" cy="' + y + '" r="14" fill="' + color + '"/>';
+    html += '<text x="85" y="' + (y + 4) + '" text-anchor="middle" font-size="11" fill="white" font-weight="700">' + stages[i].code + '</text>';
+    /* 阶段名称 */
+    html += '<text x="110" y="' + (y - 2) + '" font-size="14" fill="#1E293B" font-weight="600">' + stages[i].name + '</text>';
+    /* 阶段描述 */
+    html += '<text x="110" y="' + (y + 15) + '" font-size="11" fill="#64748B">' + stages[i].desc + '</text>';
+    /* 当前标记 */
+    if (isCurrent) {
+      html += '<text x="285" y="' + (y + 4) + '" font-size="11" fill="#10B981" font-weight="600">当前</text>';
+    }
+    /* 连接箭头 */
+    if (i < stages.length - 1) {
+      html += '<line x1="180" y1="' + (y + 28) + '" x2="180" y2="' + (y + 52) + '" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrowdown)"/>';
+    }
+  }
+  html += '</svg>';
+  return html;
+}
+
+function renderIndustryInsights(followUp) {
+  var card = document.getElementById('industryInsightsCard');
+  var box = document.getElementById('industryInsightsBox');
+  if (!card || !box) return;
+  var insights = followUp && followUp.industryInsights ? followUp.industryInsights : '';
+  if (insights && insights.length > 0) {
+    card.style.display = 'block';
+    box.textContent = insights;
+    box.classList.remove('empty');
+  } else {
+    card.style.display = 'none';
+  }
+}
+
+function renderIndustryNews(followUp) {
+  var el = document.getElementById('industryNews');
+  var news = followUp && followUp.industryNews ? followUp.industryNews : [];
+  if (news.length === 0) {
+    el.innerHTML = '<div class="news-placeholder">AI分析后将生成5-6条相关行业动态新闻，每条标注来源和参考依据</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < news.length; i++) {
+    var n = news[i];
+    var num = i + 1;
+    html += '<div class="news-card">';
+    html += '<div class="news-num">' + num + '</div>';
+    html += '<div class="news-body">';
+    html += '<div class="news-title">' + escapeHtml(n.title || '') + '</div>';
+    html += '<div class="news-meta">';
+    if (n.url && n.url.length > 0) {
+      html += '<a href="' + escapeHtml(n.url) + '" target="_blank" class="news-source">' + escapeHtml(n.source || '') + '</a>';
+    } else {
+      html += '<span class="news-source">' + escapeHtml(n.source || '') + '</span>';
+    }
+    if (n.date) html += ' <span class="news-date">' + escapeHtml(n.date) + '</span>';
+    html += '</div>';
+    html += '<div class="news-summary">' + escapeHtml(n.summary || '') + '</div>';
+    if (n.reference && n.reference.length > 0) {
+      html += '<div class="news-reference">参考依据：' + escapeHtml(n.reference) + '</div>';
+    }
+    html += '</div>';
+    html += '</div>';
+  }
+  el.innerHTML = html;
+}
+
+function renderStageActions(followUp) {
+  var el = document.getElementById('stageActions');
+  if (!followUp || !followUp.stageActions || followUp.stageActions.length === 0) {
+    el.innerHTML = '<div style="padding:14px 16px; color:var(--color-text-tertiary); font-size:13px;">暂无步骤化措施，AI分析后将生成每个销售阶段对应的具体行动步骤。</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < followUp.stageActions.length; i++) {
+    var sa = followUp.stageActions[i];
+    html += '<div class="stage-action-item">';
+    html += '<div class="stage-step-num">' + (sa.step || (i + 1)) + '</div>';
+    html += '<div class="stage-action-body">';
+    html += '<div class="stage-action-title">' + escapeHtml(sa.action || '') + '</div>';
+    if (sa.detail) html += '<div class="stage-action-detail">' + escapeHtml(sa.detail) + '</div>';
+    if (sa.timeline) html += '<div class="stage-action-timeline">建议时间：' + escapeHtml(sa.timeline) + '</div>';
+    html += '</div></div>';
+  }
+  el.innerHTML = html;
+}
+
+/* ========== Evidence Toggle ========== */
+function toggleEvidence(fieldKey) {
+  var el = document.getElementById('evidence-' + fieldKey);
+  var toggle = document.getElementById('evidtoggle-' + fieldKey);
+  if (!el || !toggle) return;
+  if (el.classList.contains('show')) {
+    el.classList.remove('show');
+    toggle.textContent = '查看证据原文';
+  } else {
+    el.classList.add('show');
+    toggle.textContent = '收起证据原文';
+  }
+}
+
+/* ========== Field Chat ========== */
+function toggleFieldChat(fieldKey) {
+  var dialog = document.getElementById('chat-' + fieldKey);
+  var btn = document.getElementById('chatbtn-' + fieldKey);
+  if (!dialog || !btn) return;
+
+  if (dialog.classList.contains('open')) {
+    dialog.classList.remove('open');
+    btn.innerHTML = ICON_CHAT + ' 与AI对话';
+  } else {
+    dialog.classList.add('open');
+    btn.innerHTML = ICON_CHAT + ' 收起对话';
+
+    var contextEl = document.getElementById('chatcontext-' + fieldKey);
+    var content = '';
+    if (currentResult && currentResult.fields && currentResult.fields[fieldKey]) {
+      content = currentResult.fields[fieldKey].content || '';
+    }
+    contextEl.textContent = content || '(暂无内容)';
+
+    var input = document.getElementById('chatinput-' + fieldKey);
+    if (input) input.focus();
+  }
+}
+
+function handleChatKeydown(e, fieldKey) {
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    e.preventDefault();
+    sendChatMessage(fieldKey);
+  }
+}
+
+function sendChatMessage(fieldKey) {
+  var input = document.getElementById('chatinput-' + fieldKey);
+  var message = input.value.trim();
+  if (!message) return;
+
+  var messagesEl = document.getElementById('chatmessages-' + fieldKey);
+  var sendBtn = document.getElementById('chatsend-' + fieldKey);
+
+  var content = '';
+  if (currentResult && currentResult.fields && currentResult.fields[fieldKey]) {
+    content = currentResult.fields[fieldKey].content || '';
+  }
+
+  var userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = message;
+  messagesEl.appendChild(userMsg);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  input.value = '';
+  sendBtn.disabled = true;
+
+  if (!chatHistories[fieldKey]) chatHistories[fieldKey] = [];
+  chatHistories[fieldKey].push({ role: 'user', content: message });
+
+  var aiMsg = document.createElement('div');
+  aiMsg.className = 'msg ai';
+  aiMsg.innerHTML = '<span class="typing-cursor"></span>';
+  messagesEl.appendChild(aiMsg);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  var fieldLabel = FIELD_LABELS[fieldKey] || fieldKey;
+  var sysPrompt = AI_CHAT_SYSTEM_PROMPT
+    .replace('{field_label}', fieldLabel)
+    .replace('{context}', content || '(暂无内容)');
+  var chatMessages = [{ role: 'system', content: sysPrompt }];
+  var histMsgs = chatHistories[fieldKey].slice(-10);
+  for (var hi = 0; hi < histMsgs.length; hi++) {
+    if (histMsgs[hi].role && histMsgs[hi].content) {
+      chatMessages.push({ role: histMsgs[hi].role, content: histMsgs[hi].content });
+    }
+  }
+  chatMessages.push({ role: 'user', content: message });
+  callArkAPI(chatMessages, { forceJson: true }).then(function(respContent) {
+    var data = parseAIJson(respContent);
+    if (!data) {
+      data = { reply: respContent || '(无回复)', suggestions: [] };
+    }
+    aiMsg.innerHTML = '';
+    var reply = data.reply || '(无回复)';
+    typewriterEffect(aiMsg, reply, fieldKey);
+    chatHistories[fieldKey].push({ role: 'assistant', content: reply });
+
+    var suggEl = document.getElementById('chatsuggestions-' + fieldKey);
+    suggEl.innerHTML = '';
+    if (data.suggestions && data.suggestions.length > 0) {
+      for (var i = 0; i < data.suggestions.length; i++) {
+        (function(idx) {
+          var suggBtn = document.createElement('button');
+          suggBtn.className = 'chat-suggestion-btn';
+          suggBtn.textContent = data.suggestions[idx];
+          suggBtn.onclick = function() {
+            input.value = data.suggestions[idx];
+            input.focus();
+          };
+          suggEl.appendChild(suggBtn);
+        })(i);
+      }
+      suggEl.classList.add('show');
+    } else {
+      suggEl.classList.remove('show');
+    }
+
+    var applyBtn = document.getElementById('chatapply-' + fieldKey);
+    applyBtn.setAttribute('data-reply', reply);
+    if (reply && reply.length > 10) {
+      applyBtn.classList.add('show');
+    }
+
+    sendBtn.disabled = false;
+  }).catch(function() {
+    aiMsg.innerHTML = '';
+    var simReply = generateSimulatedReply(fieldKey, message, content);
+    typewriterEffect(aiMsg, simReply, fieldKey);
+    chatHistories[fieldKey].push({ role: 'assistant', content: simReply });
+
+    var applyBtn = document.getElementById('chatapply-' + fieldKey);
+    applyBtn.setAttribute('data-reply', simReply);
+    applyBtn.classList.add('show');
+
+    sendBtn.disabled = false;
+  });
+}
+
+function typewriterEffect(element, text, fieldKey) {
+  if (chatTypingTimers[fieldKey]) {
+    clearInterval(chatTypingTimers[fieldKey]);
+  }
+  var messagesEl = document.getElementById('chatmessages-' + fieldKey);
+  var i = 0;
+  element.innerHTML = '<span class="typing-cursor"></span>';
+
+  chatTypingTimers[fieldKey] = setInterval(function() {
+    if (i < text.length) {
+      element.innerHTML = escapeHtml(text.substring(0, i + 1)) + '<span class="typing-cursor"></span>';
+      i++;
+      if (messagesEl) messagesEl.scrollTop = messagesEl.scrollHeight;
+    } else {
+      clearInterval(chatTypingTimers[fieldKey]);
+      chatTypingTimers[fieldKey] = null;
+      element.innerHTML = escapeHtml(text);
+    }
+  }, 20);
+}
+
+function applyChatSuggestion(fieldKey) {
+  var applyBtn = document.getElementById('chatapply-' + fieldKey);
+  var reply = applyBtn.getAttribute('data-reply');
+  if (!reply || !currentResult) return;
+
+  var oldContent = '';
+  if (currentResult.fields && currentResult.fields[fieldKey]) {
+    oldContent = currentResult.fields[fieldKey].content || '';
+    var merged = oldContent;
+    if (reply.indexOf('---') >= 0 || reply.indexOf('\n\n') >= 0) {
+      merged = oldContent + '\n\n--- AI补充 ---\n' + reply;
+    } else {
+      merged = oldContent + '\n' + reply;
+    }
+    if (merged.length > 2000) merged = merged.substring(0, 2000);
+    currentResult.fields[fieldKey].content = merged;
+  }
+
+  var contentEl = document.getElementById('fieldcontent-' + fieldKey);
+  if (contentEl) {
+    contentEl.textContent = currentResult.fields[fieldKey].content;
+    contentEl.classList.remove('empty');
+  }
+
+  showToast(FIELD_LABELS[fieldKey] + ' 已合并AI建议（保留原内容+新增补充）');
+  applyBtn.classList.remove('show');
+  saveToStorage();
+}
+
+function generateSimulatedReply(fieldKey, message, context) {
+  var label = FIELD_LABELS[fieldKey] || fieldKey;
+  var reply = '关于「' + label + '」的分析：\n\n';
+  reply += '当前字段内容：' + (context || '(空)') + '\n\n';
+  if (message.indexOf('深入') >= 0 || message.indexOf('分析') >= 0) {
+    reply += '根据当前信息，建议从以下角度深入：\n1. 确认信息的来源和可靠性\n2. 评估对商机推进的影响\n3. 制定下一步验证计划\n\n';
+    reply += '建议：下次沟通时主动向客户确认该字段的详细信息，将推断转化为事实。';
+  } else if (message.indexOf('应对') >= 0 || message.indexOf('方案') >= 0 || message.indexOf('风险') >= 0) {
+    reply += '针对当前情况，建议采取以下措施：\n1. 主动沟通确认关键信息\n2. 准备备选方案降低风险\n3. 设定明确的时间节点跟进\n\n';
+    reply += '建议：制定风险应对清单，按优先级逐一解决。';
+  } else if (message.indexOf('修改') >= 0 || message.indexOf('优化') >= 0 || message.indexOf('改进') >= 0) {
+    reply += '优化后的内容建议：\n在原有基础上补充具体细节、量化指标和明确时间节点，使信息更加结构化和可执行。\n\n';
+    reply += '建议：补充具体的量化数据和明确的时间节点。';
+  } else {
+    reply += '您的问题已收到。建议结合当前商机阶段和客户情况，从需求匹配度、风险控制、时间规划三个维度进行思考。\n\n';
+    reply += '提示：如需更精准的分析，请确保服务器已配置AI模型并支持 /api/chat 接口。';
+  }
+  return reply;
+}
+
+/* ========== Follow-up Chat ========== */
+function handleFollowupKeydown(e) {
+  if (e.key === 'Enter' || e.keyCode === 13) {
+    e.preventDefault();
+    sendFollowUpChat();
+  }
+}
+
+function sendFollowUpChat() {
+  var message = document.getElementById('followupChatInput').value.trim();
+  if (!message) return;
+
+  var messagesEl = document.getElementById('chatmessages-followup');
+  var sendBtn = document.getElementById('followupChatSend');
+
+  var userMsg = document.createElement('div');
+  userMsg.className = 'msg user';
+  userMsg.textContent = message;
+  messagesEl.appendChild(userMsg);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  document.getElementById('followupChatInput').value = '';
+  sendBtn.disabled = true;
+
+  if (!chatHistories['followup']) chatHistories['followup'] = [];
+  chatHistories['followup'].push({ role: 'user', content: message });
+
+  var aiMsg = document.createElement('div');
+  aiMsg.className = 'msg ai';
+  aiMsg.innerHTML = '<span class="typing-cursor"></span>';
+  messagesEl.appendChild(aiMsg);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  var context = currentResult && currentResult.followUp ? JSON.stringify(currentResult.followUp) : '{}';
+
+  var sysPrompt = AI_CHAT_SYSTEM_PROMPT
+    .replace('{field_label}', '跟进建议')
+    .replace('{context}', context || '(暂无内容)');
+  var followupMessages = [{ role: 'system', content: sysPrompt }];
+  var histMsgs = chatHistories['followup'].slice(-10);
+  for (var hi = 0; hi < histMsgs.length; hi++) {
+    if (histMsgs[hi].role && histMsgs[hi].content) {
+      followupMessages.push({ role: histMsgs[hi].role, content: histMsgs[hi].content });
+    }
+  }
+  followupMessages.push({ role: 'user', content: message });
+  callArkAPI(followupMessages, { forceJson: true }).then(function(respContent) {
+    var data = parseAIJson(respContent);
+    if (!data) {
+      data = { reply: respContent || '(无回复)' };
+    }
+    aiMsg.innerHTML = '';
+    var reply = data.reply || '(无回复)';
+    typewriterEffect(aiMsg, reply, 'followup');
+    chatHistories['followup'].push({ role: 'assistant', content: reply });
+
+    var applyBtn = document.getElementById('followupApplyBtn');
+    if (data.updatedActions || data.updatedGaps || data.updatedGuidance) {
+      applyBtn.style.display = 'block';
+      applyBtn.setAttribute('data-reply', JSON.stringify({
+        actions: data.updatedActions,
+        gaps: data.updatedGaps,
+        guidance: data.updatedGuidance
+      }));
+    }
+
+    sendBtn.disabled = false;
+  }).catch(function() {
+    aiMsg.innerHTML = '';
+    var simReply = 'AI直连暂不可用，请检查网络或API Key。\n\n您可以尝试：\n1. 检查网络连接\n2. 在配置面板中填写正确的API Key并测试连接';
+    typewriterEffect(aiMsg, simReply, 'followup');
+    chatHistories['followup'].push({ role: 'assistant', content: simReply });
+    sendBtn.disabled = false;
+  });
+}
+
+function applyFollowUpChat() {
+  var applyBtn = document.getElementById('followupApplyBtn');
+  var raw = applyBtn.getAttribute('data-reply');
+  if (!raw || !currentResult || !currentResult.followUp) return;
+  var data = JSON.parse(raw);
+  if (data.actions) currentResult.followUp.actions = data.actions;
+  if (data.gaps) currentResult.followUp.gaps = data.gaps;
+  if (data.guidance) currentResult.followUp.guidance = data.guidance;
+  renderFollowUp(currentResult.followUp);
+  showToast('跟进建议已更新');
+  applyBtn.style.display = 'none';
+  saveToStorage();
+}
+
+/* ========== Opportunity Analysis ========== */
+function renderWinProbGauge(prob) {
+  if (typeof prob !== 'number') return;
+  var container = document.getElementById('winProbGauge');
+  if (!container) return;
+  container.style.display = 'flex';
+  var color = prob >= 60 ? '#10B981' : prob >= 30 ? '#F59E0B' : '#EF4444';
+  var circ = 2 * Math.PI * 30;
+  var offset = circ * (1 - prob / 100);
+  var desc;
+  if (prob >= 70) desc = '赢单概率较高，建议重点推进，确保关键行动按时完成';
+  else if (prob >= 40) desc = '赢单概率中等，需加强竞争差异化，补齐信息缺口';
+  else desc = '赢单概率较低，建议重新评估商机优先级或加大投入';
+
+  var svg = '<svg viewBox="0 0 80 80">';
+  svg += '<circle cx="40" cy="40" r="30" fill="none" stroke="#E2E8F0" stroke-width="7"/>';
+  svg += '<circle cx="40" cy="40" r="30" fill="none" stroke="' + color + '" stroke-width="7" ';
+  svg += 'stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" ';
+  svg += 'stroke-linecap="round" transform="rotate(-90 40 40)"/>';
+  svg += '</svg>';
+  container.innerHTML = '<div class="win-prob-ring">' + svg + '<div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;"><div style="font-size:18px;font-weight:700;color:' + color + ';">' + prob + '%</div></div></div>' +
+    '<div class="win-prob-info"><div class="win-prob-label">AI评估赢单概率</div><div class="win-prob-value" style="color:' + color + ';">' + prob + '%</div><div class="win-prob-desc">' + desc + '</div></div>';
+}
+
+function generateOpportunityAnalysis() {
+  if (!currentResult) return;
+
+  var placeholder = document.getElementById('analysisPlaceholder');
+  var contentEl = document.getElementById('analysisContent');
+  var metaEl = document.getElementById('analysisMeta');
+  var regenBtn = document.getElementById('regenAnalysisBtn');
+
+  placeholder.style.display = 'block';
+  contentEl.style.display = 'none';
+  metaEl.style.display = 'none';
+  regenBtn.style.display = 'none';
+
+  var myCompany = (currentResult && currentResult.myCompany) || '';
+  var myProduct = (currentResult && currentResult.myProduct) || '';
+  var theirCompany = (currentResult && currentResult.theirCompany) || '';
+  var theirBusiness = (currentResult && currentResult.theirBusiness) || '';
+
+  var sysPrompt = AI_OPPORTUNITY_PROMPT
+    .replace('{opportunity_data}', JSON.stringify(currentResult, null, 2))
+    .replace('{my_company}', myCompany || '未提供')
+    .replace('{my_product}', myProduct || '未提供')
+    .replace('{their_company}', theirCompany || '从数据推断')
+    .replace('{their_business}', theirBusiness || '从数据推断');
+  var oppMessages = [
+    { role: 'system', content: sysPrompt },
+    { role: 'user', content: '请基于以上商机数据撰写深度分析报告' }
+  ];
+  callArkAPI(oppMessages, { forceJson: true }).then(function(respContent) {
+    var data = parseAIJson(respContent);
+    if (!data) {
+      placeholder.innerHTML = '<span style="color:#EF4444;">AI返回格式异常</span>';
+      regenBtn.style.display = 'inline-block';
+      return;
+    }
+
+    analysisData = data;
+    placeholder.style.display = 'none';
+    contentEl.style.display = 'block';
+    metaEl.style.display = 'flex';
+    regenBtn.style.display = 'inline-block';
+    renderWinProbGauge(data.winProbability);
+    saveToStorage();
+
+    var analysisText = data.analysis || '(无分析内容)';
+    var html = renderMarkdownBold(analysisText);
+    contentEl.innerHTML = html;
+
+    var metaHtml = '';
+    var insights = data.keyInsights || [];
+    for (var i = 0; i < insights.length; i++) {
+      metaHtml += '<span class="analysis-insight-tag">' + escapeHtml(insights[i]) + '</span>';
+    }
+    if (typeof data.winProbability === 'number') {
+      var prob = data.winProbability;
+      var probColor = prob >= 60 ? '#10B981' : (prob >= 30 ? '#F59E0B' : '#EF4444');
+      var probBg = prob >= 60 ? 'rgba(16,185,129,0.1)' : (prob >= 30 ? 'rgba(245,158,11,0.1)' : 'rgba(239,68,68,0.1)');
+      metaHtml += '<span class="analysis-win-prob" style="color:' + probColor + ';background:' + probBg + ';">赢单概率 ' + prob + '%</span>';
+    }
+    if (data.strategy) {
+      metaHtml += '<div class="analysis-strategy">' + escapeHtml(data.strategy) + '</div>';
+    }
+    metaEl.innerHTML = metaHtml;
+
+  }).catch(function() {
+    placeholder.innerHTML = '<span style="color:#EF4444;">无法调用AI，请检查网络或API Key</span>';
+    regenBtn.style.display = 'inline-block';
+  });
+}
+
+function renderMarkdownBold(text) {
+  var html = escapeHtml(text);
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\n/g, '<br>');
+  return html;
+}
+
+/* ========== TOC Navigation ========== */
+function scrollToSection(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  var rightPanel = document.getElementById('rightPanel');
+  var nav = document.getElementById('tocNav');
+  var elRect = el.getBoundingClientRect();
+  var panelRect = rightPanel.getBoundingClientRect();
+  var navHeight = nav.offsetHeight;
+  var offset = rightPanel.scrollTop + elRect.top - panelRect.top - navHeight - 8;
+  rightPanel.scrollTo({ top: offset, behavior: 'smooth' });
+}
+
+function setupScrollHighlight() {
+  var rightPanel = document.getElementById('rightPanel');
+  if (!rightPanel) return;
+  rightPanel.addEventListener('scroll', function() {
+    var sections = ['sec-health', 'sec-fields', 'sec-followup', 'sec-industry', 'sec-actions', 'sec-export'];
+    var nav = document.getElementById('tocNav');
+    var navHeight = nav.offsetHeight;
+    var panelRect = rightPanel.getBoundingClientRect();
+
+    for (var i = sections.length - 1; i >= 0; i--) {
+      var el = document.getElementById(sections[i]);
+      if (!el) continue;
+      var elRect = el.getBoundingClientRect();
+      if (elRect.top - panelRect.top <= navHeight + 20) {
+        var navBtns = document.querySelectorAll('.toc-btn');
+        for (var j = 0; j < navBtns.length; j++) navBtns[j].classList.remove('active');
+        var navBtn = document.getElementById('toc-' + sections[i]);
+        if (navBtn) navBtn.classList.add('active');
+        break;
+      }
+    }
+  });
+}
+
+/* ========== Feishu Sync ========== */
+function getFieldContent(fields, key) {
+  if (!fields || !fields[key]) return '';
+  return fields[key].content || '';
+}
+
+function generateFeishuData(result) {
+  var f = result.fields;
+  var stageIdx = result.stageLevel || 0;
+  var data = {
+    '客户名称': result.customerName || '',
+    '我方公司': result.myCompany || '',
+    '我方产品': result.myProduct || '',
+    '对方公司': result.theirCompany || '',
+    '对方业务领域': result.theirBusiness || '',
+    '客户需求': getFieldContent(f, 'needs'),
+    '核心场景': getFieldContent(f, 'scenario'),
+    '预算': getFieldContent(f, 'budget'),
+    '决策人': getFieldContent(f, 'decisionMaker'),
+    '影响人': getFieldContent(f, 'influencer'),
+    '时间计划': getFieldContent(f, 'timeline'),
+    '商机阶段': [SALES_STAGES[stageIdx].code + '-' + SALES_STAGES[stageIdx].name],
+    '风险': getFieldContent(f, 'risk'),
+    '下一步行动': getFieldContent(f, 'nextAction'),
+    '未确认信息': getFieldContent(f, 'unconfirmed'),
+    '合规状态': [result.healthScore >= 70 ? '合规' : result.healthScore >= 40 ? '部分合规' : '不合规'],
+    '风险等级': [result.healthScore >= 70 ? '低' : result.healthScore >= 40 ? '中' : '高'],
+    '整改建议': (result.followUp && result.followUp.actions) ? result.followUp.actions.map(function(a) { return a.title; }).join('；') : '',
+    '拜访日期': new Date().toISOString().slice(0, 10),
+    '原始记录': ''
+  };
+  return JSON.stringify(data, null, 2);
+}
+
+function generateFeishuSync() {
+  if (!currentResult) { showToast('请先进行分析'); return; }
+  
+  var el = document.getElementById('jsonOutput');
+  el.textContent = '正在整理归纳全部要素...';
+  el.classList.add('show');
+  
+  var r = currentResult;
+  var f = r.fields || {};
+  var fu = r.followUp || {};
+  var stageIdx = r.stageLevel || 0;
+  var stageName = SALES_STAGES[stageIdx].code + '-' + SALES_STAGES[stageIdx].name;
+  
+  var chatSummaries = {};
+  for (var key in chatHistories) {
+    if (chatHistories[key] && chatHistories[key].length > 0) {
+      var msgs = chatHistories[key];
+      var summary = '';
+      for (var mi = 0; mi < msgs.length; mi++) {
+        summary += '[' + (msgs[mi].role === 'user' ? '用户' : 'AI') + '] ' + msgs[mi].content + '\n';
+      }
+      chatSummaries[key] = summary;
+    }
+  }
+  
+  var healthScore = r.healthScore || 0;
+  var riskLevel = healthScore >= 70 ? '低' : healthScore >= 40 ? '中' : '高';
+  var compliance = healthScore >= 70 ? '合规' : healthScore >= 40 ? '部分合规' : '不合规';
+  
+  var fieldsData = {
+    '客户名称': r.customerName || '',
+    '我方公司': r.myCompany || '',
+    '我方产品': r.myProduct || '',
+    '对方公司': r.theirCompany || '',
+    '对方业务领域': r.theirBusiness || '',
+    '客户需求': getFieldContent(f, 'needs'),
+    '核心场景': getFieldContent(f, 'scenario'),
+    '预算': getFieldContent(f, 'budget'),
+    '决策人': getFieldContent(f, 'decisionMaker'),
+    '影响人': getFieldContent(f, 'influencer'),
+    '时间计划': getFieldContent(f, 'timeline'),
+    '商机阶段': stageName,
+    '风险': getFieldContent(f, 'risk'),
+    '下一步行动': getFieldContent(f, 'nextAction'),
+    '未确认信息': getFieldContent(f, 'unconfirmed'),
+    '合规状态': compliance,
+    '风险等级': riskLevel,
+    '整改建议': fu.guidance || '',
+    '行动计划': fu.actions ? fu.actions.map(function(a) { return (a.title || '') + (a.owner ? ' (' + a.owner + ')' : '') + (a.deadline ? ' 截止:' + a.deadline : ''); }).join('；\n') : '',
+    '信息缺口': fu.gaps ? fu.gaps.map(function(g) { return (g.field || '') + ': ' + (g.gap || ''); }).join('；\n') : '',
+    '整体指导': fu.guidance || '',
+    '行业洞察': fu.industryInsights || '',
+    '行业动态': fu.industryNews ? fu.industryNews.map(function(n) { return (n.title || '') + ' [' + (n.source || '') + (n.date ? ' ' + n.date : '') + ']' + (n.reference ? ' 参考:' + n.reference : ''); }).join('；\n') : '',
+    'AI对话记录': Object.keys(chatSummaries).length > 0 ? JSON.stringify(chatSummaries, null, 2) : '无AI对话更新',
+    '原始记录': r.originalText || '',
+    '拜访日期': new Date().toISOString().slice(0, 10)
+  };
+  
+  var json = JSON.stringify(fieldsData, null, 2);
+  el.textContent = '正在推送到飞书多维表格...\n' + json;
+  
+  if (!feishuServerAvailable) {
+    el.textContent = json + '\n\n飞书推送需要运行 server.py（python server.py）。已生成数据可手动复制。';
+    return;
+  }
+  var xhr = new XMLHttpRequest();
+  xhr.open('POST', serverUrl('/api/feishu-push'), true);
+  xhr.setRequestHeader('Content-Type', 'application/json');
+  xhr.onreadystatechange = function() {
+    if (xhr.readyState !== 4) return;
+    try {
+      var resp = JSON.parse(xhr.responseText);
+      if (resp.ok) {
+        el.textContent = json + '\n\n飞书推送成功！记录ID: ' + resp.record_id;
+        showToast('已推送到飞书多维表格，记录ID: ' + resp.record_id);
+      } else {
+        el.textContent = json + '\n\n飞书推送失败: ' + (resp.error || '未知错误');
+        showToast('飞书推送失败: ' + (resp.error || '未知错误'));
+      }
+    } catch(e) {
+      el.textContent = json + '\n\n推送请求异常: ' + xhr.responseText;
+      showToast('推送请求异常');
+    }
+  };
+  xhr.send(JSON.stringify({fields: fieldsData}));
+}
+
+function copyAllResults() {
+  if (!currentResult) { showToast('请先进行分析'); return; }
+  var r = currentResult;
+  var text = '===== CRM商机结构化分析结果 =====\n';
+  text += '生成时间：' + new Date().toLocaleString('zh-CN') + '\n';
+  if (r.myCompany) text += '我方公司：' + r.myCompany + '\n';
+  if (r.myProduct) text += '我方产品：' + r.myProduct + '\n';
+  if (r.theirCompany) text += '对方公司：' + r.theirCompany + '\n';
+  if (r.theirBusiness) text += '对方业务：' + r.theirBusiness + '\n';
+  text += '商机健康度：' + r.healthScore + '/100\n';
+  text += '商机阶段：' + SALES_STAGES[r.stageLevel || 0].code + '-' + SALES_STAGES[r.stageLevel || 0].name + '\n\n';
+  text += '--- CRM字段 ---\n';
+  for (var i = 0; i < FIELD_ORDER.length; i++) {
+    var key = FIELD_ORDER[i];
+    var f = r.fields[key];
+    if (!f) continue;
+    text += FIELD_LABELS[key] + '：' + (f.content || '[未确认]') + ' [' + (f.type || 'unconfirmed') + ']\n';
+  }
+  if (r.followUp) {
+    text += '\n--- 跟进建议 ---\n';
+    text += '行动计划：\n';
+    for (var j = 0; j < (r.followUp.actions || []).length; j++) {
+      var a = r.followUp.actions[j];
+      text += '  ' + (j + 1) + '. ' + a.title + ' (' + (a.owner || '') + ', ' + (a.deadline || '') + ')\n';
+    }
+    text += '\n信息缺口：\n';
+    for (var k = 0; k < (r.followUp.gaps || []).length; k++) {
+      var g = r.followUp.gaps[k];
+      text += '  ' + (g.field || '') + '：' + (g.gap || '') + '\n';
+    }
+    text += '\n整体指导：' + (r.followUp.guidance || '') + '\n';
+    if (r.followUp.industryNews && r.followUp.industryNews.length > 0) {
+      text += '\n行业动态：\n';
+      for (var ni = 0; ni < r.followUp.industryNews.length; ni++) {
+        var n = r.followUp.industryNews[ni];
+        text += '  ' + (n.title || '') + ' (' + (n.source || '') + (n.date ? ', ' + n.date : '') + ')\n';
+      }
+    }
+  }
+  text += '\n===== 飞书同步JSON =====\n';
+  text += generateFeishuData(r);
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(function() {
+      showToast('全部结果已复制到剪贴板');
+    }).catch(function() { showToast('请手动复制'); });
+  }
+}
+
+function clearAllResults() {
+  currentResult = null;
+  analysisData = null;
+  chatHistories = {};
+  clearStorage();
+  document.getElementById('placeholder').style.display = 'block';
+  document.getElementById('results').classList.remove('show');
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('tocNav').classList.remove('show');
+  document.getElementById('winProbGauge').style.display = 'none';
+  showToast('已清除分析结果');
+}
+
+/* ========== Init ========== */
+onProviderChange();
+(function initDefaultAIConfig() {
+  var cfg = getAIConfig();
+  var keyEl = document.getElementById('llmApiKey');
+  var urlEl = document.getElementById('llmApiUrl');
+  if (keyEl && !keyEl.value.trim()) keyEl.value = cfg.apiKey || '';
+  if (urlEl && !urlEl.value.trim()) urlEl.value = cfg.baseUrl || '';
+  // 同步默认模型到下拉框（若选项存在），保证“开箱即用”且保存配置时模型一致
+  var modelSel = document.getElementById('llmModel');
+  var visionSel = document.getElementById('llmVisionModel');
+  if (modelSel && modelSel.tagName === 'SELECT' && cfg.model) {
+    for (var i = 0; i < modelSel.options.length; i++) {
+      if (modelSel.options[i].value === cfg.model) { modelSel.value = cfg.model; break; }
+    }
+  }
+  if (visionSel && visionSel.tagName === 'SELECT' && cfg.visionModel) {
+    for (var j = 0; j < visionSel.options.length; j++) {
+      if (visionSel.options[j].value === cfg.visionModel) { visionSel.value = cfg.visionModel; break; }
+    }
+  }
+})();
+checkServerStatus();
+setupDragDrop();
+setupScrollHighlight();
+restoreFromStorage();
+</script>
+</body>
+</html>

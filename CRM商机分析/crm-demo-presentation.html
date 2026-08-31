@@ -1,0 +1,3094 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM商机结构化分析 · 产品演示</title>
+<style>
+/* ========== Reset & Base ========== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #e8f4f0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ========== Canvas ========== */
+#canvas {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 1280px;
+  height: 720px;
+  background: #ffffff;
+  color: #1e293b;
+  box-shadow: 0 24px 80px rgba(16,185,129,.10), 0 4px 16px rgba(0,0,0,.04);
+  border-radius: 6px;
+  overflow: hidden;
+  transform: translate(-50%, -50%) scale(1);
+  transform-origin: center center;
+}
+
+/* ========== Deck ========== */
+.deck { position: relative; width: 100%; height: 100%; }
+
+/* ========== Slides ========== */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .5s cubic-bezier(.2,.7,.2,1), visibility .5s;
+  padding: 56px 72px;
+  display: grid;
+}
+.slide.active { opacity: 1; visibility: visible; }
+
+/* ========== Chrome ========== */
+.chrome-top, .chrome-bottom {
+  position: absolute;
+  left: 72px;
+  right: 72px;
+  height: 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  z-index: 100;
+}
+.chrome-top { top: 0; }
+.chrome-bottom { bottom: 0; }
+.chrome-top .brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0d9488;
+}
+.chrome-top .brand-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #34D399, #38BDF8);
+}
+.deck:has(.s-close.active) .chrome-top,
+.deck:has(.s-close.active) .chrome-bottom {
+  opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s;
+}
+
+/* ========== Nav Dots ========== */
+.nav-dots {
+  position: absolute;
+  right: 24px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  z-index: 200;
+}
+.nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  cursor: pointer;
+  transition: all .3s;
+}
+.nav-dot.active {
+  background: #10B981;
+  height: 18px;
+  border-radius: 3px;
+}
+
+/* ========== Typography ========== */
+.h-display { font-size: 68px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; color: #0f172a; }
+.h-1 { font-size: 40px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; color: #0f172a; }
+.h-2 { font-size: 28px; font-weight: 600; line-height: 1.25; color: #0f172a; }
+.h-3 { font-size: 18px; font-weight: 600; line-height: 1.3; color: #1e293b; }
+.lead { font-size: 15px; font-weight: 400; line-height: 1.75; color: #64748b; max-width: 62ch; }
+.body { font-size: 14px; font-weight: 400; line-height: 1.65; color: #334155; }
+.kicker {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #0d9488;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.kicker::before {
+  content: ''; width: 20px; height: 2px; background: linear-gradient(90deg, #34D399, #38BDF8); border-radius: 1px;
+}
+.mono {
+  font-family: 'SF Mono', 'JetBrains Mono', Consolas, monospace;
+  font-size: 12px; font-weight: 500; color: #475569;
+}
+
+/* ========== Stagger Animation ========== */
+.stagger > * { opacity: 0; transform: translateY(14px); transition: opacity .5s cubic-bezier(.2,.7,.2,1), transform .5s cubic-bezier(.2,.7,.2,1); }
+.slide.active .stagger > *:nth-child(1) { transition-delay: .08s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(2) { transition-delay: .15s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(3) { transition-delay: .22s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(4) { transition-delay: .29s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(5) { transition-delay: .36s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(6) { transition-delay: .43s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(7) { transition-delay: .5s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(8) { transition-delay: .57s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(9) { transition-delay: .64s; opacity: 1; transform: translateY(0); }
+.slide.active .stagger > *:nth-child(10) { transition-delay: .71s; opacity: 1; transform: translateY(0); }
+
+/* ========== Decorative Elements ========== */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.35;
+  pointer-events: none;
+}
+.blob-mint { background: #6EE7B7; }
+.blob-sky { background: #7DD3FC; }
+.blob-lavender { background: #C4B5FD; }
+
+.dot-pattern {
+  position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(16,185,129,0.06) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ========== T01 Cover ========== */
+.s-cover {
+  grid-template-rows: 1fr auto;
+  padding-top: 0;
+  padding-bottom: 0;
+  background: linear-gradient(135deg, #F0FDFA 0%, #F0F9FF 50%, #FAFAFF 100%);
+}
+.cover-body {
+  align-self: center;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.cover-left .kicker { margin-bottom: 24px; }
+.cover-title {
+  font-size: 68px;
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #0f172a;
+}
+.cover-title .grad {
+  background: linear-gradient(135deg, #059669, #0284C7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.cover-desc {
+  margin-top: 28px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: #64748b;
+  max-width: 48ch;
+}
+.cover-tags {
+  margin-top: 32px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.cover-tag {
+  padding: 7px 16px;
+  background: rgba(255,255,255,0.7);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(52,211,153,0.2);
+  border-radius: 9999px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #0d9488;
+}
+.cover-tag.accent {
+  background: linear-gradient(135deg, rgba(52,211,153,0.15), rgba(56,189,248,0.15));
+  border: 1px solid rgba(52,211,153,0.3);
+  color: #0369a1;
+  font-weight: 600;
+}
+.cover-visual {
+  position: relative;
+  height: 420px;
+}
+.cover-meta {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+  padding: 24px 0;
+  border-top: 1px solid rgba(52,211,153,0.15);
+  position: relative;
+  z-index: 2;
+}
+.cover-meta-item .meta-label {
+  font-size: 11px;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 500;
+}
+.cover-meta-item .meta-value {
+  font-size: 20px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-top: 6px;
+  background: linear-gradient(135deg, #059669, #0284C7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Cover mockup cards */
+.mockup-card {
+  position: absolute;
+  background: rgba(255,255,255,0.9);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(16,185,129,.08), 0 4px 12px rgba(0,0,0,.03);
+  border: 1px solid rgba(52,211,153,0.15);
+  overflow: hidden;
+}
+.mockup-1 { top: 0; right: 0; width: 300px; padding: 20px; }
+.mockup-2 { top: 130px; left: 10px; width: 260px; padding: 18px; }
+.mockup-3 { bottom: 10px; right: 30px; width: 280px; padding: 18px; }
+.mockup-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.mockup-dot { width: 10px; height: 10px; border-radius: 50%; }
+.mockup-dot.g { background: linear-gradient(135deg, #34D399, #10B981); }
+.mockup-dot.b { background: linear-gradient(135deg, #38BDF8, #0EA5E9); }
+.mockup-dot.p { background: linear-gradient(135deg, #A78BFA, #8B5CF6); }
+.mockup-dot.y { background: linear-gradient(135deg, #FCD34D, #F59E0B); }
+.mockup-title { font-size: 13px; font-weight: 600; color: #1e293b; }
+.mockup-body { font-size: 12px; color: #64748b; line-height: 1.6; }
+.mockup-bar {
+  height: 8px; background: #ECFDF5; border-radius: 4px; margin-top: 12px; overflow: hidden;
+}
+.mockup-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #34D399, #38BDF8); border-radius: 4px;
+}
+.mockup-chip {
+  display: inline-block; padding: 4px 10px; border-radius: 8px;
+  font-size: 11px; font-weight: 500; margin: 2px;
+}
+.mockup-chip.green { background: #ECFDF5; color: #059669; }
+.mockup-chip.blue { background: #E0F2FE; color: #0369a1; }
+.mockup-chip.purple { background: #EDE9FE; color: #7c3aed; }
+
+/* ========== T02 Agenda ========== */
+.s-agenda {
+  grid-template-columns: 400px 1fr;
+  gap: 80px;
+  align-items: center;
+  background: #fff;
+}
+.agenda-left .h-1 { margin-top: 20px; }
+.agenda-left .lead { margin-top: 20px; }
+.agenda-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.agenda-item {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  padding: 14px 20px;
+  gap: 18px;
+  border-radius: 14px;
+  align-items: center;
+  transition: all .3s;
+  cursor: default;
+}
+.agenda-item:hover {
+  background: linear-gradient(135deg, #F0FDFA, #F0F9FF);
+  transform: translateX(4px);
+}
+.agenda-item .idx {
+  width: 44px; height: 44px; border-radius: 12px;
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  color: #0d9488; font-weight: 700; font-size: 17px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'SF Mono', monospace;
+}
+.agenda-item .name { font-size: 20px; font-weight: 600; color: #1e293b; }
+.agenda-item .en { font-size: 11px; color: #94a3b8; font-weight: 500; margin-top: 3px; letter-spacing: 0.02em; }
+
+/* ========== T03 Overview ========== */
+.s-overview {
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.overview-left .h-1 { margin-top: 18px; }
+.overview-left .lead { margin-top: 18px; }
+.pain-points {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.pain-point {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #F1F5F9;
+}
+.pain-point .icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  background: #FEF3C7;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.pain-point h4 { font-size: 15px; font-weight: 600; color: #1e293b; }
+.pain-point p { font-size: 12.5px; color: #64748b; margin-top: 4px; line-height: 1.55; }
+.overview-right {
+  background: linear-gradient(160deg, #ECFDF5 0%, #E0F2FE 100%);
+  border-radius: 20px;
+  padding: 36px 32px;
+  position: relative;
+  overflow: hidden;
+}
+.overview-right::before {
+  content: ''; position: absolute; top: -40%; right: -20%;
+  width: 70%; height: 180%;
+  background: radial-gradient(circle, rgba(52,211,153,0.2), transparent 65%);
+}
+.solution-stat {
+  position: relative; z-index: 2;
+}
+.solution-stat .big-num {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #059669, #0284C7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.solution-stat .big-label {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-top: 8px;
+}
+.solution-stat .big-desc {
+  font-size: 14px;
+  color: #475569;
+  margin-top: 10px;
+  line-height: 1.65;
+}
+.solution-list {
+  position: relative; z-index: 2;
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.solution-list-item {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13.5px; color: #1e293b; font-weight: 500;
+  padding: 8px 12px;
+  background: rgba(255,255,255,0.6);
+  border-radius: 10px;
+}
+.solution-list-item .check {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(135deg, #34D399, #10B981);
+  color: #fff; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ========== T04 Core Features ========== */
+.s-features {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  background: #fff;
+}
+.features-head {
+  text-align: center;
+}
+.features-head .h-1 { margin-top: 12px; }
+.features-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.feature-card {
+  padding: 28px 20px 24px;
+  background: linear-gradient(180deg, #FAFFFE, #fff);
+  border: 1px solid #E0F2FE;
+  border-radius: 18px;
+  text-align: center;
+  transition: all .35s cubic-bezier(.2,.7,.2,1);
+  position: relative;
+  overflow: hidden;
+}
+.feature-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #34D399, #38BDF8);
+  opacity: 0;
+  transition: opacity .3s;
+}
+.feature-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(16,185,129,.10);
+  border-color: #6EE7B7;
+}
+.feature-card:hover::before { opacity: 1; }
+.feature-icon {
+  width: 56px; height: 56px; margin: 0 auto 16px;
+  border-radius: 16px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+}
+.feature-icon.g1 { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); }
+.feature-icon.g2 { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); }
+.feature-icon.g3 { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
+.feature-icon.g4 { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+.feature-icon.g5 { background: linear-gradient(135deg, #FCE7F3, #FBCFE8); }
+.feature-card h3 { font-size: 16px; font-weight: 600; color: #1e293b; }
+.feature-card p { font-size: 12px; color: #64748b; margin-top: 8px; line-height: 1.55; }
+.feature-badge {
+  margin-top: 14px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: #0d9488;
+  background: #ECFDF5;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  display: inline-block;
+}
+
+/* ========== Demo Slides ========== */
+.s-demo {
+  grid-template-columns: 1fr 1.3fr;
+  gap: 48px;
+  align-items: center;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.demo-left .step-badge {
+  display: inline-flex; align-items: center; gap: 10px;
+  padding: 7px 16px;
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d9488;
+}
+.demo-left .h-1 {
+  font-size: 36px;
+  margin-top: 18px;
+  line-height: 1.2;
+}
+.demo-left .lead { margin-top: 14px; font-size: 14.5px; }
+.demo-points {
+  margin-top: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.demo-point {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 12px 14px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #F1F5F9;
+}
+.demo-point .num {
+  width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+  background: linear-gradient(135deg, #34D399, #10B981);
+  color: #fff; font-weight: 700; font-size: 12px;
+  display: flex; align-items: center; justify-content: center;
+}
+.demo-point .text h4 { font-size: 14px; font-weight: 600; color: #1e293b; }
+.demo-point .text p { font-size: 12px; color: #64748b; margin-top: 3px; line-height: 1.5; }
+.demo-right {
+  position: relative;
+  height: 500px;
+}
+
+/* Demo mockup - browser frame */
+.browser-mockup {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 60px rgba(16,185,129,.10), 0 8px 24px rgba(0,0,0,.04);
+  border: 1px solid #E0F2FE;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.browser-bar {
+  height: 38px;
+  background: linear-gradient(180deg, #F8FAFC, #F1F5F9);
+  border-bottom: 1px solid #E2E8F0;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 8px;
+}
+.browser-dots { display: flex; gap: 6px; }
+.browser-dots span { width: 10px; height: 10px; border-radius: 50%; }
+.browser-dots span:nth-child(1) { background: #FCA5A5; }
+.browser-dots span:nth-child(2) { background: #FCD34D; }
+.browser-dots span:nth-child(3) { background: #6EE7B7; }
+.browser-url {
+  flex: 1; margin: 0 12px; height: 24px;
+  background: #fff; border-radius: 8px;
+  border: 1px solid #E2E8F0;
+  display: flex; align-items: center; padding: 0 12px;
+  font-size: 11px; color: #94A3B8;
+  font-family: 'SF Mono', monospace;
+}
+.browser-content {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+  background: #F8FAFC;
+}
+
+/* Demo: input panel */
+.demo-input-sidebar {
+  width: 230px;
+  background: #fff;
+  border-right: 1px solid #E2E8F0;
+  padding: 16px;
+  overflow-y: auto;
+}
+.demo-input-sidebar::-webkit-scrollbar { display: none; }
+.demo-section-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+  margin-top: 14px;
+}
+.demo-section-label:first-child { margin-top: 0; }
+.demo-input-field {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  color: #475569;
+  margin-bottom: 6px;
+}
+.demo-textarea {
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 11px;
+  color: #475569;
+  line-height: 1.55;
+  height: 100px;
+  overflow: hidden;
+}
+.demo-btn {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: #fff;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: center;
+  margin-top: 14px;
+  box-shadow: 0 4px 12px rgba(16,185,129,.25);
+}
+.demo-sample-btns {
+  display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+}
+.demo-sample-btn {
+  padding: 4px 9px;
+  background: #F1F5F9;
+  border-radius: 6px;
+  font-size: 10px;
+  color: #64748B;
+  cursor: default;
+}
+
+/* Demo: result area */
+.demo-result-area {
+  flex: 1;
+  padding: 16px;
+  overflow-y: auto;
+}
+.demo-result-area::-webkit-scrollbar { display: none; }
+.demo-customer-banner {
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  border-radius: 12px;
+  padding: 16px 18px;
+  color: #fff;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.demo-customer-banner::after {
+  content: '';
+  position: absolute;
+  top: -30px; right: -30px;
+  width: 100px; height: 100px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 50%;
+}
+.demo-customer-name { font-size: 16px; font-weight: 700; }
+.demo-customer-sub { font-size: 11.5px; opacity: 0.9; margin-top: 4px; }
+
+.demo-health-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+}
+.demo-health-ring {
+  position: relative;
+  width: 52px; height: 52px;
+  flex-shrink: 0;
+}
+.demo-health-ring svg { width: 52px; height: 52px; }
+.demo-health-ring span {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 13px;
+  font-weight: 700;
+  color: #0d9488;
+}
+.demo-health-stage { font-size: 13px; font-weight: 600; color: #1e293b; }
+.demo-health-desc { font-size: 10.5px; color: #64748b; margin-top: 4px; }
+
+.demo-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.demo-field-card {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.demo-field-label {
+  font-size: 10px;
+  font-weight: 500;
+  color: #94A3B8;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 5px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.demo-field-type {
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.type-fact { background: #D1FAE5; color: #059669; }
+.type-infer { background: #FEF3C7; color: #92400E; }
+.type-uncertain { background: #FEE2E2; color: #991B1B; }
+.demo-field-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  line-height: 1.4;
+}
+
+/* Flow steps */
+.flow-steps {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.flow-step {
+  flex: 1;
+  text-align: center;
+  padding: 8px 4px;
+  border-radius: 8px;
+  background: #F1F5F9;
+  font-size: 9.5px;
+  color: #94A3B8;
+  font-weight: 500;
+  position: relative;
+}
+.flow-step.active {
+  background: linear-gradient(135deg, #D1FAE5, #E0F2FE);
+  color: #0d9488;
+  font-weight: 600;
+}
+.flow-step.done {
+  background: #D1FAE5;
+  color: #059669;
+}
+
+/* Timeline */
+.demo-timeline-card {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 10px;
+}
+.demo-card-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.chat-btn {
+  font-size: 10px;
+  padding: 3px 10px;
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  color: #0d9488;
+  border-radius: 9999px;
+  font-weight: 600;
+}
+.demo-timeline-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 8px 0;
+  border-bottom: 1px solid #F1F5F9;
+}
+.demo-timeline-item:last-child { border-bottom: none; padding-bottom: 0; }
+.demo-timeline-item:first-child { padding-top: 0; }
+.demo-timeline-num {
+  width: 22px; height: 22px; border-radius: 7px;
+  background: linear-gradient(135deg, #34D399, #10B981);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.demo-timeline-title { font-size: 12px; font-weight: 600; color: #1e293b; }
+.demo-timeline-meta { font-size: 10px; color: #64748b; margin-top: 3px; }
+
+/* Chat mockup */
+.demo-chat-mockup {
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.demo-chat-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid #F1F5F9;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(135deg, #F0FDFA, #F0F9FF);
+}
+.demo-chat-ctx { font-size: 12px; font-weight: 600; color: #0d9488; }
+.demo-chat-ctx-sub { font-size: 10px; color: #64748b; margin-top: 3px; }
+.demo-chat-body {
+  flex: 1;
+  padding: 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.demo-msg {
+  max-width: 85%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+.demo-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.demo-msg.ai {
+  align-self: flex-start;
+  background: #F8FAFC;
+  color: #334155;
+  border-bottom-left-radius: 4px;
+  border: 1px solid #E2E8F0;
+}
+.demo-suggestions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 2px;
+}
+.demo-sug-btn {
+  font-size: 10px;
+  padding: 4px 10px;
+  background: #ECFDF5;
+  color: #059669;
+  border-radius: 9999px;
+  font-weight: 500;
+  cursor: default;
+}
+.demo-chat-input {
+  padding: 10px 12px;
+  border-top: 1px solid #F1F5F9;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.demo-chat-input-box {
+  flex: 1;
+  height: 32px;
+  background: #F8FAFC;
+  border: 1px solid #E2E8F0;
+  border-radius: 8px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  color: #94A3B8;
+}
+.demo-chat-send {
+  width: 32px; height: 32px;
+  background: linear-gradient(135deg, #10B981, #0EA5E9);
+  border-radius: 8px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* Deep analysis mockup */
+.demo-deep-card {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+}
+.demo-deep-card:last-child { margin-bottom: 0; }
+
+/* ========== Product Insight Slides ========== */
+.s-insight {
+  grid-template-columns: 420px 1fr;
+  gap: 60px;
+  align-items: center;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.insight-left .h-1 { margin-top: 18px; }
+.insight-left .lead { margin-top: 16px; }
+.insight-right {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.insight-card {
+  display: flex;
+  gap: 16px;
+  padding: 22px 24px;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #E0F2FE;
+  transition: all .3s;
+}
+.insight-card:hover {
+  transform: translateX(4px);
+  box-shadow: 0 8px 24px rgba(16,185,129,.08);
+  border-color: #6EE7B7;
+}
+.insight-icon {
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.insight-icon.a { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); }
+.insight-icon.b { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); }
+.insight-icon.c { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+.insight-icon.d { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
+.insight-card h3 { font-size: 17px; font-weight: 600; color: #1e293b; }
+.insight-card p { font-size: 13px; color: #64748b; margin-top: 6px; line-height: 1.6; }
+
+/* User Value Slide */
+.s-value {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  background: #fff;
+}
+.value-head {
+  text-align: center;
+}
+.value-head .h-1 { margin-top: 12px; }
+.value-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.value-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.value-card {
+  padding: 28px 24px;
+  background: linear-gradient(160deg, #F0FDFA, #fff);
+  border: 1px solid #D1FAE5;
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: all .3s;
+}
+.value-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(16,185,129,.10);
+}
+.value-card.mid {
+  background: linear-gradient(160deg, #E0F2FE, #fff);
+  border-color: #BAE6FD;
+}
+.value-card.right {
+  background: linear-gradient(160deg, #EDE9FE, #fff);
+  border-color: #DDD6FE;
+}
+.value-num {
+  font-size: 44px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #059669, #0284C7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.value-card.mid .value-num {
+  background: linear-gradient(135deg, #0284C7, #7c3aed);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.value-card.right .value-num {
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.value-unit { font-size: 16px; color: #64748b; font-weight: 500; margin-left: 2px; }
+.value-title { font-size: 18px; font-weight: 600; color: #1e293b; margin-top: 14px; }
+.value-desc { font-size: 13px; color: #64748b; margin-top: 8px; line-height: 1.6; }
+.value-highlights {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.value-hl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+}
+.value-hl::before {
+  content: '✓';
+  width: 16px; height: 16px;
+  border-radius: 4px;
+  background: #D1FAE5;
+  color: #059669;
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.value-card.mid .value-hl::before {
+  background: #E0F2FE;
+  color: #0369a1;
+}
+.value-card.right .value-hl::before {
+  background: #EDE9FE;
+  color: #7c3aed;
+}
+
+/* ========== Architecture ========== */
+.s-arch {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.arch-head {
+  text-align: center;
+}
+.arch-head .h-1 { margin-top: 12px; }
+.arch-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.arch-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 40px;
+}
+.arch-row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 24px;
+  align-items: center;
+}
+.arch-row-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #0d9488;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: right;
+  padding-right: 16px;
+  border-right: 2px solid #D1FAE5;
+}
+.arch-nodes {
+  display: grid;
+  gap: 12px;
+}
+.arch-nodes.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.arch-nodes.cols-3 { grid-template-columns: repeat(3, 1fr); }
+.arch-node {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  text-align: center;
+  transition: all .3s;
+}
+.arch-node:hover {
+  border-color: #6EE7B7;
+  box-shadow: 0 4px 12px rgba(16,185,129,.1);
+}
+.arch-node.primary {
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  border-color: #6EE7B7;
+}
+.arch-node .name { font-size: 13px; font-weight: 600; color: #1e293b; }
+.arch-node .sub { font-size: 10.5px; color: #64748b; margin-top: 4px; }
+.arch-arrow {
+  text-align: center;
+  color: #94A3B8;
+  font-size: 12px;
+  letter-spacing: 4px;
+  padding: 4px 0 4px 144px;
+}
+
+/* ========== Issues ========== */
+.s-issues {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  background: #fff;
+}
+.issues-head {
+  text-align: center;
+}
+.issues-head .h-1 { margin-top: 12px; }
+.issues-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.issues-table {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.issue-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr 1.8fr;
+  gap: 0;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 12.5px;
+}
+.issue-row:last-child { border-bottom: none; }
+.issue-row > div {
+  padding: 14px 16px;
+  border-right: 1px solid #F1F5F9;
+}
+.issue-row > div:last-child { border-right: none; }
+.issue-header {
+  background: linear-gradient(135deg, #F0FDFA, #F0F9FF);
+  font-weight: 600;
+  color: #0d9488;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.issue-dim { font-weight: 600; color: #1e293b; }
+.issue-before { color: #DC2626; }
+.issue-after { color: #059669; }
+.badge-x, .badge-check { margin-right: 4px; }
+.issue-desc { color: #64748b; font-size: 12px; line-height: 1.55; }
+
+/* ========== Results ========== */
+.s-results {
+  grid-template-rows: auto auto 1fr;
+  gap: 24px;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.results-head {
+  text-align: center;
+}
+.results-head .h-1 { margin-top: 12px; }
+.results-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.results-metrics {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+}
+.result-metric {
+  background: #fff;
+  border: 1px solid #E0F2FE;
+  border-radius: 14px;
+  padding: 20px 16px;
+  text-align: center;
+  transition: all .3s;
+}
+.result-metric:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(16,185,129,.08);
+}
+.result-metric .val {
+  font-size: 32px;
+  font-weight: 700;
+  background: linear-gradient(135deg, #059669, #0284C7);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+}
+.result-metric .lbl {
+  font-size: 12px;
+  color: #64748b;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.results-body {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.results-chart {
+  background: #fff;
+  border: 1px solid #E0F2FE;
+  border-radius: 16px;
+  padding: 24px;
+}
+.results-chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 16px;
+}
+.results-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.result-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #F1F5F9;
+}
+.result-dot {
+  width: 24px; height: 24px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #34D399, #10B981);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.result-h { font-size: 13px; font-weight: 600; color: #1e293b; }
+.result-d { font-size: 11.5px; color: #64748b; margin-top: 3px; line-height: 1.5; }
+
+/* ========== Closing ========== */
+.s-close {
+  grid-template-columns: 1fr 1fr;
+  padding: 0;
+  background: linear-gradient(135deg, #065F46 0%, #0C4A6E 50%, #1e293b 100%);
+  color: #fff;
+}
+.close-left {
+  padding: 72px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  position: relative;
+}
+.close-left::after {
+  content: '';
+  position: absolute;
+  top: -100px; right: -100px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(52,211,153,0.2), transparent 60%);
+  border-radius: 50%;
+}
+.chrome-min {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+  position: relative;
+  z-index: 2;
+}
+.manifesto {
+  position: relative;
+  z-index: 2;
+}
+.manifesto .meta {
+  font-size: 12px;
+  color: #6EE7B7;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 600;
+  margin-bottom: 24px;
+}
+.manifesto h2 {
+  font-size: 48px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.manifesto em {
+  font-style: normal;
+  background: linear-gradient(135deg, #6EE7B7, #38BDF8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.manifesto .sub {
+  margin-top: 24px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: rgba(255,255,255,0.6);
+  max-width: 40ch;
+}
+.sig {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  position: relative;
+  z-index: 2;
+}
+.close-right {
+  padding: 72px;
+  background: rgba(255,255,255,0.03);
+  backdrop-filter: blur(10px);
+  border-left: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.takeaways {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.take-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+.take-item .num {
+  font-size: 28px;
+  font-weight: 700;
+  color: #6EE7B7;
+  line-height: 1;
+  font-family: 'SF Mono', monospace;
+  flex-shrink: 0;
+}
+.take-item h3 {
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 6px;
+}
+.take-item p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: rgba(255,255,255,0.55);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: rgba(255,255,255,0.4);
+}
+.foot-arrow {
+  color: #6EE7B7;
+  font-size: 18px;
+}
+
+/* ========== Feature Detail ========== */
+.s-feature-detail {
+  grid-template-columns: 420px 1fr;
+  gap: 60px;
+  align-items: center;
+  background: #fff;
+}
+.fd-left .h-1 { margin-top: 18px; }
+.fd-left .lead { margin-top: 16px; }
+.fd-badges {
+  margin-top: 24px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.fd-badge {
+  padding: 5px 12px;
+  background: #ECFDF5;
+  color: #059669;
+  border-radius: 9999px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.fd-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.fd-card {
+  padding: 20px 18px;
+  background: linear-gradient(160deg, #FAFFFE, #fff);
+  border: 1px solid #D1FAE5;
+  border-radius: 14px;
+  transition: all .3s;
+}
+.fd-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(16,185,129,.08);
+}
+.fd-card.blue {
+  background: linear-gradient(160deg, #F0F9FF, #fff);
+  border-color: #BAE6FD;
+}
+.fd-card.purple {
+  background: linear-gradient(160deg, #FAF5FF, #fff);
+  border-color: #DDD6FE;
+}
+.fd-card.amber {
+  background: linear-gradient(160deg, #FFFBEB, #fff);
+  border-color: #FDE68A;
+}
+.fd-card-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.fd-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 6px;
+}
+.fd-card p {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.55;
+}
+
+/* ========== Scenarios ========== */
+.s-scenarios {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.scenarios-head {
+  text-align: center;
+}
+.scenarios-head .h-1 { margin-top: 12px; }
+.scenarios-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.scenarios-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.scenario-card {
+  background: #fff;
+  border: 1px solid #E0F2FE;
+  border-radius: 18px;
+  padding: 28px 24px;
+  transition: all .3s;
+  position: relative;
+  overflow: hidden;
+}
+.scenario-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 16px 40px rgba(16,185,129,.10);
+}
+.scenario-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  color: #0d9488;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+.scenario-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 10px;
+}
+.scenario-desc {
+  font-size: 13px;
+  color: #64748b;
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+.scenario-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.scenario-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.5;
+}
+.scenario-item::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #34D399, #38BDF8);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+/* ========== API Detail ========== */
+.s-api {
+  grid-template-rows: auto auto 1fr;
+  gap: 24px;
+  background: #fff;
+}
+.api-head {
+  text-align: center;
+}
+.api-head .h-1 { margin-top: 12px; }
+.api-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.api-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+.api-card {
+  background: linear-gradient(180deg, #FAFFFE, #fff);
+  border: 1px solid #D1FAE5;
+  border-radius: 14px;
+  padding: 18px 16px;
+  transition: all .3s;
+}
+.api-card:hover {
+  border-color: #6EE7B7;
+  box-shadow: 0 4px 12px rgba(16,185,129,.08);
+}
+.api-method {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  font-family: 'SF Mono', monospace;
+  margin-bottom: 10px;
+}
+.api-method.get { background: #DBEAFE; color: #1D4ED8; }
+.api-method.post { background: #D1FAE5; color: #047857; }
+.api-path {
+  font-size: 12px;
+  font-family: 'SF Mono', monospace;
+  color: #1e293b;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.api-desc {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.55;
+}
+.api-params {
+  margin-top: 10px;
+  font-size: 10.5px;
+  color: #94A3B8;
+  font-family: 'SF Mono', monospace;
+}
+.prompt-section {
+  background: linear-gradient(135deg, #F0FDFA, #F0F9FF);
+  border-radius: 16px;
+  padding: 24px;
+  border: 1px solid #D1FAE5;
+}
+.prompt-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0d9488;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.prompt-code {
+  background: #fff;
+  border: 1px solid #E2E8F0;
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-family: 'SF Mono', monospace;
+  font-size: 11.5px;
+  color: #334155;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+.prompt-code .kw { color: #7C3AED; font-weight: 600; }
+.prompt-code .str { color: #059669; }
+.prompt-code .cm { color: #94A3B8; font-style: italic; }
+
+/* ========== Compare ========== */
+.s-compare {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+  background: linear-gradient(180deg, #FAFFFE 0%, #F8FAFC 100%);
+}
+.compare-head {
+  text-align: center;
+}
+.compare-head .h-1 { margin-top: 12px; }
+.compare-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.compare-table {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.compare-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1.2fr;
+  border-bottom: 1px solid #F1F5F9;
+  font-size: 13px;
+}
+.compare-row:last-child { border-bottom: none; }
+.compare-row > div {
+  padding: 14px 18px;
+  border-right: 1px solid #F1F5F9;
+  display: flex;
+  align-items: center;
+}
+.compare-row > div:last-child { border-right: none; }
+.compare-header {
+  background: linear-gradient(135deg, #F0FDFA, #F0F9FF);
+  font-weight: 600;
+  color: #0d9488;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.compare-feat {
+  font-weight: 500;
+  color: #1e293b;
+}
+.compare-cell {
+  color: #64748b;
+  justify-content: center !important;
+  text-align: center;
+}
+.compare-cell.yes { color: #059669; font-weight: 600; }
+.compare-cell.no { color: #DC2626; }
+.compare-cell.partial { color: #D97706; }
+.compare-cell.highlight {
+  background: linear-gradient(135deg, #ECFDF5, #E0F2FE);
+  color: #0d9488;
+  font-weight: 600;
+}
+
+/* ========== Roadmap ========== */
+.s-roadmap {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+  background: #fff;
+}
+.roadmap-head {
+  text-align: center;
+}
+.roadmap-head .h-1 { margin-top: 12px; }
+.roadmap-head .lead { margin: 14px auto 0; text-align: center; max-width: 60ch; }
+.roadmap-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  position: relative;
+}
+.roadmap-timeline::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  left: 12%;
+  right: 12%;
+  height: 3px;
+  background: linear-gradient(90deg, #34D399, #38BDF8, #A78BFA, #F472B6);
+  border-radius: 2px;
+}
+.roadmap-phase {
+  text-align: center;
+  position: relative;
+  padding: 0 12px;
+}
+.roadmap-dot {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 4px 12px rgba(16,185,129,.2);
+}
+.roadmap-dot.p1 { background: linear-gradient(135deg, #D1FAE5, #6EE7B7); }
+.roadmap-dot.p2 { background: linear-gradient(135deg, #BAE6FD, #38BDF8); }
+.roadmap-dot.p3 { background: linear-gradient(135deg, #DDD6FE, #A78BFA); }
+.roadmap-dot.p4 { background: linear-gradient(135deg, #FBCFE8, #F472B6); }
+.roadmap-phase h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+.roadmap-time {
+  font-size: 11px;
+  color: #0d9488;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+.roadmap-items {
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.roadmap-item {
+  font-size: 11.5px;
+  color: #64748b;
+  line-height: 1.5;
+  padding-left: 14px;
+  position: relative;
+}
+.roadmap-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+}
+.roadmap-phase:nth-child(2) .roadmap-item::before { background: #38BDF8; }
+.roadmap-phase:nth-child(3) .roadmap-item::before { background: #A78BFA; }
+.roadmap-phase:nth-child(4) .roadmap-item::before { background: #F472B6; }
+</style>
+</head>
+<body>
+<div id="canvas">
+
+  <!-- Chrome -->
+  <div class="chrome-top">
+    <div class="brand">
+      <div class="brand-logo"></div>
+      <span>CRM Insight</span>
+    </div>
+    <span id="pageIndicator">01 / 20</span>
+  </div>
+  <div class="chrome-bottom">
+    <span>Product Walkthrough</span>
+    <span>Aug 2026</span>
+  </div>
+
+  <!-- Nav dots -->
+  <div class="nav-dots" id="navDots"></div>
+
+  <div class="deck" id="deck">
+
+    <!-- ============ Slide 1: Cover ============ -->
+    <section class="slide s-cover active">
+      <div class="dot-pattern"></div>
+      <div class="blob blob-mint" style="width: 380px; height: 380px; top: -80px; right: 120px;"></div>
+      <div class="blob blob-sky" style="width: 280px; height: 280px; bottom: -30px; left: 180px;"></div>
+
+      <div class="cover-body">
+        <div class="cover-left stagger">
+          <span class="kicker">Product Demo · v2.0</span>
+          <div class="cover-title">
+            CRM 商机<br>
+            <span class="grad">结构化分析</span><br>
+            系统
+          </div>
+          <p class="cover-desc">
+            将非结构化销售拜访记录一键转化为 10 维结构化数据、健康度评估、行动计划与行业洞察。
+            每一个字段都能与 AI 深入对话，让商机分析从「一次性报告」变成「可迭代的工作流」。
+          </p>
+          <div class="cover-tags">
+            <span class="cover-tag accent">AI 结构化提取</span>
+            <span class="cover-tag">字段级对话</span>
+            <span class="cover-tag">行动追踪</span>
+            <span class="cover-tag">行业洞察</span>
+          </div>
+        </div>
+        <div class="cover-visual stagger">
+          <div class="mockup-card mockup-1">
+            <div class="mockup-header">
+              <div class="mockup-dot g"></div>
+              <div class="mockup-title">商机健康度</div>
+            </div>
+            <div class="mockup-body">
+              <div style="font-size: 26px; font-weight: 700; color: #0f172a;">75 <span style="font-size: 13px; color: #94a3b8; font-weight: 500;">分</span></div>
+              <div class="mockup-bar"><div class="mockup-bar-fill" style="width: 75%"></div></div>
+              <div style="margin-top: 10px; font-size: 11px; color: #64748b;">阶段：商务谈判 · 3 个风险点</div>
+            </div>
+          </div>
+          <div class="mockup-card mockup-2">
+            <div class="mockup-header">
+              <div class="mockup-dot b"></div>
+              <div class="mockup-title">客户需求标签</div>
+            </div>
+            <div class="mockup-body">
+              <span class="mockup-chip green">混合云方案</span>
+              <span class="mockup-chip blue">GPU算力池</span>
+              <span class="mockup-chip purple">数据安全</span>
+              <span class="mockup-chip green">工业AI质检</span>
+            </div>
+          </div>
+          <div class="mockup-card mockup-3">
+            <div class="mockup-header">
+              <div class="mockup-dot p"></div>
+              <div class="mockup-title">跟进计划</div>
+            </div>
+            <div class="mockup-body">
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <div style="width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #34D399, #10B981); color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700;">1</div>
+                <span style="font-size: 11.5px; font-weight: 600; color: #1e293b;">8/28 商务答辩</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+                <div style="width: 18px; height: 18px; border-radius: 6px; background: linear-gradient(135deg, #6EE7B7, #38BDF8); color: #fff; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700;">2</div>
+                <span style="font-size: 11.5px; font-weight: 600; color: #1e293b;">提交定制方案</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="width: 18px; height: 18px; border-radius: 6px; background: #E2E8F0; color: #94a3b8; font-size: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700;">3</div>
+                <span style="font-size: 11px; color: #64748b;">技术对接会</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cover-meta">
+        <div class="cover-meta-item">
+          <div class="meta-label">Structured Fields</div>
+          <div class="meta-value">10 个维度</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="meta-label">API Endpoints</div>
+          <div class="meta-value">6 个接口</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="meta-label">Analysis Time</div>
+          <div class="meta-value">＜30 秒</div>
+        </div>
+        <div class="cover-meta-item">
+          <div class="meta-label">Dependencies</div>
+          <div class="meta-value">0 依赖</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 2: Agenda ============ -->
+    <section class="slide s-agenda">
+      <div class="agenda-left stagger">
+        <span class="kicker">Table of Contents</span>
+        <h1 class="h-1">目录</h1>
+        <p class="lead">从产品价值到功能演示，从设计理念到技术实现，再到问题与优化，完整呈现这个 Demo 的全貌。</p>
+      </div>
+      <div class="agenda-list stagger">
+        <div class="agenda-item">
+          <span class="idx">01</span>
+          <div>
+            <div class="name">产品概述</div>
+            <div class="en">Product Overview</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">02</span>
+          <div>
+            <div class="name">核心能力 & 深度拆解</div>
+            <div class="en">Core Capabilities · Deep Dive</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">03</span>
+          <div>
+            <div class="name">产品演示 · 5 步 Walkthrough</div>
+            <div class="en">Product Demo · Step by Step</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">04</span>
+          <div>
+            <div class="name">产品解读 & 使用场景</div>
+            <div class="en">Insight · User Value · Use Cases</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">05</span>
+          <div>
+            <div class="name">技术架构 & API 设计</div>
+            <div class="en">Architecture · API · Prompt</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">06</span>
+          <div>
+            <div class="name">问题方案 & 竞品对比</div>
+            <div class="en">Issues · Solutions · Comparison</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">07</span>
+          <div>
+            <div class="name">成果数据</div>
+            <div class="en">Results &amp; Metrics</div>
+          </div>
+        </div>
+        <div class="agenda-item">
+          <span class="idx">08</span>
+          <div>
+            <div class="name">路线图 & 展望</div>
+            <div class="en">Roadmap &amp; Vision</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 3: Product Overview ============ -->
+    <section class="slide s-overview">
+      <div class="overview-left stagger">
+        <span class="kicker">01 / Product Overview</span>
+        <h1 class="h-1">销售拜访记录<br>为什么需要结构化？</h1>
+        <p class="lead">销售团队每天产生大量拜访记录，但信息散落在聊天、邮件、笔记中，难以追踪、复盘和复用。</p>
+        <div class="pain-points">
+          <div class="pain-point">
+            <div class="icon">⚠️</div>
+            <div>
+              <h4>信息碎片化</h4>
+              <p>客户需求、预算、决策链散落在不同地方，无法形成完整商机画像</p>
+            </div>
+          </div>
+          <div class="pain-point">
+            <div class="icon">📊</div>
+            <div>
+              <h4>评估靠经验</h4>
+              <p>商机健康度和赢单概率依赖销售个人判断，缺乏数据化评估标准</p>
+            </div>
+          </div>
+          <div class="pain-point">
+            <div class="icon">🔄</div>
+            <div>
+              <h4>跟进不系统</h4>
+              <p>行动计划散落在待办清单中，缺少优先级和信息缺口的系统梳理</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="overview-right stagger">
+        <div class="solution-stat">
+          <div class="big-num">1 分钟</div>
+          <div class="big-label">从记录到完整商机画像</div>
+          <div class="big-desc">AI 自动提取、评估、规划，让销售把时间花在客户身上，而不是整理笔记上。</div>
+        </div>
+        <div class="solution-list">
+          <div class="solution-list-item"><span class="check">✓</span> 自动提取 10 个维度结构化信息</div>
+          <div class="solution-list-item"><span class="check">✓</span> AI 评估商机健康度与赢单概率</div>
+          <div class="solution-list-item"><span class="check">✓</span> 生成优先级行动项和信息缺口</div>
+          <div class="solution-list-item"><span class="check">✓</span> 每个字段可与 AI 深入对话</div>
+          <div class="solution-list-item"><span class="check">✓</span> 行业动态 + 竞争格局洞察</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 4: Core Features ============ -->
+    <section class="slide s-features">
+      <div class="features-head stagger">
+        <span class="kicker">02 / Core Capabilities</span>
+        <h1 class="h-1">五大核心能力</h1>
+        <p class="lead">从信息提取到深度分析，从行动规划到持续对话，覆盖商机管理全链路。</p>
+      </div>
+      <div class="features-grid stagger">
+        <div class="feature-card">
+          <div class="feature-icon g1">📋</div>
+          <h3>结构化提取</h3>
+          <p>自动提取客户、需求、预算等10个维度，标注事实/推断/未确认</p>
+          <div class="feature-badge">10 Fields</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon g2">📈</div>
+          <h3>健康度评估</h3>
+          <p>基于销售阶段模型自动打分，识别风险信号，预测赢单概率</p>
+          <div class="feature-badge">AI Scored</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon g3">🎯</div>
+          <h3>行动计划</h3>
+          <p>优先级排序的行动项 + 信息缺口 + 整体策略，附时间线和流程图</p>
+          <div class="feature-badge">Actionable</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon g4">💬</div>
+          <h3>字段级对话</h3>
+          <p>每个字段都可与 AI 深入对话，智能建议一键应用到分析结果</p>
+          <div class="feature-badge">Interactive</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon g5">🔍</div>
+          <h3>深度分析</h3>
+          <p>赢单概率仪表盘 + 行业洞察 + 新闻动态，全局视角辅助决策</p>
+          <div class="feature-badge">Insightful</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 5: Feature Detail ============ -->
+    <section class="slide s-feature-detail">
+      <div class="fd-left stagger">
+        <span class="kicker">03 / Feature Deep Dive</span>
+        <h1 class="h-1">核心能力<br>深度拆解</h1>
+        <p class="lead">五大能力不是孤立模块，而是形成「提取→评估→规划→对话→洞察」的完整闭环，每一步都为下一步提供高质量输入。</p>
+        <div class="fd-badges">
+          <span class="fd-badge">10维结构化</span>
+          <span class="fd-badge">多模型协同</span>
+          <span class="fd-badge">字段级RAG</span>
+          <span class="fd-badge">本地持久化</span>
+        </div>
+      </div>
+      <div class="fd-right stagger">
+        <div class="fd-card">
+          <div class="fd-card-icon">🧠</div>
+          <h4>多模型协同提取</h4>
+          <p>主模型负责整体结构，辅助模型专门处理金额、日期等关键数值，双校验机制确保准确率 &gt; 95%</p>
+        </div>
+        <div class="fd-card blue">
+          <div class="fd-card-icon">🎯</div>
+          <h4>置信度标注</h4>
+          <p>每个字段都标注「事实/推断/未确认」三级置信度，并附原始依据，让销售一眼看出信息质量</p>
+        </div>
+        <div class="fd-card purple">
+          <div class="fd-card-icon">⚡</div>
+          <h4>流式输出体验</h4>
+          <p>分析结果逐字段流式呈现，3秒内可见首个结果，10秒完成全量分析，无需漫长等待</p>
+        </div>
+        <div class="fd-card amber">
+          <div class="fd-card-icon">🔗</div>
+          <h4>字段级双向联动</h4>
+          <p>修改任一字段自动触发相关字段重算，例如调整预算后自动更新优先级和行动建议</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 6: Demo Step 1 - Input ============ -->
+    <section class="slide s-demo">
+      <div class="demo-left stagger">
+        <span class="step-badge">Step 01 / 05 · 输入</span>
+        <h1 class="h-1">输入拜访记录<br>与基本信息</h1>
+        <p class="lead">在左侧输入区填写我方/对方公司信息，粘贴拜访记录文本，或直接拖拽图片进行 OCR 识别。</p>
+        <div class="demo-points">
+          <div class="demo-point">
+            <span class="num">1</span>
+            <div class="text">
+              <h4>填写双方公司信息</h4>
+              <p>我方公司+产品线，对方公司+业务领域，帮助 AI 精准定位分析语境</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">2</span>
+            <div class="text">
+              <h4>粘贴或上传拜访记录</h4>
+              <p>支持纯文本输入，也支持图片拖拽上传自动 OCR 识别提取文字</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">3</span>
+            <div class="text">
+              <h4>一键开始结构化分析</h4>
+              <p>点击按钮后 AI 在 30 秒内完成全部提取、评估和规划工作</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right stagger">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">crm-insight.local · 商机分析</div>
+          </div>
+          <div class="browser-content">
+            <div class="demo-input-sidebar">
+              <div class="demo-section-label">我方信息</div>
+              <div class="demo-input-field">阿里云</div>
+              <div class="demo-input-field">云计算 + AI 基础设施</div>
+              <div class="demo-section-label">对方信息</div>
+              <div class="demo-input-field">瑞景制造集团</div>
+              <div class="demo-input-field">智能制造 / 工业互联网</div>
+              <div class="demo-section-label">拜访记录</div>
+              <div class="demo-textarea">8/20 拜访瑞景制造集团
+对接人：CIO 李总 + 技术部王工
+需求：混合云方案、GPU算力池
+预算：300-500万/年
+竞品：华为云、腾讯云在跟
+下一步：8/28 商务答辩+报价</div>
+              <div class="demo-sample-btns">
+                <span class="demo-sample-btn">样例 1</span>
+                <span class="demo-sample-btn">样例 2</span>
+                <span class="demo-sample-btn">样例 3</span>
+              </div>
+              <div class="demo-btn">→ 开始结构化分析</div>
+            </div>
+            <div class="demo-result-area" style="display: flex; align-items: center; justify-content: center; flex:1;">
+              <div style="text-align: center; color: #94A3B8;">
+                <div style="font-size: 44px; margin-bottom: 12px;">📝</div>
+                <div style="font-size: 13px; font-weight: 500;">输入拜访记录，开始分析</div>
+                <div style="font-size: 11px; margin-top: 6px;">支持文本粘贴和图片 OCR 识别</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 6: Demo Step 2 - Analysis Result ============ -->
+    <section class="slide s-demo">
+      <div class="demo-left stagger">
+        <span class="step-badge">Step 02 / 05 · 提取</span>
+        <h1 class="h-1">一键生成<br>结构化分析结果</h1>
+        <p class="lead">AI 自动提取 10 个维度的结构化信息，评估商机健康度和当前销售阶段，每条信息标注可信度。</p>
+        <div class="demo-points">
+          <div class="demo-point">
+            <span class="num">1</span>
+            <div class="text">
+              <h4>10 维结构化提取</h4>
+              <p>客户名称、联系人、需求、预算、竞品... 全面覆盖商机关键信息</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">2</span>
+            <div class="text">
+              <h4>健康度打分</h4>
+              <p>基于销售阶段模型，AI 自动评估健康度分数和风险信号</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">3</span>
+            <div class="text">
+              <h4>信息可信度标注</h4>
+              <p>每条信息标注「事实 / 推断 / 未确认」，帮助销售判断可靠性</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right stagger">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">crm-insight.local · 分析结果</div>
+          </div>
+          <div class="browser-content">
+            <div class="demo-result-area">
+              <div class="demo-customer-banner">
+                <div class="demo-customer-name">瑞景制造集团</div>
+                <div class="demo-customer-sub">智能制造 · 工业互联网 · 商务谈判阶段</div>
+              </div>
+              <div class="demo-health-row">
+                <div class="demo-health-ring">
+                  <svg viewBox="0 0 52 52">
+                    <circle cx="26" cy="26" r="20" fill="none" stroke="#E2E8F0" stroke-width="5"/>
+                    <circle cx="26" cy="26" r="20" fill="none" stroke="url(#grad1)" stroke-width="5"
+                      stroke-dasharray="126" stroke-dashoffset="31" stroke-linecap="round" transform="rotate(-90 26 26)"/>
+                    <defs><linearGradient id="grad1"><stop offset="0%" stop-color="#34D399"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient></defs>
+                  </svg>
+                  <span>75</span>
+                </div>
+                <div class="demo-health-info">
+                  <div class="demo-health-stage">商机健康度 · 良好</div>
+                  <div class="demo-health-desc">事实 6 项 · 推断 3 项 · 未确认 1 项</div>
+                </div>
+              </div>
+              <div class="demo-field-grid">
+                <div class="demo-field-card">
+                  <div class="demo-field-label">客户需求 <span class="demo-field-type type-fact">事实</span></div>
+                  <div class="demo-field-value">混合云 + GPU算力池</div>
+                </div>
+                <div class="demo-field-card">
+                  <div class="demo-field-label">预算规模 <span class="demo-field-type type-fact">事实</span></div>
+                  <div class="demo-field-value">300-500万/年</div>
+                </div>
+                <div class="demo-field-card">
+                  <div class="demo-field-label">竞争对手 <span class="demo-field-type type-fact">事实</span></div>
+                  <div class="demo-field-value">华为云、腾讯云</div>
+                </div>
+                <div class="demo-field-card">
+                  <div class="demo-field-label">决策链 <span class="demo-field-type type-infer">推断</span></div>
+                  <div class="demo-field-value">CIO 牵头，CTO 技术评估</div>
+                </div>
+              </div>
+              <div style="margin-top: 10px;">
+                <div class="flow-steps">
+                  <div class="flow-step done">初步接触</div>
+                  <div class="flow-step done">需求确认</div>
+                  <div class="flow-step done">方案提交</div>
+                  <div class="flow-step active">商务谈判</div>
+                  <div class="flow-step">合同签订</div>
+                  <div class="flow-step">交付实施</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 7: Demo Step 3 - Action Plan ============ -->
+    <section class="slide s-demo">
+      <div class="demo-left stagger">
+        <span class="step-badge">Step 03 / 05 · 规划</span>
+        <h1 class="h-1">行动计划<br>与跟进建议</h1>
+        <p class="lead">AI 生成优先级排序的行动时间线、信息缺口清单和整体策略指导，销售流程图清晰定位进展。</p>
+        <div class="demo-points">
+          <div class="demo-point">
+            <span class="num">1</span>
+            <div class="text">
+              <h4>行动时间线</h4>
+              <p>按优先级排序，每项含负责人、截止时间和行动原因说明</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">2</span>
+            <div class="text">
+              <h4>信息缺口识别</h4>
+              <p>自动列出需要进一步确认的信息点，指导下一步沟通方向</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">3</span>
+            <div class="text">
+              <h4>整体策略指导</h4>
+              <p>基于商机状态给出竞争策略和推进建议，可勾选追踪进度</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right stagger">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">crm-insight.local · 跟进建议</div>
+          </div>
+          <div class="browser-content">
+            <div class="demo-result-area" style="width: 100%;">
+              <div class="demo-timeline-card">
+                <div class="demo-card-title">
+                  行动计划 · 3 项
+                  <span class="chat-btn">AI 对话</span>
+                </div>
+                <div class="demo-timeline-item">
+                  <div class="demo-timeline-num">1</div>
+                  <div class="demo-timeline-body">
+                    <div class="demo-timeline-title">准备商务答辩材料</div>
+                    <div class="demo-timeline-meta">负责人：张总 · 截止：8/26 · 🔴 高优</div>
+                  </div>
+                </div>
+                <div class="demo-timeline-item">
+                  <div class="demo-timeline-num">2</div>
+                  <div class="demo-timeline-body">
+                    <div class="demo-timeline-title">提交定制化方案报价</div>
+                    <div class="demo-timeline-meta">负责人：李工 · 截止：8/27 · 🟡 中优</div>
+                  </div>
+                </div>
+                <div class="demo-timeline-item">
+                  <div class="demo-timeline-num">3</div>
+                  <div class="demo-timeline-body">
+                    <div class="demo-timeline-title">8/28 商务答辩</div>
+                    <div class="demo-timeline-meta">负责人：张总 + 李工 · 截止：8/28</div>
+                  </div>
+                </div>
+              </div>
+              <div class="demo-timeline-card">
+                <div class="demo-card-title">信息缺口 · 3 项待确认</div>
+                <div style="font-size: 11px; color: #D97706; line-height: 2;">
+                  • 最终决策人是谁？预算审批流程如何？<br>
+                  • 竞品当前报价水平和优劣势？<br>
+                  • GPU 集群具体规模和配置需求细节？
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 8: Demo Step 4 - Field Chat ============ -->
+    <section class="slide s-demo">
+      <div class="demo-left stagger">
+        <span class="step-badge">Step 04 / 05 · 对话</span>
+        <h1 class="h-1">字段级<br>AI 深度对话</h1>
+        <p class="lead">每个字段卡片都有「与 AI 对话」按钮，可针对该字段深入分析、补充信息，AI 建议可一键应用到结果中。</p>
+        <div class="demo-points">
+          <div class="demo-point">
+            <span class="num">1</span>
+            <div class="text">
+              <h4>上下文感知对话</h4>
+              <p>AI 自动带入字段当前内容和整体商机背景，对话有针对性</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">2</span>
+            <div class="text">
+              <h4>智能建议生成</h4>
+              <p>每次对话结束 AI 自动生成 3 条可执行建议供快速选择</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">3</span>
+            <div class="text">
+              <h4>一键应用建议</h4>
+              <p>点击「应用建议」自动合并到字段内容，保留原文 + 新增补充</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right stagger">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">crm-insight.local · 字段对话</div>
+          </div>
+          <div class="browser-content" style="padding: 18px; background: #F8FAFC;">
+            <div class="demo-chat-mockup">
+              <div class="demo-chat-header">
+                <div>
+                  <div class="demo-chat-ctx">💬 客户需求 · AI 深度对话</div>
+                  <div class="demo-chat-ctx-sub">上下文：混合云方案、GPU算力池、工业AI质检</div>
+                </div>
+                <div style="font-size: 10px; color: #10B981; font-weight: 600;">● AI 在线</div>
+              </div>
+              <div class="demo-chat-body">
+                <div class="demo-msg user">帮我深入分析这个需求背后的业务痛点</div>
+                <div class="demo-msg ai">
+                  好的，从需求来看有两个关键业务痛点：<br><br>
+                  <b>1. 算力瓶颈</b> — 工业AI质检和仿真对GPU算力需求大，自建成本高、扩容慢<br><br>
+                  <b>2. 数据安全顾虑</b> — 制造企业核心生产数据上云有合规和安全担忧<br><br>
+                  混合云正好对应这两个痛点：敏感数据留本地，弹性算力上云。
+                </div>
+                <div class="demo-suggestions">
+                  <span class="demo-sug-btn">+ 补充痛点分析</span>
+                  <span class="demo-sug-btn">+ 增加竞争优势</span>
+                  <span class="demo-sug-btn">生成销售话术</span>
+                </div>
+              </div>
+              <div class="demo-chat-input">
+                <div class="demo-chat-input-box">输入你的问题，继续深入探讨...</div>
+                <div class="demo-chat-send">→</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 9: Demo Step 5 - Deep Analysis ============ -->
+    <section class="slide s-demo">
+      <div class="demo-left stagger">
+        <span class="step-badge">Step 05 / 05 · 洞察</span>
+        <h1 class="h-1">商机深度分析<br>与行业洞察</h1>
+        <p class="lead">一键生成完整的商机分析报告，包含赢单概率评估、关键洞察和整体策略，行业板块同步展示动态趋势和新闻。</p>
+        <div class="demo-points">
+          <div class="demo-point">
+            <span class="num">1</span>
+            <div class="text">
+              <h4>赢单概率仪表盘</h4>
+              <p>SVG 圆环可视化，按概率分色（绿/橙/红），附策略建议文案</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">2</span>
+            <div class="text">
+              <h4>行业洞察 + 新闻</h4>
+              <p>深度趋势分析 + 行业动态新闻，知己知彼，辅助决策</p>
+            </div>
+          </div>
+          <div class="demo-point">
+            <span class="num">3</span>
+            <div class="text">
+              <h4>数据自动保存</h4>
+              <p>所有分析结果自动存本地，刷新不丢失，可随时重新生成</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right stagger">
+        <div class="browser-mockup">
+          <div class="browser-bar">
+            <div class="browser-dots"><span></span><span></span><span></span></div>
+            <div class="browser-url">crm-insight.local · 深度分析</div>
+          </div>
+          <div class="browser-content">
+            <div class="demo-result-area" style="width: 100%;">
+              <div style="background: linear-gradient(135deg, #F0FDF4, #EFF6FF); border-radius: 12px; padding: 16px; margin-bottom: 10px; display: flex; align-items: center; gap: 16px;">
+                <div style="width: 60px; height: 60px; flex-shrink: 0; position: relative;">
+                  <svg viewBox="0 0 60 60" width="60" height="60">
+                    <circle cx="30" cy="30" r="24" fill="none" stroke="#D1FAE5" stroke-width="6"/>
+                    <circle cx="30" cy="30" r="24" fill="none" stroke="#F59E0B" stroke-width="6"
+                      stroke-dasharray="151" stroke-dashoffset="75" stroke-linecap="round" transform="rotate(-90 30 30)"/>
+                  </svg>
+                  <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 14px; font-weight: 700; color: #D97706;">50%</div>
+                </div>
+                <div>
+                  <div style="font-size: 13px; font-weight: 700; color: #0f172a;">AI 评估赢单概率 · 中等</div>
+                  <div style="font-size: 11px; color: #64748b; margin-top: 4px; line-height: 1.5;">需加强竞争差异化，补齐信息缺口，明确决策链</div>
+                </div>
+              </div>
+              <div class="demo-deep-card">
+                <div style="font-size: 12px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">🔍 关键洞察</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span style="font-size: 10.5px; padding: 4px 10px; background: #ECFDF5; color: #059669; border-radius: 6px; font-weight: 500;">✓ 预算明确</span>
+                  <span style="font-size: 10.5px; padding: 4px 10px; background: #FEF3C7; color: #92400E; border-radius: 6px; font-weight: 500;">⚠ 竞争激烈</span>
+                  <span style="font-size: 10.5px; padding: 4px 10px; background: #FEE2E2; color: #991B1B; border-radius: 6px; font-weight: 500;">✗ 决策链不明</span>
+                  <span style="font-size: 10.5px; padding: 4px 10px; background: #ECFDF5; color: #059669; border-radius: 6px; font-weight: 500;">✓ 需求清晰</span>
+                </div>
+              </div>
+              <div class="demo-deep-card">
+                <div style="font-size: 12px; font-weight: 600; color: #1e293b; margin-bottom: 8px;">📰 行业动态</div>
+                <div style="font-size: 11px; color: #64748b; line-height: 2;">
+                  • 工业互联网市场增速达 23.5%，政策持续加码<br>
+                  • 制造企业 AI 质检渗透率快速提升至 18%<br>
+                  • 混合云已成为制造行业首选云架构
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 10: Product Insight - Design Philosophy ============ -->
+    <section class="slide s-insight">
+      <div class="insight-left stagger">
+        <span class="kicker">04 / Product Insight</span>
+        <h1 class="h-1">产品解读：<br>设计理念</h1>
+        <p class="lead">从「一次性分析工具」到「可迭代的工作流」，这个产品的设计背后有三个核心理念。</p>
+      </div>
+      <div class="insight-right stagger">
+        <div class="insight-card">
+          <div class="insight-icon a">🎯</div>
+          <div>
+            <h3>结构化优先，对话做深</h3>
+            <p>先通过结构化提取建立全局视图，再通过字段级对话逐个深入。既有全貌，又有细节，层层递进。</p>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon b">🔄</div>
+          <div>
+            <h3>从展示到使用，可交互即价值</h3>
+            <p>行动计划可以勾选完成，分析结果可以对话修改，数据可以持久保存。让 AI 输出真正成为可用的工具。</p>
+          </div>
+        </div>
+        <div class="insight-card">
+          <div class="insight-icon c">🧩</div>
+          <div>
+            <h3>零依赖单文件，即开即用</h3>
+            <p>前端纯 HTML + 后端 Python 标准库，不需要 npm install，不需要构建步骤，一条命令就能跑起来。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 11: User Value ============ -->
+    <section class="slide s-value">
+      <div class="value-head stagger">
+        <span class="kicker">04 / Product Insight</span>
+        <h1 class="h-1">用户价值：三类角色，三重提升</h1>
+        <p class="lead">无论是一线销售、销售管理者还是运营团队，都能从结构化分析中获得明确的效率提升。</p>
+      </div>
+      <div class="value-grid stagger">
+        <div class="value-card">
+          <div class="value-num">70<span class="value-unit">%</span></div>
+          <div class="value-title">一线销售</div>
+          <div class="value-desc">节省整理笔记和撰写报告的时间，把精力放在客户沟通上。</div>
+          <div class="value-highlights">
+            <div class="value-hl">自动生成拜访纪要</div>
+            <div class="value-hl">智能推荐跟进策略</div>
+            <div class="value-hl">字段级深度答疑</div>
+          </div>
+        </div>
+        <div class="value-card mid">
+          <div class="value-num">3x<span class="value-unit">倍</span></div>
+          <div class="value-title">销售管理者</div>
+          <div class="value-desc">快速掌握团队商机全貌，数据化评估健康度，精准指导资源分配。</div>
+          <div class="value-highlights">
+            <div class="value-hl">全局商机健康度视图</div>
+            <div class="value-hl">风险商机自动预警</div>
+            <div class="value-hl">团队效率可量化</div>
+          </div>
+        </div>
+        <div class="value-card right">
+          <div class="value-num">100<span class="value-unit">%</span></div>
+          <div class="value-title">运营/赋能团队</div>
+          <div class="value-desc">所有拜访数据结构化沉淀，可复盘、可复用、可训练，形成组织知识资产。</div>
+          <div class="value-highlights">
+            <div class="value-hl">销售经验数字化沉淀</div>
+            <div class="value-hl">最佳实践快速复制</div>
+            <div class="value-hl">培训素材自动生成</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 12: Scenarios ============ -->
+    <section class="slide s-scenarios">
+      <div class="scenarios-head stagger">
+        <span class="kicker">04-2 / Use Cases</span>
+        <h1 class="h-1">三大典型使用场景</h1>
+        <p class="lead">从日常拜访复盘到大型商机攻坚，从个人提效到团队协同，覆盖销售工作全周期。</p>
+      </div>
+      <div class="scenarios-grid stagger">
+        <div class="scenario-card">
+          <span class="scenario-tag">场景一 · 日常拜访</span>
+          <h3>销售拜访复盘</h3>
+          <p class="scenario-desc">拜访结束后 5 分钟内完成结构化复盘，告别"凭记忆写周报"的低效模式。</p>
+          <div class="scenario-list">
+            <div class="scenario-item">地铁上语音转文字 → 粘贴即分析</div>
+            <div class="scenario-item">自动生成周报复用素材</div>
+            <div class="scenario-item">历史记录可搜索可对比</div>
+            <div class="scenario-item">新人快速掌握客户全貌</div>
+          </div>
+        </div>
+        <div class="scenario-card">
+          <span class="scenario-tag">场景二 · 重点攻坚</span>
+          <h3>大型商机推进</h3>
+          <p class="scenario-desc">百万级以上重点商机，多轮沟通后信息杂乱？用结构化分析理清推进脉络。</p>
+          <div class="scenario-list">
+            <div class="scenario-item">多次拜访记录合并分析</div>
+            <div class="scenario-item">决策链关系图谱梳理</div>
+            <div class="scenario-item">关键信息缺口自动识别</div>
+            <div class="scenario-item">赢单概率实时追踪</div>
+          </div>
+        </div>
+        <div class="scenario-card">
+          <span class="scenario-tag">场景三 · 团队管理</span>
+          <h3>销售团队赋能</h3>
+          <p class="scenario-desc">管理者不再依赖一对一沟通了解商机状态，数据化驱动团队能力提升。</p>
+          <div class="scenario-list">
+            <div class="scenario-item">商机健康度批量巡检</div>
+            <div class="scenario-item">高风险商机智能预警</div>
+            <div class="scenario-item">优秀案例自动提炼入库</div>
+            <div class="scenario-item">新人培训案例化教学</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 13: Architecture ============ -->
+    <section class="slide s-arch">
+      <div class="arch-head stagger">
+        <span class="kicker">05 / Architecture</span>
+        <h1 class="h-1">技术架构：三层分离，各司其职</h1>
+        <p class="lead">前端负责展示与交互，后端负责 API 编排与数据处理，AI 层负责智能分析。每一层都可以独立替换和升级。</p>
+      </div>
+      <div class="arch-diagram stagger">
+        <div class="arch-row">
+          <div class="arch-row-label">Frontend</div>
+          <div class="arch-nodes cols-4">
+            <div class="arch-node primary">
+              <div class="name">HTML 单页应用</div>
+              <div class="sub">纯原生 JS，零框架依赖</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">OCR 识别</div>
+              <div class="sub">Tesseract.js 本地识别</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">SVG 可视化</div>
+              <div class="sub">图表 + 流程图 + 仪表盘</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">localStorage</div>
+              <div class="sub">数据本地持久化</div>
+            </div>
+          </div>
+        </div>
+        <div class="arch-arrow">▲ ▼</div>
+        <div class="arch-row">
+          <div class="arch-row-label">Server</div>
+          <div class="arch-nodes cols-3">
+            <div class="arch-node primary">
+              <div class="name">Python HTTP Server</div>
+              <div class="sub">标准库实现，零第三方依赖</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">6 REST API</div>
+              <div class="sub">分析/对话/OCR/状态/配置/测试</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">JSON Schema</div>
+              <div class="sub">结构化输出约束与校验</div>
+            </div>
+          </div>
+        </div>
+        <div class="arch-arrow">▲ ▼</div>
+        <div class="arch-row">
+          <div class="arch-row-label">AI Layer</div>
+          <div class="arch-nodes cols-3">
+            <div class="arch-node primary">
+              <div class="name">LLM API</div>
+              <div class="sub">大语言模型统一接入层</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">结构化 Prompt</div>
+              <div class="sub">10 字段提取 + 跟进建议生成</div>
+            </div>
+            <div class="arch-node">
+              <div class="name">多角色 Prompt</div>
+              <div class="sub">分析/对话/深度分析三角色</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 14: API & Prompt ============ -->
+    <section class="slide s-api">
+      <div class="api-head stagger">
+        <span class="kicker">05-2 / Tech Detail</span>
+        <h1 class="h-1">API 接口与 Prompt 设计</h1>
+        <p class="lead">前后端完全分离的 RESTful 架构，核心 Prompt 采用角色-任务-输出三层结构，确保输出稳定可控。</p>
+      </div>
+      <div class="api-grid stagger">
+        <div class="api-card">
+          <span class="api-method post">POST</span>
+          <div class="api-path">/api/analyze</div>
+          <div class="api-desc">提交拜访记录文本，返回10维结构化分析结果与健康度评分。</div>
+          <div class="api-params">text, company, contact</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method post">POST</span>
+          <div class="api-path">/api/chat</div>
+          <div class="api-desc">针对指定字段发起对话，携带上下文返回精准解答与建议。</div>
+          <div class="api-params">fieldId, message, context</div>
+        </div>
+        <div class="api-card">
+          <span class="api-method get">GET</span>
+          <div class="api-path">/api/insights</div>
+          <div class="api-desc">获取行业动态与新闻洞察，支持按公司名和行业定向检索。</div>
+          <div class="api-params">company, industry, limit</div>
+        </div>
+      </div>
+      <div class="prompt-section stagger">
+        <div class="prompt-title">🧩 核心 Prompt 结构设计</div>
+        <div class="prompt-code"><span class="cm"># 角色设定</span>
+<span class="kw">你是一位资深销售分析师</span>，拥有 10 年 B2B 销售经验，擅长从拜访记录中提取关键信息并给出专业建议。
+
+<span class="cm"># 任务目标</span>
+分析用户提供的销售拜访记录，按照 <span class="str">「10 维结构化字段」</span> 输出分析结果，每个字段标注置信度等级和依据。
+
+<span class="cm"># 输出规范</span>
+1. 严格按照 JSON 格式输出，字段名和类型必须与 schema 完全一致
+2. 每个字段包含 <span class="str">value / confidence / evidence</span> 三个子字段
+3. 无法确认的字段填 <span class="kw">null</span>，不要编造信息
+4. 健康度评分基于 <span class="str">MEDDIC 销售方法论</span>，给出 0-100 分及理由</div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 15: Issues & Solutions ============ -->
+    <section class="slide s-issues">
+      <div class="issues-head stagger">
+        <span class="kicker">06 / Issues &amp; Solutions</span>
+        <h1 class="h-1">发现的问题与解决方案</h1>
+        <p class="lead">在迭代过程中发现了 5 个核心问题，全部修复并通过端到端测试验证。</p>
+      </div>
+      <div class="issues-table stagger">
+        <div class="issue-row issue-header">
+          <div>问题</div>
+          <div>改进前</div>
+          <div>改进后</div>
+          <div>解决方案</div>
+        </div>
+        <div class="issue-row">
+          <div class="issue-dim">行业洞察丢失</div>
+          <div class="issue-before"><span class="badge-x">✗</span> AI 生成但未展示</div>
+          <div class="issue-after"><span class="badge-check">✓</span> 新增洞察卡片展示</div>
+          <div class="issue-desc">后端已生成 industryInsights 字段，前端缺少对应渲染函数和 DOM 结构</div>
+        </div>
+        <div class="issue-row">
+          <div class="issue-dim">数据不可持久</div>
+          <div class="issue-before"><span class="badge-x">✗</span> 刷新即全部丢失</div>
+          <div class="issue-after"><span class="badge-check">✓</span> localStorage 自动保存</div>
+          <div class="issue-desc">分析结果、对话记录、行动完成状态全部本地持久化，刷新自动恢复</div>
+        </div>
+        <div class="issue-row">
+          <div class="issue-dim">行动不可追踪</div>
+          <div class="issue-before"><span class="badge-x">✗</span> 纯文字列表展示</div>
+          <div class="issue-after"><span class="badge-check">✓</span> 勾选框 + 进度条</div>
+          <div class="issue-desc">行动项可勾选完成，顶部进度条实时显示完成百分比，状态持久保存</div>
+        </div>
+        <div class="issue-row">
+          <div class="issue-dim">深度分析 Bug</div>
+          <div class="issue-before"><span class="badge-x">✗</span> 公司信息传不到 AI</div>
+          <div class="issue-after"><span class="badge-check">✓</span> 从结果对象读取</div>
+          <div class="issue-desc">元素 ID 拼写错误，改为从 currentResult 读取，更健壮可靠</div>
+        </div>
+        <div class="issue-row">
+          <div class="issue-dim">赢单概率展示弱</div>
+          <div class="issue-before"><span class="badge-x">✗</span> 仅文字标签展示</div>
+          <div class="issue-after"><span class="badge-check">✓</span> SVG 圆环仪表盘</div>
+          <div class="issue-desc">按概率分色（绿/橙/红），可视化呈现，附带策略建议文案</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 16: Competitive Comparison ============ -->
+    <section class="slide s-compare">
+      <div class="compare-head stagger">
+        <span class="kicker">06-2 / Competition</span>
+        <h1 class="h-1">竞品对比：差异化优势</h1>
+        <p class="lead">相比通用 AI 笔记和传统 CRM，我们聚焦「商机结构化分析」这一核心场景，做到更专业、更深度、更可交互。</p>
+      </div>
+      <div class="compare-table stagger">
+        <div class="compare-row compare-header">
+          <div>对比维度</div>
+          <div>通用 AI 笔记</div>
+          <div>传统 CRM</div>
+          <div>CRM Insight</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">结构化提取</div>
+          <div class="compare-cell partial">通用模板</div>
+          <div class="compare-cell no">需手动录入</div>
+          <div class="compare-cell highlight">10维销售专属</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">健康度评估</div>
+          <div class="compare-cell no">无</div>
+          <div class="compare-cell partial">简单阶段</div>
+          <div class="compare-cell highlight">MEDDIC 方法论</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">字段级对话</div>
+          <div class="compare-cell partial">全文对话</div>
+          <div class="compare-cell no">无</div>
+          <div class="compare-cell highlight">精准字段定位</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">行动计划</div>
+          <div class="compare-cell partial">泛泛建议</div>
+          <div class="compare-cell no">无</div>
+          <div class="compare-cell highlight">优先级+时间线</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">行业洞察</div>
+          <div class="compare-cell no">无</div>
+          <div class="compare-cell partial">需外接</div>
+          <div class="compare-cell highlight">内置实时检索</div>
+        </div>
+        <div class="compare-row">
+          <div class="compare-feat">上手成本</div>
+          <div class="compare-cell">低</div>
+          <div class="compare-cell">高（培训）</div>
+          <div class="compare-cell highlight">极低（即用）</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 17: Results ============ -->
+    <section class="slide s-results">
+      <div class="results-head stagger">
+        <span class="kicker">07 / Results</span>
+        <h1 class="h-1">改进成果与数据</h1>
+        <p class="lead">5 项改进 + 全链路测试验证，产品完成度和体验大幅提升。</p>
+      </div>
+      <div class="results-metrics stagger">
+        <div class="result-metric">
+          <div class="val">3</div>
+          <div class="lbl">Bug 修复</div>
+        </div>
+        <div class="result-metric">
+          <div class="val">2+</div>
+          <div class="lbl">功能增强</div>
+        </div>
+        <div class="result-metric">
+          <div class="val">6/6</div>
+          <div class="lbl">API 正常</div>
+        </div>
+        <div class="result-metric">
+          <div class="val">10</div>
+          <div class="lbl">字段完整</div>
+        </div>
+        <div class="result-metric">
+          <div class="val">100%</div>
+          <div class="lbl">测试通过率</div>
+        </div>
+      </div>
+      <div class="results-body stagger">
+        <div class="results-chart">
+          <div class="results-chart-title">改进前后功能覆盖对比</div>
+          <svg viewBox="0 0 500 200" preserveAspectRatio="xMidYMid meet">
+            <line x1="60" y1="20" x2="60" y2="170" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="60" y1="170" x2="490" y2="170" stroke="#E2E8F0" stroke-width="1"/>
+            <line x1="60" y1="132" x2="490" y2="132" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="60" y1="95" x2="490" y2="95" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="60" y1="57" x2="490" y2="57" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+            <line x1="60" y1="20" x2="490" y2="20" stroke="#F1F5F9" stroke-width="1" stroke-dasharray="4 4"/>
+            <text x="55" y="174" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">0</text>
+            <text x="55" y="136" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">25</text>
+            <text x="55" y="98" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">50</text>
+            <text x="55" y="61" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">75</text>
+            <text x="55" y="24" text-anchor="end" fill="#94A3B8" font-size="10" font-family="monospace">100</text>
+            <rect x="80" y="32" width="28" height="138" fill="#E2E8F0" rx="3"/>
+            <rect x="118" y="20" width="28" height="150" fill="url(#barGrad)" rx="3"/>
+            <text x="113" y="188" text-anchor="middle" fill="#64748b" font-size="10">结构化提取</text>
+            <rect x="175" y="170" width="28" height="0" fill="#E2E8F0" rx="3"/>
+            <rect x="213" y="28" width="28" height="142" fill="url(#barGrad)" rx="3"/>
+            <text x="208" y="188" text-anchor="middle" fill="#64748b" font-size="10">行业洞察</text>
+            <rect x="270" y="125" width="28" height="45" fill="#E2E8F0" rx="3"/>
+            <rect x="308" y="22" width="28" height="148" fill="url(#barGrad)" rx="3"/>
+            <text x="303" y="188" text-anchor="middle" fill="#64748b" font-size="10">行动追踪</text>
+            <rect x="365" y="170" width="28" height="0" fill="#E2E8F0" rx="3"/>
+            <rect x="403" y="20" width="28" height="150" fill="url(#barGrad)" rx="3"/>
+            <text x="398" y="188" text-anchor="middle" fill="#64748b" font-size="10">数据持久化</text>
+            <rect x="450" y="90" width="28" height="80" fill="#E2E8F0" rx="3"/>
+            <rect x="488" y="24" width="28" height="146" fill="url(#barGrad)" rx="3"/>
+            <text x="478" y="188" text-anchor="middle" fill="#64748b" font-size="10">概率可视化</text>
+            <rect x="320" y="-2" width="10" height="10" fill="#E2E8F0" rx="2"/>
+            <text x="335" y="7" fill="#94A3B8" font-size="10">改进前</text>
+            <rect x="390" y="-2" width="10" height="10" fill="url(#barGrad)" rx="2"/>
+            <text x="405" y="7" fill="#94A3B8" font-size="10">改进后</text>
+            <defs>
+              <linearGradient id="barGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#34D399"/>
+                <stop offset="100%" stop-color="#38BDF8"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="results-highlights">
+          <div class="result-item">
+            <div class="result-dot">1</div>
+            <div>
+              <div class="result-h">行业洞察模块上线</div>
+              <div class="result-d">新增 industryInsights 渲染卡片，渐变背景 + 左侧绿色强调线</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-dot">2</div>
+            <div>
+              <div class="result-h">行动完成度追踪</div>
+              <div class="result-d">勾选框 + 进度条 + 完成状态持久化到 localStorage</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-dot">3</div>
+            <div>
+              <div class="result-h">赢单概率仪表盘</div>
+              <div class="result-d">SVG 圆环可视化，按概率分色（绿/橙/红）+ 策略建议</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-dot">4</div>
+            <div>
+              <div class="result-h">数据自动恢复</div>
+              <div class="result-d">页面加载自动恢复上次分析，含 AI 对话和行动状态</div>
+            </div>
+          </div>
+          <div class="result-item">
+            <div class="result-dot">5</div>
+            <div>
+              <div class="result-h">元素 ID Bug 修复</div>
+              <div class="result-d">商机深度分析改为从 currentResult 读取，更健壮可靠</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 18: Roadmap ============ -->
+    <section class="slide s-roadmap">
+      <div class="roadmap-head stagger">
+        <span class="kicker">08 / Roadmap</span>
+        <h1 class="h-1">产品路线图：从工具到平台</h1>
+        <p class="lead">四阶段演进路径，从个人效率工具逐步成长为团队级商机智能中台。</p>
+      </div>
+      <div class="roadmap-timeline stagger">
+        <div class="roadmap-phase">
+          <div class="roadmap-dot p1">✓</div>
+          <h4>v1.0 基础版</h4>
+          <div class="roadmap-time">已完成</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">10维结构化提取</div>
+            <div class="roadmap-item">健康度评分</div>
+            <div class="roadmap-item">字段级对话</div>
+            <div class="roadmap-item">基础行动建议</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="roadmap-dot p2">🚀</div>
+          <h4>v2.0 增强版</h4>
+          <div class="roadmap-time">进行中</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">多轮拜访合并分析</div>
+            <div class="roadmap-item">行业洞察与新闻</div>
+            <div class="roadmap-item">OCR 图片识别</div>
+            <div class="roadmap-item">数据本地持久化</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="roadmap-dot p3">📋</div>
+          <h4>v3.0 团队版</h4>
+          <div class="roadmap-time">Q4 2026</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">多人协作与分享</div>
+            <div class="roadmap-item">商机看板与漏斗</div>
+            <div class="roadmap-item">团队健康度总览</div>
+            <div class="roadmap-item">CRM 系统对接</div>
+          </div>
+        </div>
+        <div class="roadmap-phase">
+          <div class="roadmap-dot p4">🌟</div>
+          <h4>v4.0 智能中台</h4>
+          <div class="roadmap-time">2027</div>
+          <div class="roadmap-items">
+            <div class="roadmap-item">企业知识库训练</div>
+            <div class="roadmap-item">销售助手 Agent</div>
+            <div class="roadmap-item">赢单预测模型</div>
+            <div class="roadmap-item">开放 API 平台</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Slide 19: Closing ============ -->
+    <section class="slide s-close">
+      <div class="close-left">
+        <div class="chrome-min">
+          <span>Closing</span>
+          <span>20 / 20</span>
+        </div>
+        <div class="manifesto stagger">
+          <div class="meta">Key Takeaway</div>
+          <h2>好的 AI 产品<br>是<em>端到端体验</em><br>的胜利</h2>
+          <div class="sub">
+            从数据生成到用户感知，每一个环节的缺失都会让 AI 的价值打折扣。
+            发现并补上这些断点，是产品迭代的核心工作。
+          </div>
+        </div>
+        <div class="sig">
+          <span>CRM Opportunity Analysis</span>
+          <span>Aug 2026</span>
+        </div>
+      </div>
+      <div class="close-right">
+        <div class="chrome-min">
+          <span>Takeaways</span>
+          <span>03 Points</span>
+        </div>
+        <div class="takeaways stagger">
+          <div class="take-item">
+            <div class="num">01</div>
+            <div>
+              <h3>端到端验证必不可少</h3>
+              <p>AI 生成了数据不代表用户能看到，必须从输入到展示全链路验证每个字段的可达性。</p>
+            </div>
+          </div>
+          <div class="take-item">
+            <div class="num">02</div>
+            <div>
+              <h3>数据持久化是基础体验</h3>
+              <p>刷新不丢数据是用户信任的前提。localStorage 方案零成本、即时生效、体验提升显著。</p>
+            </div>
+          </div>
+          <div class="take-item">
+            <div class="num">03</div>
+            <div>
+              <h3>从「展示」到「使用」</h3>
+              <p>行动计划加勾选、概率加仪表盘——让分析结果可交互、可追踪，才是真正有用的工具。</p>
+            </div>
+          </div>
+        </div>
+        <div class="foot">
+          <span class="foot-arrow">→</span>
+          Thanks for watching
+        </div>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function() {
+  var canvas = document.getElementById('canvas');
+  var baseW = 1280;
+  var baseH = 720;
+  function resize() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    var scale = Math.min(w / baseW, h / baseH);
+    canvas.style.transform = 'translate(-50%, -50%) scale(' + scale + ')';
+  }
+  window.addEventListener('resize', resize);
+  resize();
+})();
+
+(function() {
+  var slides = document.querySelectorAll('.slide');
+  var total = slides.length;
+  var current = 0;
+  var pageIndicator = document.getElementById('pageIndicator');
+  var dotsContainer = document.getElementById('navDots');
+
+  for (var i = 0; i < total; i++) {
+    var dot = document.createElement('div');
+    dot.className = 'nav-dot' + (i === 0 ? ' active' : '');
+    dot.setAttribute('data-index', i);
+    dot.addEventListener('click', function() {
+      goTo(parseInt(this.getAttribute('data-index')));
+    });
+    dotsContainer.appendChild(dot);
+  }
+
+  function updatePageIndicator() {
+    var num = (current + 1).toString().padStart(2, '0');
+    pageIndicator.textContent = num + ' / ' + total.toString().padStart(2, '0');
+  }
+
+  function updateDots() {
+    var dots = dotsContainer.querySelectorAll('.nav-dot');
+    for (var i = 0; i < dots.length; i++) {
+      if (i === current) dots[i].classList.add('active');
+      else dots[i].classList.remove('active');
+    }
+  }
+
+  function goTo(idx) {
+    if (idx < 0 || idx >= total || idx === current) return;
+    slides[current].classList.remove('active');
+    current = idx;
+    slides[current].classList.add('active');
+    updatePageIndicator();
+    updateDots();
+  }
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') {
+      e.preventDefault(); goTo(current + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); goTo(current - 1);
+    } else if (e.key === 'Home') {
+      e.preventDefault(); goTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault(); goTo(total - 1);
+    }
+  });
+
+  var wheelTimer = null;
+  var wheelAccum = 0;
+  document.addEventListener('wheel', function(e) {
+    e.preventDefault();
+    wheelAccum += e.deltaY;
+    if (wheelTimer) return;
+    wheelTimer = setTimeout(function() {
+      if (wheelAccum > 30) goTo(current + 1);
+      else if (wheelAccum < -30) goTo(current - 1);
+      wheelAccum = 0;
+      wheelTimer = null;
+    }, 120);
+  }, { passive: false });
+
+  var touchStartX = 0;
+  document.addEventListener('touchstart', function(e) {
+    touchStartX = e.touches[0].clientX;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e) {
+    var dx = e.changedTouches[0].clientX - touchStartX;
+    if (Math.abs(dx) > 50) {
+      if (dx < 0) goTo(current + 1);
+      else goTo(current - 1);
+    }
+  }, { passive: true });
+
+  updatePageIndicator();
+})();
+</script>
+</body>
+</html>
