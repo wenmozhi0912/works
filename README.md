@@ -302,11 +302,6 @@ open "一键拼豆.html"
 
 室内设计风格展示应用，收录 20 种经典房间风格（北欧、法式、日系、工业风等）。切换风格时全局配色 CSS 过渡动画，支持风格收藏、链接分享和文字描述生成风格。
 
-```bash
-cd "理想房间-风格图鉴"
-node server.js
-# 浏览器访问 http://localhost:3000
-```
 
 或在线体验：[理想房间](https://wenmozhi0912.github.io/works/理想房间-风格图鉴/pages/index.html)
 
@@ -341,15 +336,6 @@ node server.js
 ├── 一键改PDF-SVG文件颜色字体线段/   ← Figurechange 编辑器
 └── 理想房间-风格图鉴/               ← 室内风格应用
 ```
-
-### 方式三：本地服务器
-
-```bash
-python -m http.server 8000   # 或 npx serve .
-# 访问 http://localhost:8000
-```
-
----
 
 ## 📁 仓库结构
 
