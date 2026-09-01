@@ -146,11 +146,7 @@ PDF/SVG 矢量颜色编辑工具
 | 深度分析 | 赢单概率仪表盘、行业洞察和新闻动态 |
 | 图片 OCR | 视觉模型 + Tesseract 双引擎，支持手写笔记识别 |
 
-```bash
-cd "CRM商机分析"
-python server.py
-# 浏览器访问 http://localhost:8080
-```
+
 
 <details>
 <summary>🖼️ 查看演示 PPT 截图</summary>
